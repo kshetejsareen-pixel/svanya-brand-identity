@@ -37,22 +37,25 @@ export default function ScrollRibbonLayer() {
         const el = document.getElementById(s.id)
         if (!el) continue
         const rect = el.getBoundingClientRect()
-        const y = rect.top + window.scrollY + Math.min(rect.height * 0.36, 360)
+        const y =
+          s.id === 'opening'
+            ? rect.top + window.scrollY + rect.height * 0.86
+            : rect.top + window.scrollY + Math.min(rect.height * 0.36, 360)
         const x = w * s.side
         pts.push({ x, y })
       }
 
       if (pts.length < 2) return
 
-      // Start with an open arc flourish in the Hero, then sweep smoothly through every chapter dock
+      // Start smoothly from the bottom Scroll cue below Hero CTA buttons, then sweep through every chapter
       const p0 = pts[0]
-      let d = `M ${p0.x + 95} ${p0.y - 95} A 135 135 0 1 0 ${p0.x + 125} ${p0.y + 55}`
+      let d = `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`
 
       for (let i = 1; i < pts.length; i++) {
         const prev = pts[i - 1]
         const cur = pts[i]
         const dy = cur.y - prev.y
-        const c1x = prev.x + (i === 1 ? 140 : 0)
+        const c1x = prev.x
         const c1y = prev.y + dy * 0.45
         const c2x = cur.x
         const c2y = cur.y - dy * 0.45
