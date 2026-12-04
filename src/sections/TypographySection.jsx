@@ -25,14 +25,14 @@ export default function TypographySection() {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="V" label="Chapter V · Kinetic Typography" />
+            <ChapterCrest label="Typography" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              Two voices. One quiet room.
+              Two voices. Zero noise.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            <b>The Seasons</b> (represented here with Cormorant Garamond Variable) speaks in headings and the single
-            italic voice line. <b>Hanken Grotesk</b> handles every menu item, ₹ price, and low-light detail.
+            <b>The Seasons</b> (shown via Cormorant Garamond Variable) sets headlines and one italic voice line.{' '}
+            <b>Hanken Grotesk</b> sets dishes, ₹ totals, and service copy cleanly in low light.
           </p>
         </div>
 

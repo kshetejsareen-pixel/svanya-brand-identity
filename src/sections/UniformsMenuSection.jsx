@@ -18,14 +18,14 @@ export default function UniformsMenuSection({ onZoom }) {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="VII" label="Chapter VII · Uniforms & Menu Architecture" />
+            <ChapterCrest label="Uniforms & Menus" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              One band collar. Two books at the table.
+              One collar. Two books.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            Every front- and back-of-house garment shares the same band collar so the brigade reads as one house across
-            the room. Below, explore the tailored silhouettes and final Food &amp; Beverage menu spreads.
+            A shared band collar unites front and back of house as one kitchen brigade alongside final Food &amp; Beverage
+            menu spreads.
           </p>
         </div>
 
@@ -96,9 +96,7 @@ export default function UniformsMenuSection({ onZoom }) {
                           color: 'var(--mute)',
                         }}
                       >
-                        <strong style={{ color: 'var(--gold)', fontFamily: 'var(--serif)', fontStyle: 'italic', marginRight: 8 }}>
-                          0{idx + 1}
-                        </strong>
+                        <strong style={{ color: 'var(--gold)', marginRight: 8 }}>·</strong>
                         {r}
                       </li>
                     ))}

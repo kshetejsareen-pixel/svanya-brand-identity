@@ -9,7 +9,9 @@ import TravellingMark from './components/TravellingMark.jsx'
 import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
 import HeroSection from './sections/HeroSection.jsx'
-import StrategySection from './sections/StrategySection.jsx'
+import NamingSection from './sections/NamingSection.jsx'
+import PurposeSection from './sections/PurposeSection.jsx'
+import PositioningSection from './sections/PositioningSection.jsx'
 import MarkSection from './sections/MarkSection.jsx'
 import ContextSection from './sections/ContextSection.jsx'
 import ColourSection from './sections/ColourSection.jsx'
@@ -88,7 +90,6 @@ export default function App() {
   }
 
   const activeObj = CHAPTERS.find((c) => c.id === activeChapter) || CHAPTERS[0]
-  const activeIndex = CHAPTERS.findIndex((c) => c.id === activeChapter) + 1
 
   return (
     <>
@@ -126,7 +127,6 @@ export default function App() {
         </button>
 
         <div className="nav-center">
-          {activeObj.roman && <span className="nav-chapter-roman">{activeObj.roman} ·</span>}
           <AnimatePresence mode="wait">
             <motion.span
               key={activeObj.id}
@@ -142,10 +142,7 @@ export default function App() {
         </div>
 
         <div className="nav-right">
-          <div className="nav-counter">
-            <b>{String(activeIndex).padStart(2, '0')}</b>
-            <span>/ 0{CHAPTERS.length}</span>
-          </div>
+          <span className="nav-house-tag">Brand Identity System</span>
         </div>
 
         <div className="nav-progress-line">
@@ -157,8 +154,10 @@ export default function App() {
       <div style={{ position: 'relative' }}>
         <ScrollRibbonLayer />
         <main className="page-shell">
-          <HeroSection onEnter={() => scrollTo('strategy')} />
-          <StrategySection />
+          <HeroSection onEnter={() => scrollTo('naming')} />
+          <NamingSection />
+          <PurposeSection />
+          <PositioningSection />
           <MarkSection />
           <ContextSection />
           <ColourSection onCopy={showToast} />

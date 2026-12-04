@@ -19,14 +19,14 @@ export default function CloseSection({ onTop }) {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="VIII" label="Chapter VIII · Six-Month Stewardship" />
+            <ChapterCrest label="Stewardship" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
               The Drift Test
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            Every six months — and before opening a new city across Andhra Pradesh — audit the dining room against
-            these six checks so Svanya never drifts from the house that built it.
+            Audit the room every six months — and before every new city launch — so Svanya never drifts from its house
+            standards.
           </p>
         </div>
 
@@ -130,20 +130,20 @@ export default function CloseSection({ onTop }) {
           >
             {finaleInView && <PaintArc delay={0.15} replayKey={100} />}
             <motion.div
-              className="pa-layer lk-word"
+              className="pa-layer"
               initial={{ opacity: 0, filter: 'blur(8px)' }}
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.1, delay: 1.6, ease: LUX_EASE }}
             >
-              <div className="mask-el m-lockup lus-surface" />
+              <div className="mask-el m-wname lus-surface" />
             </motion.div>
             <motion.div
-              className="pa-layer lk-desc"
+              className="pa-layer"
               initial={{ opacity: 0, filter: 'blur(8px)' }}
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.1, delay: 1.9, ease: LUX_EASE }}
             >
-              <div className="mask-el m-lockup lus-surface" />
+              <div className="mask-el m-desc lus-surface" />
             </motion.div>
           </div>
 

@@ -71,7 +71,6 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
                     transition={{ type: 'spring', stiffness: 360, damping: 30 }}
                   />
                 )}
-                <i>{ch.roman || '00'}</i>
                 <span>{ch.label}</span>
               </button>
             )
@@ -140,14 +139,14 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
                   <div className="mask-el m-mark lus-surface" />
                 </div>
                 <span className="eyebrow" style={{ marginTop: 10, justifyContent: 'center' }}>
-                  Polar Chapter Index
+                  Brand Identity Index
                 </span>
                 <p style={{ fontSize: 12.5, color: 'var(--mute)', margin: '6px 0 0' }}>
-                  Select any chapter around the dial
+                  Jump to any segment
                 </p>
               </div>
 
-              {/* Radial Interactive Chapter Nodes */}
+              {/* Radial Interactive Segment Nodes */}
               {CHAPTERS.map((ch, i) => {
                 const deg = (i / CHAPTERS.length) * 360 - 90
                 const rad = (deg * Math.PI) / 180
@@ -164,8 +163,7 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
                     style={{ left: `${left}%`, top: `${top}%` }}
                     onClick={() => handleSelect(ch.id)}
                   >
-                    <i>{ch.roman || '00'}</i>
-                    <span>{ch.full}</span>
+                    <span>{ch.label}</span>
                   </button>
                 )
               })}

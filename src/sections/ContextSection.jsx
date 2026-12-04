@@ -17,15 +17,14 @@ export default function ContextSection() {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="III" label="Chapter III · In Context" />
+            <ChapterCrest label="Materials & Entrance" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              Sampled from the room. Built for the door.
+              Sampled from the room.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            No colour in the palette was picked on a screen. Every tone was lifted directly from a physical material
-            inside Hotel SVN Lake Palace’s dining room — fluted black timber, brushed brass, linen plaster, oxblood
-            lacquer, and cognac leather.
+            Every tone comes straight from physical materials in the dining room — fluted black timber, brushed brass,
+            warm limestone plaster, oxblood lacquer, and cognac leather.
           </p>
         </div>
 

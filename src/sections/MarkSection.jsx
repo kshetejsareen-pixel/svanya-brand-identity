@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import Lustre3DCanvas from '../components/Lustre3DCanvas.jsx'
+import Lustre2DStudy from '../components/Lustre2DStudy.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
 import { LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
@@ -23,35 +23,34 @@ export default function MarkSection() {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="II" label="Chapter II · The Mark & 3D Lustre" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              One brushstroke of gold, left open.
+            <ChapterCrest label="The Mark" />
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} data-ribbon-target="">
+              One brushstroke, left open.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            Drawn by hand so the dry-brush tail carries real human pressure. Explore the physical metal sculpture in
-            3D below, dissect its four protected parts, and test clear-space rules interactively.
+            Drawn by hand so its dry-brush edges retain real bristle texture. Inspect the flat 2D foil study,
+            anatomy, and clear-space rules below.
           </p>
         </div>
 
-        {/* 3D Lustre WebGL Sculpture + Mark Philosophy */}
+        {/* Pure 2D Lustre Study + Mark Philosophy */}
         <div className="mark-grid">
           <div data-mark-dock="mark" data-dock-mode="handoff">
-            <Lustre3DCanvas />
+            <Lustre2DStudy />
           </div>
 
           <div>
-            <span className="eyebrow">Interactive 3D Metal Study</span>
+            <span className="eyebrow">Interactive 2D Lustre Study</span>
             <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 48px)' }}>
-              Real metal reacts to the room.
+              Real metal reacts to light.
             </h3>
             <p className="lead-copy">
-              Whether brushed brass beside the fluted lobby door or hot-stamped foil on black stock, the Svanya mark
-              is designed to catch grazing 3000K light across its uneven edges.
+              Brushed brass at the lobby door or hot-stamped foil on black board — the mark catches warm 3000K light
+              across its uneven edge.
             </p>
             <p className="lead-copy">
-              Move your pointer over the sculpture to tilt the metal sheet, switch between the <b>Primary Lockup</b>,{' '}
-              <b>Arc Mark</b>, and <b>Wordmark</b>, or preview how the mark responds under candlelight.
+              Move across the 2D sheet to preview grazing sheen, toggle lockup forms, or replay the single-pass stroke.
             </p>
             <div style={{ marginTop: 26, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
               {[
@@ -136,7 +135,6 @@ export default function MarkSection() {
                   data-cursor="ISOLATE"
                   onClick={() => setActivePart(p)}
                 >
-                  <i>{p.num}</i>
                   <span>{p.title}</span>
                 </button>
               ))}
@@ -151,7 +149,7 @@ export default function MarkSection() {
                 transition={{ duration: 0.35, ease: LUX_EASE }}
               >
                 <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--gold-light)', fontSize: 22 }}>
-                  {activePart.num} · {activePart.title} — {activePart.subtitle}
+                  {activePart.title} — {activePart.subtitle}
                 </div>
                 <p className="lead-copy" style={{ marginTop: 10 }}>
                   {activePart.copy}
@@ -162,16 +160,14 @@ export default function MarkSection() {
                       key={idx}
                       style={{
                         display: 'flex',
-                        gap: 14,
+                        gap: 12,
                         padding: '10px 0',
                         borderBottom: '1px solid var(--line)',
                         fontSize: 13.5,
                         color: 'var(--bone)',
                       }}
                     >
-                      <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--gold)', minWidth: 18 }}>
-                        {['i', 'ii', 'iii', 'iv'][idx]}
-                      </span>
+                      <span style={{ color: 'var(--gold)', minWidth: 12 }}>·</span>
                       <span>{r}</span>
                     </li>
                   ))}
@@ -208,9 +204,9 @@ export default function MarkSection() {
           <div className="forms-cards">
             {[
               {
-                num: '01 · Primary',
+                num: 'Primary Lockup',
                 title: 'Arc, name and descriptor',
-                spec: 'Covers, signage, menus. Min 25 mm or 120 px.',
+                spec: 'Covers, signage, menus · Min 25 mm / 120 px.',
                 imgs: {
                   gold: './logos/01. Logo - Mark x Type - Lustre Gold.png',
                   black: './logos/01. Logo - Mark x Type - Black.png',
@@ -218,9 +214,9 @@ export default function MarkSection() {
                 },
               },
               {
-                num: '02 · Mark',
+                num: 'Standalone Mark',
                 title: 'The arc alone',
-                spec: 'Only where the name is already present. Min 25 mm.',
+                spec: 'Only where Svanya is already named · Min 25 mm.',
                 imgs: {
                   gold: './logos/02. Logo - Mark (Stroke) - Lustre Gold.png',
                   black: './logos/02. Logo - Mark (Stroke) - Black.png',
@@ -228,9 +224,9 @@ export default function MarkSection() {
                 },
               },
               {
-                num: '03 · Wordmark',
+                num: 'Wordmark Lockup',
                 title: 'Name and descriptor',
-                spec: 'Wide, short spaces. Min 30 mm or 140 px wide.',
+                spec: 'Horizontal trims & headers · Min 30 mm / 140 px.',
                 imgs: {
                   gold: './logos/03. Logo - Type - Lustre Gold.png',
                   black: './logos/03. Logo - Type - Black.png',

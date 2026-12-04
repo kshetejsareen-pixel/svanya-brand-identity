@@ -2,19 +2,20 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { LUX_EASE } from './MotionPrimitives.jsx'
 
 /**
- * Animated Svanya Crest placed at the threshold of each chapter:
- * draws the open gold brushstroke arc around the Roman numeral as the
- * chapter enters view, then pulses gently in place.
+ * Animated Svanya Crest placed at the threshold of each segment:
+ * draws the open gold brushstroke arc cleanly around a minimalist emblem dot
+ * without numbered chapter prefixes.
  */
-export default function ChapterCrest({ roman = 'I', label = '' }) {
+export default function ChapterCrest({ label = '' }) {
   const reduce = useReducedMotion()
+  const safeId = label.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'crest'
 
   return (
     <div className="chapter-crest">
       <div className="chapter-crest-ring">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs>
-            <linearGradient id={`crest-grad-${roman}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={`crest-grad-${safeId}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#9C6F1C" />
               <stop offset="45%" stopColor="#FFF3C4" />
               <stop offset="100%" stopColor="#C9A227" />
@@ -33,7 +34,7 @@ export default function ChapterCrest({ roman = 'I', label = '' }) {
           <motion.path
             d="M 78 24 A 38 38 0 1 0 85 62"
             fill="none"
-            stroke={`url(#crest-grad-${roman})`}
+            stroke={`url(#crest-grad-${safeId})`}
             strokeWidth="2.4"
             strokeLinecap="round"
             initial={reduce ? false : { pathLength: 0, opacity: 0.2 }}
@@ -53,7 +54,7 @@ export default function ChapterCrest({ roman = 'I', label = '' }) {
             />
           )}
         </svg>
-        <span className="chapter-crest-roman">{roman}</span>
+        <span className="chapter-crest-diamond" aria-hidden="true" />
       </div>
       <span className="eyebrow" style={{ marginLeft: 4 }}>{label}</span>
     </div>

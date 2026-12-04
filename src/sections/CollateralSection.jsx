@@ -41,14 +41,14 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="VI" label="Chapter VI · Patterns, Finishes & Collateral" />
+            <ChapterCrest label="Patterns & Collateral" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              Every touchpoint from door to takeaway.
+              Table to takeaway.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            Lattice patterns from the room, real foil and emboss finishes, and <b>seven physical pieces</b> designed
-            with A, B, and C directions. Pick one per piece below to compose your suite.
+            Lattice weaves sampled from the room, real foil and emboss specs, plus interactive collateral options across
+            mats, linen, bill jackets, and bags.
           </p>
         </div>
 

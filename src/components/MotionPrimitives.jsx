@@ -86,7 +86,7 @@ export function CurtainImage({ src, alt, className = '', delay = 0 }) {
   )
 }
 
-export function SplitLineReveal({ children, delay = 0, as = 'div', className = '', style = {} }) {
+export function SplitLineReveal({ children, delay = 0, as = 'div', className = '', style = {}, ...rest }) {
   const reduce = useReducedMotion()
   const Comp = motion[as] || motion.div
 
@@ -99,10 +99,48 @@ export function SplitLineReveal({ children, delay = 0, as = 'div', className = '
         whileInView={{ y: '0%', opacity: 1 }}
         viewport={{ once: true, amount: 0.02 }}
         transition={{ duration: 0.85, delay, ease: LUX_EASE }}
+        {...rest}
       >
         {children}
       </Comp>
     </div>
+  )
+}
+
+export function RevealCard({ children, className = '', style = {}, delay = 0, ...rest }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div
+      className={className}
+      style={style}
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.04 }}
+      transition={{ duration: 0.68, delay: Math.min(delay, 0.25), ease: LUX_EASE }}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+export function GoldHairline({ delay = 0, style = {} }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div
+      initial={reduce ? false : { scaleX: 0, opacity: 0 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.9, delay, ease: LUX_EASE }}
+      style={{
+        height: 1,
+        width: '100%',
+        transformOrigin: 'left center',
+        background: 'linear-gradient(90deg, rgba(227,196,106,0.52), rgba(201,162,39,0.18), transparent)',
+        ...style,
+      }}
+      aria-hidden="true"
+    />
   )
 }
 

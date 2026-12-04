@@ -1,38 +1,62 @@
-import { useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import PaintArc, { STROKE_DURATION } from '../components/PaintArc.jsx'
 import { LUX_EASE } from '../components/MotionPrimitives.jsx'
 
-const SCRIPT_BEATS = [
-  { word: null, gloss: 'The Name · English' },
-  { word: 'स्वान्या', lang: 'hi', gloss: 'The Name · Hindi' },
-  { word: 'స్వాన్య', lang: 'te', gloss: 'The Name · Telugu, Vizianagaram' },
+const SCRIPT_CYCLE = [
+  { id: 'en', word: null, gloss: 'English' },
+  { id: 'hi', word: 'स्वान्या', lang: 'hi', gloss: 'हिन्दी · Hindi' },
+  { id: 'te', word: 'స్వాన్య', lang: 'te', gloss: 'తెలుగు · Telugu' },
 ]
 
 export default function HeroSection({ onEnter }) {
   const sectionRef = useRef(null)
   const reduce = useReducedMotion()
   const [replayKey, setReplayKey] = useState(0)
+  const [beatIndex, setBeatIndex] = useState(0)
+  const [revealed, setRevealed] = useState(false)
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   })
 
-  const ringScale = useTransform(scrollYProgress, [0, 1], [1, 0.72])
-  const ringY = useTransform(scrollYProgress, [0, 1], [0, -90])
-  const latticeRotate = useTransform(scrollYProgress, [0, 1], [0, 28])
+  const ringScale = useTransform(scrollYProgress, [0, 1], [1, 0.78])
+  const ringY = useTransform(scrollYProgress, [0, 1], [0, -72])
+  const latticeRotate = useTransform(scrollYProgress, [0, 1], [0, 24])
   const heroOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.15])
 
   const D = 0.2
   const END = D + STROKE_DURATION
-  const SLOT = 0.85
-  const B0 = END - 0.1
-  const FINAL = B0 + SCRIPT_BEATS.length * SLOT
+
+  // Delay multilingual start after the 2D brushstroke lands cleanly, then slow-loop across scripts
+  useEffect(() => {
+    setBeatIndex(0)
+    if (reduce) {
+      setRevealed(true)
+      return
+    }
+    setRevealed(false)
+    let intervalId = null
+    const startDelayMs = (END + 0.65) * 1000
+    const startTimer = setTimeout(() => {
+      setRevealed(true)
+      intervalId = setInterval(() => {
+        setBeatIndex((idx) => (idx + 1) % SCRIPT_CYCLE.length)
+      }, 4200)
+    }, startTimerMs(startDelayMs))
+
+    return () => {
+      clearTimeout(startTimer)
+      if (intervalId) clearInterval(intervalId)
+    }
+  }, [replayKey, reduce, END])
+
+  const activeBeat = SCRIPT_CYCLE[beatIndex]
 
   return (
     <section id="opening" ref={sectionRef} className="hero-section">
-      {/* Breathing animated Fretwork lattice */}
+      {/* Breathing 2D Fretwork lattice */}
       <motion.div
         className="hero-lattice-bg"
         style={{ rotate: reduce ? 0 : latticeRotate }}
@@ -62,7 +86,7 @@ export default function HeroSection({ onEnter }) {
           data-dock-mode="handoff"
           style={{ scale: reduce ? 1 : ringScale, y: reduce ? 0 : ringY }}
         >
-          {/* Astrolabe Degree Halo rotating softly behind the Hero Brushstroke */}
+          {/* Astrolabe 2D Halo rotating behind the Hero Brushstroke */}
           {!reduce && (
             <motion.svg
               viewBox="0 0 400 400"
@@ -72,7 +96,7 @@ export default function HeroSection({ onEnter }) {
                 width: '132%',
                 height: '132%',
                 pointerEvents: 'none',
-                opacity: 0.45,
+                opacity: 0.42,
               }}
               animate={{ rotate: 360 }}
               transition={{ duration: 85, repeat: Infinity, ease: 'linear' }}
@@ -90,86 +114,44 @@ export default function HeroSection({ onEnter }) {
               </text>
             </motion.svg>
           )}
+
           <PaintArc delay={D} replayKey={replayKey} />
 
-          {/* Script echo beats */}
-          {!reduce &&
-            SCRIPT_BEATS.map((beat, i) => (
-              <div key={`${replayKey}-${i}`} aria-hidden="true">
-                {beat.word ? (
-                  <motion.p
-                    className="hero-script-word lus-text"
-                    style={{ fontFamily: 'var(--serif)' }}
-                    initial={{ opacity: 0, filter: 'blur(8px)', scale: 0.96 }}
-                    animate={{
-                      opacity: [0, 1, 1, 0],
-                      filter: ['blur(8px)', 'blur(0px)', 'blur(0px)', 'blur(6px)'],
-                      scale: [0.96, 1, 1, 1.03],
-                    }}
-                    transition={{
-                      duration: SLOT + 0.3,
-                      delay: B0 + i * SLOT,
-                      times: [0, 0.3, 0.72, 1],
-                      ease: 'easeInOut',
-                    }}
-                  >
-                    {beat.word}
-                  </motion.p>
+          {/* Clean single-slot slow crossfade loop across English, Hindi, Telugu inside the 2D arc */}
+          {revealed && (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeBeat.id}
+                className="pa-layer"
+                style={{ pointerEvents: 'none' }}
+                initial={reduce ? false : { opacity: 0, filter: 'blur(7px)', scale: 0.97 }}
+                animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+                exit={{ opacity: 0, filter: 'blur(6px)', scale: 1.02 }}
+                transition={{ duration: 0.95, ease: LUX_EASE }}
+                aria-hidden="true"
+              >
+                {activeBeat.word ? (
+                  <p className="hero-script-word lus-text" lang={activeBeat.lang}>
+                    {activeBeat.word}
+                  </p>
                 ) : (
-                  <motion.div
-                    className="pa-layer lk-word"
-                    initial={{ opacity: 0, filter: 'blur(8px)' }}
-                    animate={{
-                      opacity: [0, 1, 1, 0],
-                      filter: ['blur(8px)', 'blur(0px)', 'blur(0px)', 'blur(6px)'],
-                    }}
-                    transition={{
-                      duration: SLOT + 0.3,
-                      delay: B0,
-                      times: [0, 0.3, 0.72, 1],
-                      ease: 'easeInOut',
-                    }}
-                  >
-                    <div className="mask-el m-lockup lus-surface" />
-                  </motion.div>
+                  <div className="mask-el m-wname lus-surface" />
                 )}
+                <span className="hero-script-gloss">{activeBeat.gloss}</span>
+              </motion.div>
+            </AnimatePresence>
+          )}
 
-                <motion.p
-                  className="hero-script-gloss"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: [0, 0.9, 0.9, 0], y: [6, 0, 0, -4] }}
-                  transition={{
-                    duration: SLOT + 0.25,
-                    delay: B0 + i * SLOT + 0.08,
-                    times: [0, 0.28, 0.72, 1],
-                  }}
-                >
-                  {beat.gloss}
-                </motion.p>
-              </div>
-            ))}
-
-          {/* Final resolved English lockup inside the painted arc */}
-          <motion.div
-            key={`word-${replayKey}`}
-            className="pa-layer lk-word"
-            aria-hidden="true"
-            initial={reduce ? false : { opacity: 0, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 1.3, ease: LUX_EASE, delay: reduce ? 0 : FINAL }}
-          >
-            <div className="mask-el m-lockup lus-surface" />
-          </motion.div>
-
+          {/* Steady Modern Indian Kitchen descriptor (uses isolated m-desc mask so zero overlap) */}
           <motion.div
             key={`desc-${replayKey}`}
-            className="pa-layer lk-desc"
+            className="pa-layer"
             aria-hidden="true"
-            initial={reduce ? false : { opacity: 0, filter: 'blur(8px)' }}
+            initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
             animate={{ opacity: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 1.3, ease: LUX_EASE, delay: reduce ? 0 : FINAL + 0.45 }}
+            transition={{ duration: 1.15, ease: LUX_EASE, delay: reduce ? 0 : END + 0.95 }}
           >
-            <div className="mask-el m-lockup lus-surface" />
+            <div className="mask-el m-desc lus-surface" />
           </motion.div>
         </motion.div>
 
@@ -180,13 +162,13 @@ export default function HeroSection({ onEnter }) {
           transition={{ duration: 0.85, ease: LUX_EASE, delay: reduce ? 0 : END + 0.35 }}
         >
           <span className="eyebrow" style={{ marginTop: 14 }}>
-            Brand Identity System · Hotel SVN Lake Palace
+            Hotel SVN Lake Palace · Vizianagaram
           </span>
-          <h1 className="display-h1" style={{ fontSize: 'clamp(34px, 4.4vw, 58px)', marginTop: 14 }}>
-            Svanya — Modern Indian Kitchen
+          <h1 className="display-h1" style={{ fontSize: 'clamp(34px, 4.4vw, 56px)', marginTop: 12 }}>
+            Svanya — <em style={{ color: 'var(--gold-pale)' }}>Brand Identity System</em>
           </h1>
           <p className="hero-subtitle">
-            Everything a guest touches between the door and the bill, and the motion, material and craft behind it.
+            Material, craft and precision — from brushed brass at the entrance to every plate at the table.
           </p>
 
           <div className="hero-actions">
@@ -196,7 +178,7 @@ export default function HeroSection({ onEnter }) {
               data-cursor="ENTER"
               onClick={onEnter}
             >
-              <span>Explore the Identity</span>
+              <span>Explore the System</span>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
                 <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
               </svg>
@@ -223,4 +205,8 @@ export default function HeroSection({ onEnter }) {
       </div>
     </section>
   )
+}
+
+function startTimerMs(v) {
+  return Math.round(v)
 }

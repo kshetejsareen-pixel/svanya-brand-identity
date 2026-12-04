@@ -4,11 +4,10 @@ import { useReducedMotion } from 'framer-motion'
 const BASE_SIZE = 340
 
 /**
- * DOM-Measured Sticky Dock Travelling Mark:
+ * DOM-Measured Pure 2D Sticky Dock Travelling Mark:
  * Measures real [data-mark-dock] placeholders across the page and
- * continuously spring-glides the Svanya mark from dock to dock on scroll —
- * banking subtly with scroll velocity, tilting in 3D with the pointer,
- * and morphing between Full Lockup and Cropped Open Arc.
+ * continuously glides in flat 2D space from dock to dock on scroll,
+ * morphing cleanly between Full Lockup and Cropped Open Arc.
  */
 export default function TravellingMark() {
   const reduce = useReducedMotion()
@@ -30,11 +29,10 @@ export default function TravellingMark() {
   useEffect(() => {
     if (hidden) return
 
-    const pointer = { x: 0, y: 0 }
     let lastScrollY = window.scrollY
-    let scrollVel = 0
+    let scrollSpeed = 0
 
-    // Spring state
+    // Pure 2D glide state
     const cur = {
       x: window.innerWidth * 0.5,
       y: window.innerHeight * 0.45,
@@ -42,25 +40,15 @@ export default function TravellingMark() {
       opacity: 0,
       wordOp: 1,
       descOp: 1,
-      rotZ: 0,
-      rx: 0,
-      ry: 0,
       dialAngle: 0,
-    }
-
-    const onMove = (e) => {
-      pointer.x = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2
-      pointer.y = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2
     }
 
     const onScroll = () => {
       const y = window.scrollY
-      scrollVel += (y - lastScrollY) * 0.18
-      scrollVel = Math.max(-28, Math.min(28, scrollVel))
+      scrollSpeed = Math.min(24, Math.abs(y - lastScrollY) * 0.16)
       lastScrollY = y
     }
 
-    window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
 
     let raf = 0
@@ -71,7 +59,7 @@ export default function TravellingMark() {
       const dt = Math.min(48, now - prev)
       prev = now
       const k = 1 - Math.pow(0.86, dt / 16)
-      scrollVel *= Math.pow(0.9, dt / 16)
+      scrollSpeed *= Math.pow(0.9, dt / 16)
 
       const vw = window.innerWidth
       const vh = window.innerHeight
@@ -98,7 +86,6 @@ export default function TravellingMark() {
       let tOpacity = 0
       let tWordOp = 1
       let tDescOp = 1
-      let tRotZ = 0
       let nextCap = ''
 
       if (best) {
@@ -106,7 +93,6 @@ export default function TravellingMark() {
         nextCap = best.el.dataset.dockCaption || ''
         const baseOp = parseFloat(best.el.dataset.dockOpacity || '0.94')
 
-        // Hero & Finale hand-off: fade out cleanly so PaintArc owns center stage
         if (mode === 'handoff') {
           tx = best.cx
           ty = best.cy
@@ -116,7 +102,6 @@ export default function TravellingMark() {
           tx = best.cx
           ty = best.cy
           tScale = Math.min(best.r.width, best.r.height) / BASE_SIZE
-          // Smooth fade if dock is far off-screen
           const edgeFade = Math.max(0, Math.min(1, 1.35 - bestDist / (vh * 0.95)))
           tOpacity = baseOp * edgeFade
 
@@ -130,7 +115,6 @@ export default function TravellingMark() {
             tWordOp = 1
             tDescOp = 1
           }
-          tRotZ = parseFloat(best.el.dataset.dockRot || '0')
         }
       }
 
@@ -140,23 +124,15 @@ export default function TravellingMark() {
       cur.opacity += (tOpacity - cur.opacity) * (k * 1.15)
       cur.wordOp += (tWordOp - cur.wordOp) * k
       cur.descOp += (tDescOp - cur.descOp) * k
-      cur.rotZ += (tRotZ - cur.rotZ) * k
-
-      const targetRx = -pointer.y * 9 + Math.max(-10, Math.min(10, scrollVel * 0.45))
-      const targetRy = pointer.x * 11
-      cur.rx += (targetRx - cur.rx) * 0.1
-      cur.ry += (targetRy - cur.ry) * 0.1
-      cur.dialAngle += (0.015 + Math.abs(scrollVel) * 0.025) * (dt / 16) * 18
+      cur.dialAngle += (0.015 + scrollSpeed * 0.025) * (dt / 16) * 16
 
       if (rigRef.current) {
-        const breath = 1 + Math.sin(now * 0.0014) * 0.014
+        const breath = 1 + Math.sin(now * 0.0014) * 0.012
         rigRef.current.style.opacity = cur.opacity.toFixed(3)
         rigRef.current.style.transform = `translate3d(${(cur.x - BASE_SIZE / 2).toFixed(1)}px, ${(
           cur.y -
           BASE_SIZE / 2
-        ).toFixed(1)}px, 0) scale(${(cur.scale * breath).toFixed(4)}) rotateX(${cur.rx.toFixed(
-          2
-        )}deg) rotateY(${cur.ry.toFixed(2)}deg) rotateZ(${cur.rotZ.toFixed(2)}deg)`
+        ).toFixed(1)}px, 0) scale(${(cur.scale * breath).toFixed(4)})`
       }
 
       if (wordRef.current) wordRef.current.style.opacity = cur.wordOp.toFixed(3)
@@ -177,7 +153,6 @@ export default function TravellingMark() {
 
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onScroll)
     }
   }, [hidden])

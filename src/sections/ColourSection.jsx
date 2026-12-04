@@ -40,14 +40,14 @@ export default function ColourSection({ onCopy }) {
       <div className="chapter-inner" style={{ paddingTop: 'clamp(72px, 9vh, 110px)' }}>
         <div className="section-header-grid">
           <div>
-            <ChapterCrest roman="IV" label="Chapter IV · Colour Architecture" />
+            <ChapterCrest label="Colour System" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              Black leads. Gold catches the eye.
+              Black leads. Gold marks.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            A strict <b>70 · 15 · 10 · 5</b> ratio governs every surface: obsidian grounds absorb the room, bone carries
-            the reading, real metallic gold marks the brand, and oxblood arrives only as a rare seal.
+            A strict <b>70 · 15 · 10 · 5</b> discipline: obsidian grounds, bone paper, metallic gold foil or brass,
+            and rare oxblood seals. Click any card to copy its hex value.
           </p>
         </div>
 
