@@ -8,7 +8,7 @@ import { LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 export default function CloseSection({ onTop }) {
   const [checked, setChecked] = useState({ 'dt-1': true, 'dt-2': true })
   const finaleRef = useRef(null)
-  const finaleInView = useInView(finaleRef, { once: true, amount: 0.4 })
+  const finaleInView = useInView(finaleRef, { once: true, amount: 0.08 })
 
   const toggle = (id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))
   const count = DRIFT_TEST_ITEMS.filter((i) => checked[i.id]).length
@@ -34,11 +34,11 @@ export default function CloseSection({ onTop }) {
           style={{
             display: 'grid',
             gridTemplateColumns: '300px 1fr',
-            gap: 40,
+            gap: 44,
             alignItems: 'center',
-            padding: 32,
-            border: '1px solid rgba(201, 162, 39, 0.25)',
-            background: 'rgba(15, 14, 11, 0.72)',
+            padding: '40px 0 36px',
+            borderTop: '1px solid rgba(201, 162, 39, 0.25)',
+            borderBottom: '1px solid rgba(201, 162, 39, 0.18)',
           }}
           className="drift-grid"
         >
@@ -70,7 +70,7 @@ export default function CloseSection({ onTop }) {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div style={{ borderTop: '1px solid var(--line)' }}>
             {DRIFT_TEST_ITEMS.map((item) => {
               const on = !!checked[item.id]
               return (
@@ -81,14 +81,16 @@ export default function CloseSection({ onTop }) {
                   whileTap={{ scale: 0.99 }}
                   data-cursor={on ? 'CHECKED' : 'VERIFY'}
                   style={{
+                    width: '100%',
                     textAlign: 'left',
                     display: 'grid',
-                    gridTemplateColumns: '26px 150px 1fr',
+                    gridTemplateColumns: '24px 150px 1fr',
                     gap: 14,
                     alignItems: 'center',
-                    padding: '13px 16px',
-                    border: `1px solid ${on ? 'rgba(227, 196, 106, 0.55)' : 'var(--line)'}`,
-                    background: on ? 'rgba(201, 162, 39, 0.08)' : 'rgba(11, 11, 11, 0.55)',
+                    padding: '15px 6px',
+                    borderBottom: '1px solid var(--line)',
+                    borderLeft: on ? '2px solid var(--gold-pale)' : '2px solid transparent',
+                    background: on ? 'rgba(201, 162, 39, 0.04)' : 'transparent',
                     transition: 'border-color 0.3s, background 0.3s',
                   }}
                 >
@@ -128,12 +130,12 @@ export default function CloseSection({ onTop }) {
             data-dock-mode="handoff"
             style={{ position: 'relative', width: 'min(290px, 58vw)', aspectRatio: '1020/1007' }}
           >
-            {finaleInView && <PaintArc delay={0.15} replayKey={100} />}
+            {finaleInView && <PaintArc delay={0.1} replayKey={100} />}
             <motion.div
               className="pa-inner-fit"
               initial={{ opacity: 0, filter: 'blur(8px)' }}
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
-              transition={{ duration: 1.4, delay: 2.35, ease: [0.32, 0.72, 0, 1] }}
+              transition={{ duration: 1.2, delay: 1.85, ease: [0.32, 0.72, 0, 1] }}
             >
               <div className="mask-el m-wname lus-surface" />
             </motion.div>
@@ -141,7 +143,7 @@ export default function CloseSection({ onTop }) {
               className="pa-inner-fit"
               initial={{ opacity: 0, filter: 'blur(8px)' }}
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
-              transition={{ duration: 1.4, delay: 2.85, ease: [0.32, 0.72, 0, 1] }}
+              transition={{ duration: 1.2, delay: 2.2, ease: [0.32, 0.72, 0, 1] }}
             >
               <div className="mask-el m-desc lus-surface" />
             </motion.div>

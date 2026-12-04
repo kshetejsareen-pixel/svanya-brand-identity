@@ -7,7 +7,7 @@ import { AnimatedCounter, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard }
 const SURFACE_PRESETS = [
   { id: 'menu', label: 'Evening Menu', bg: '#0B0B0B', accent: '#C9A227', text: '#ECE5D8', tag: '70% Black · 15% Bone · 10% Gold' },
   { id: 'pdr', label: 'Private Dining Seal', bg: '#470204', accent: '#E3C46A', text: '#ECE5D8', tag: 'Oxblood Reserve · Gold Foil' },
-  { id: 'paper', label: 'Bone Stationary', bg: '#ECE5D8', accent: '#0B0B0B', text: '#0B0B0B', tag: 'Warm Gray 1 C · Crisp Ink' },
+  { id: 'paper', label: 'Bone Stationery', bg: '#ECE5D8', accent: '#0B0B0B', text: '#0B0B0B', tag: 'Warm Gray 1 C · Crisp Ink' },
 ]
 
 export default function ColourSection({ onCopy }) {
@@ -158,16 +158,15 @@ export default function ColourSection({ onCopy }) {
           </div>
         </div>
 
-        {/* Live Surface Mood Previewer */}
+        {/* Live Surface Mood Previewer (Open Editorial Split) */}
         <div
           style={{
-            marginTop: 48,
-            padding: 28,
-            border: '1px solid var(--line)',
-            background: 'rgba(14,13,11,0.75)',
+            marginTop: 52,
+            padding: '36px 0 0',
+            borderTop: '1px solid var(--line)',
             display: 'grid',
             gridTemplateColumns: '1fr 1.1fr',
-            gap: 28,
+            gap: 32,
             alignItems: 'center',
           }}
         >

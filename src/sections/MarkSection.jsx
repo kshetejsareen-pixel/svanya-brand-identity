@@ -252,11 +252,12 @@ export default function MarkSection() {
               >
                 <div
                   style={{
-                    height: 250,
+                    height: 236,
                     display: 'grid',
                     placeItems: 'center',
-                    padding: 28,
+                    padding: '24px 28px',
                     borderBottom: `1px solid ${surface.border}`,
+                    overflow: 'hidden',
                   }}
                 >
                   <motion.img
@@ -266,7 +267,7 @@ export default function MarkSection() {
                     initial={{ opacity: 0, scale: 0.94 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.4 }}
-                    style={{ maxHeight: '100%', maxWidth: '88%', objectFit: 'contain' }}
+                    style={{ maxHeight: 178, maxWidth: '84%', width: 'auto', height: 'auto', objectFit: 'contain' }}
                   />
                 </div>
                 <div style={{ padding: '18px 22px' }}>

@@ -192,7 +192,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
             <div>
               <span className="eyebrow">The Seven Pieces · Interactive A / B / C Decision Board</span>
               <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3.2vw, 46px)' }}>
-                {activePiece.num} · {activePiece.name}
+                {activePiece.name}
               </h3>
               <p className="lead-copy" style={{ fontSize: 14, marginTop: 8 }}>
                 {activePiece.spec} — {activePiece.note}
@@ -227,9 +227,6 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                   className={`collateral-tab ${isSelectedTab ? 'on' : ''}`}
                   onClick={() => setActivePieceId(piece.id)}
                 >
-                  <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--gold)', fontSize: 15 }}>
-                    {piece.num}
-                  </span>
                   <span>{piece.name}</span>
                   {chosen && (
                     <span
@@ -304,13 +301,13 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
             </motion.div>
           </AnimatePresence>
 
-          {/* Selection Ledger */}
+          {/* Selection Ledger (Hairline Open Row) */}
           <div
             style={{
-              marginTop: 24,
-              padding: '16px 22px',
-              border: '1px solid rgba(201, 162, 39, 0.25)',
-              background: 'rgba(15, 14, 11, 0.72)',
+              marginTop: 28,
+              padding: '18px 0',
+              borderTop: '1px solid rgba(201, 162, 39, 0.22)',
+              borderBottom: '1px solid rgba(201, 162, 39, 0.16)',
               display: 'flex',
               flexWrap: 'wrap',
               gap: '10px 24px',
