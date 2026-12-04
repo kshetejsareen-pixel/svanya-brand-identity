@@ -1,0 +1,42 @@
+:root {
+  --black: #0B0B0B;
+  --void: #050505;
+  --surface: #12110F;
+  --surface-elev: rgba(20, 18, 14, 0.78);
+  --gold: #C9A227;
+  --gold-light: #E3C46A;
+  --gold-pale: #FFF3C4;
+  --antique: #5A3E0E;
+  --bone: #ECE5D8;
+  --oxblood: #470204;
+  --brass: #A8845A;
+  --cognac: #8A5327;
+  --mute: rgba(236, 229, 216, 0.64);
+  --mute-soft: rgba(236, 229, 216, 0.4);
+  --line: rgba(236, 229, 216, 0.14);
+  --line-gold: rgba(201, 162, 39, 0.34);
+
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --metal: linear-gradient(
+    120deg,
+    #5A3E0E 0%,
+    #9C6F1C 14%,
+    #E9CD7A 27%,
+    #FFF3C4 33%,
+    #D4AE48 41%,
+    #8E6418 54%,
+    #B98C2E 64%,
+    #F2DA8C 74%,
+    #FFF6D2 79%,
+    #C99B35 88%,
+    #6B4A12 100%
+  );
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --gutter: clamp(20px, 4.5vw, 72px);
+  --max-w: 1320px;
+}
