@@ -23,13 +23,13 @@ const PRONUNCIATION_MODES = [
     id: 'hi',
     label: 'Devanagari',
     display: 'स्वान्या',
-    note: 'Set effortlessly in Hindi signage with balanced vertical rhythm.',
+    note: 'Balanced vertical cadence for Hindi architectural signage.',
   },
   {
     id: 'te',
     label: 'Telugu',
     display: 'స్వాన్య',
-    note: 'Written cleanly for local Vizianagaram street presence.',
+    note: 'Drawn naturally for local Vizianagaram street presence.',
   },
 ]
 
@@ -37,17 +37,17 @@ const COINAGE_FACTS = [
   {
     tag: 'Coined Word',
     title: 'Zero Dictionary Baggage',
-    body: 'Not borrowed from any existing restaurant or lexicon. Almost nothing turns up on Google — giving the room a clean page to write itself.',
+    body: 'Borrowed from nowhere. Search Google and the slate is clean — leaving the dining room free to define it.',
   },
   {
     tag: 'Root & Craft',
-    title: 'Shaped from Savour & Soigné',
-    body: 'Carries the poised restraint of soigné and an Indian tonal cadence, screened clear in Class 43 hospitality.',
+    title: 'Savour & Soigné',
+    body: 'Carries poised warmth and Indian tonal rhythm, screened clear in Class 43 hospitality.',
   },
   {
     tag: 'Parent Lineage',
-    title: 'S · V · N Inside the Name',
-    body: 'The initials of Hotel SVN Lake Palace live inside Svanya by design — binding twenty years of local trust to a new table.',
+    title: 'S · V · N Inside',
+    body: 'Embeds Hotel SVN Lake Palace directly inside the name — binding twenty years of local trust.',
   },
 ]
 
@@ -56,7 +56,6 @@ export default function NamingSection({ onNext }) {
   const [pulsePhase, setPulsePhase] = useState(0)
   const [scriptId, setScriptId] = useState('en')
 
-  // Continuous staggered loop drawing the eye to S -> v -> n -> all SVN initials
   useEffect(() => {
     if (reduce) return
     const timer = setInterval(() => {
@@ -68,24 +67,50 @@ export default function NamingSection({ onNext }) {
   const activePron = PRONUNCIATION_MODES.find((m) => m.id === scriptId) || PRONUNCIATION_MODES[0]
 
   return (
-    <section id="naming" className="chapter-section naming-section stage-act">
+    <section id="naming" className="chapter-section naming-section">
       <div className="chapter-inner">
-        <div className="section-header-grid">
-          <div>
+        {/* Open Asymmetric Header: Headline + Integrated Inline Pronunciation on Left, Floating Mark Dock on Right (Zero Dead Void) */}
+        <div className="naming-hero-split">
+          <div className="naming-lead-col">
             <ChapterCrest label="The Name & Origin" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} data-ribbon-target="">
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 70px)' }} data-ribbon-target="">
               A <em className="gold-word">coined word</em> carrying the family initials.
             </SplitLineReveal>
             <p className="lead-copy" style={{ marginTop: 18 }}>
-              With no dictionary entry or Google clutter to live down, Svanya starts as a clean slate — earned only
-              by what this kitchen serves every night.
+              With no prior dictionary meaning or search clutter to live down, Svanya starts as an unwritten page —
+              earned solely by what this kitchen serves every night.
             </p>
+
+            {/* Open Borderless Pronunciation Strip directly beneath lead copy (eliminates negative space gap) */}
+            <div className="naming-phonetic-inline">
+              <div className="pron-rule-tabs" role="tablist" aria-label="Pronunciation scripts">
+                <span className="pron-prefix">Pronounced</span>
+                {PRONUNCIATION_MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`pron-tab-link ${scriptId === m.id ? 'on' : ''}`}
+                    onClick={() => setScriptId(m.id)}
+                  >
+                    {m.label}
+                    {scriptId === m.id && (
+                      <motion.span layoutId="pron-underline" className="pron-tab-line" />
+                    )}
+                  </button>
+                ))}
+              </div>
+
+              <div className="pron-open-readout">
+                <span className="pron-open-word">{activePron.display}</span>
+                <span className="pron-open-note">{activePron.note}</span>
+              </div>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div className="naming-dock-col">
             <div
               className="mark-dock"
-              style={{ width: 250, height: 250 }}
+              style={{ width: 270, height: 270 }}
               data-mark-dock="naming"
               data-dock-mode="word"
               data-dock-caption="Svanya · svahn·yah"
@@ -95,41 +120,12 @@ export default function NamingSection({ onNext }) {
           </div>
         </div>
 
-        <GoldHairline delay={0.14} style={{ margin: '44px 0 40px' }} />
+        <GoldHairline delay={0.1} style={{ margin: '44px 0 36px' }} />
 
-        {/* Looping SVN Lineage Stage + Interactive Pronunciation */}
-        <RevealCard className="naming-lineage-stage">
-          <div className="naming-svn-panel">
-            <span className="eyebrow" style={{ marginBottom: 18 }}>
-              Parent Lineage · Hotel SVN Lake Palace
-            </span>
-
-            <div className="svn-word-stage" aria-label="Svanya highlighting S V N initials">
-              {LETTERS.map((item, idx) => {
-                const isLit =
-                  item.svn && (reduce || pulsePhase === 3 || pulsePhase === item.svnIndex)
-                return (
-                  <motion.span
-                    key={`${item.char}-${idx}`}
-                    className={`svn-glyph ${item.svn ? 'is-svn' : 'is-soft'} ${isLit ? 'lit' : ''}`}
-                    animate={
-                      reduce
-                        ? undefined
-                        : item.svn
-                        ? {
-                            scale: isLit ? 1.07 : 1,
-                            y: isLit ? -4 : 0,
-                          }
-                        : undefined
-                    }
-                    transition={{ duration: 0.45, ease: LUX_EASE }}
-                  >
-                    {item.char}
-                  </motion.span>
-                )
-              })}
-            </div>
-
+        {/* Unboxed Monumental SVN Lineage Sculpture Floating Directly on Canvas */}
+        <RevealCard className="naming-svn-open-band">
+          <div className="svn-open-head">
+            <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace (Est. 2007)</span>
             <div className="svn-legend-row">
               {['S', 'V', 'N'].map((ltr, idx) => {
                 const active = reduce || pulsePhase === 3 || pulsePhase === idx
@@ -140,50 +136,52 @@ export default function NamingSection({ onNext }) {
                 )
               })}
               <span className="svn-legend-copy">
-                Initials embedded verbatim inside <em>Svanya</em>
+                Initials glowing verbatim inside <em>Svanya</em>
               </span>
             </div>
           </div>
 
-          <div className="naming-phonetic-panel">
-            <span className="eyebrow" style={{ marginBottom: 14 }}>
-              Pronunciation Notes
-            </span>
-
-            <div className="pron-tab-row">
-              {PRONUNCIATION_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`pill-btn ${scriptId === m.id ? 'on' : ''}`}
-                  onClick={() => setScriptId(m.id)}
+          <div className="svn-word-stage" aria-label="Svanya highlighting S V N initials">
+            {LETTERS.map((item, idx) => {
+              const isLit =
+                item.svn && (reduce || pulsePhase === 3 || pulsePhase === item.svnIndex)
+              return (
+                <motion.span
+                  key={`${item.char}-${idx}`}
+                  className={`svn-glyph ${item.svn ? 'is-svn' : 'is-soft'} ${isLit ? 'lit' : ''}`}
+                  animate={
+                    reduce
+                      ? undefined
+                      : item.svn
+                      ? {
+                          scale: isLit ? 1.07 : 1,
+                          y: isLit ? -5 : 0,
+                        }
+                      : undefined
+                  }
+                  transition={{ duration: 0.45, ease: LUX_EASE }}
                 >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="pron-display-box">
-              <div className="pron-big">{activePron.display}</div>
-              <p className="pron-note">{activePron.note}</p>
-            </div>
+                  {item.char}
+                </motion.span>
+              )
+            })}
           </div>
         </RevealCard>
 
-        {/* Three Crisp Derivation Facts (Full Width) */}
-        <div className="cols-3" style={{ marginTop: 28 }}>
+        {/* Open 3-Column Hairline Provenance Ledger (Zero Boxy Cards) */}
+        <div className="editorial-ledger-3">
           {COINAGE_FACTS.map((fact, idx) => (
-            <RevealCard key={fact.tag} delay={0.08 * idx} className="gcard coinage-card">
-              <span className="eyebrow" style={{ marginBottom: 12 }}>{fact.tag}</span>
+            <RevealCard key={fact.tag} delay={0.07 * idx} className="ledger-col">
+              <span className="eyebrow" style={{ marginBottom: 10 }}>{fact.tag}</span>
               <h3>{fact.title}</h3>
               <p>{fact.body}</p>
             </RevealCard>
           ))}
         </div>
 
-        {/* Core Story: A Promise Kept Time and Again */}
-        <RevealCard className="promise-callout" delay={0.12}>
-          <span className="eyebrow" style={{ justifyContent: 'center', marginBottom: 14 }}>
+        {/* Floating Typographic Pull-Quote (No Banner Box) */}
+        <RevealCard className="promise-open-quote" delay={0.1}>
+          <span className="eyebrow" style={{ justifyContent: 'center', marginBottom: 12 }}>
             The Meaning We Earn
           </span>
           <blockquote>

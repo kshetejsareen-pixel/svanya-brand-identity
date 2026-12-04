@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import { RevealCard, SplitLineReveal, GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
+import { RevealCard, SplitLineReveal, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { HERO_QUESTIONS, PERSONALITY_TRAITS } from '../data/brandData.js'
 
 const ROOM_ANCHORS = [
@@ -16,7 +16,7 @@ export default function PositioningSection({ onNext }) {
   const currentQ = HERO_QUESTIONS.find((q) => q.id === selectedQ) || HERO_QUESTIONS[0]
 
   return (
-    <section id="positioning" className="chapter-section positioning-dedicated-section stage-act">
+    <section id="positioning" className="chapter-section positioning-dedicated-section">
       <div className="positioning-paper-bg" aria-hidden="true" />
       <div className="chapter-inner">
         <div className="section-header-grid">
@@ -32,9 +32,9 @@ export default function PositioningSection({ onNext }) {
           </p>
         </div>
 
-        {/* Sticky Split: Dedicated Positioning Facts & Dock */}
-        <div className="sticky-split" style={{ marginTop: 12 }}>
-          <div className="sticky-dock-col" style={{ height: 320 }}>
+        {/* Open Hairline-Ruled Room Coordinates Strip + Floating Ebony Dock (Zero Boxy Cards) */}
+        <div className="pos-top-runway">
+          <div className="sticky-dock-col" style={{ height: 300 }}>
             <div
               className="mark-dock"
               data-mark-dock="positioning"
@@ -46,44 +46,43 @@ export default function PositioningSection({ onNext }) {
             </div>
           </div>
 
-          <div>
-            {/* Hard Room Coordinates Strip */}
-            <div className="pos-facts-strip" style={{ marginTop: 0 }}>
-              {ROOM_ANCHORS.map((item, idx) => (
-                <RevealCard key={item.label} delay={idx * 0.05} className="pos-fact-cell">
-                  <span className="pos-fact-label">{item.label}</span>
-                  <strong className="pos-fact-val">{item.value}</strong>
-                </RevealCard>
-              ))}
-            </div>
+          <div className="pos-facts-ledger">
+            {ROOM_ANCHORS.map((item, idx) => (
+              <RevealCard key={item.label} delay={idx * 0.05} className="pos-ledger-item">
+                <span className="pos-fact-label">{item.label}</span>
+                <strong className="pos-fact-val">{item.value}</strong>
+              </RevealCard>
+            ))}
           </div>
         </div>
 
-        <GoldHairline delay={0.14} style={{ margin: '48px 0 42px' }} />
-
-        {/* Dedicated Interactive Hero Questions Panel */}
-        <div className="pos-arena">
-          <div className="pos-selector-col">
+        {/* Open Editorial Split: Underline Selector Ledger + Floating Oxblood Rule Spotlight */}
+        <div className="pos-arena-open">
+          <div>
             <span className="eyebrow" style={{ marginBottom: 14 }}>
               Three Hero Questions
             </span>
             <h3 className="pos-sub-title">Select the question the city asks first</h3>
-            <div className="pos-q-buttons">
-              {HERO_QUESTIONS.map((q) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  className={`pos-q-btn ${selectedQ === q.id ? 'on' : ''}`}
-                  onClick={() => setSelectedQ(q.id)}
-                >
-                  <span className="pos-q-tag">{q.tag}</span>
-                  <strong>{q.question}</strong>
-                </button>
-              ))}
+            <div className="pos-q-list">
+              {HERO_QUESTIONS.map((q) => {
+                const active = selectedQ === q.id
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    className={`pos-q-line ${active ? 'on' : ''}`}
+                    onClick={() => setSelectedQ(q.id)}
+                  >
+                    {active && <motion.span layoutId="pos-q-bar" className="pos-q-active-bar" />}
+                    <span className="pos-q-tag">{q.tag}</span>
+                    <strong>{q.question}</strong>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
-          <RevealCard className="gcard pos-stage-card">
+          <div className="pos-open-spotlight">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentQ.id}
@@ -92,22 +91,22 @@ export default function PositioningSection({ onNext }) {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.38, ease: LUX_EASE }}
               >
-                <span className="eyebrow" style={{ marginBottom: 18 }}>{currentQ.tag}</span>
+                <span className="eyebrow" style={{ marginBottom: 16 }}>{currentQ.tag}</span>
                 <div className="pos-big-quote">{currentQ.question}</div>
                 <p className="pos-quote-note">{currentQ.note}</p>
               </motion.div>
             </AnimatePresence>
-          </RevealCard>
+          </div>
         </div>
 
-        {/* Crisp 4-pillar Voice Discipline */}
-        <div style={{ marginTop: 56 }}>
+        {/* Open 4-Column Voice Ledger (Hairline Rules Only, Zero Cards) */}
+        <div style={{ marginTop: 64 }}>
           <span className="eyebrow" style={{ marginBottom: 18 }}>
-            Personality & Voice Discipline
+            Personality &amp; Voice Discipline
           </span>
-          <div className="cols-4">
+          <div className="editorial-ledger-4-light">
             {PERSONALITY_TRAITS.map((trait, idx) => (
-              <RevealCard key={trait.title} delay={idx * 0.06} className="gcard personality-compact-card">
+              <RevealCard key={trait.title} delay={idx * 0.05} className="voice-ledger-col">
                 <div className="pcard-top">
                   <strong>{trait.title}</strong>
                   <span>{trait.anti}</span>

@@ -52,13 +52,19 @@ export default function MarkSection() {
             <p className="lead-copy">
               Move across the 2D sheet to preview grazing sheen, toggle lockup forms, or replay the single-pass stroke.
             </p>
-            <div style={{ marginTop: 26, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+            <div style={{ marginTop: 28, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
               {[
                 { k: 'Aspect', v: '1020 : 1007' },
                 { k: 'Gap Angle', v: '2 o’clock' },
                 { k: 'Clear Space', v: 'x = ½ mark' },
-              ].map((s) => (
-                <div key={s.k} style={{ padding: 14, border: '1px solid var(--line)', background: 'rgba(15,14,12,0.7)' }}>
+              ].map((s, idx) => (
+                <div
+                  key={s.k}
+                  style={{
+                    padding: '16px 14px 16px ' + (idx === 0 ? '0' : '16px'),
+                    borderLeft: idx > 0 ? '1px solid var(--line)' : 'none',
+                  }}
+                >
                   <div style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)' }}>
                     {s.k}
                   </div>

@@ -13,7 +13,7 @@ export default function PurposeSection({ onNext }) {
   const reduce = useReducedMotion()
 
   return (
-    <section id="purpose" className="chapter-section purpose-threshold-section stage-act">
+    <section id="purpose" className="chapter-section purpose-threshold-section">
       <div className="purpose-ambient-band" aria-hidden="true" />
       <div className="chapter-inner">
         <div className="section-header-grid">
@@ -61,9 +61,9 @@ export default function PurposeSection({ onNext }) {
           ))}
         </div>
 
-        {/* Central Anchor Mantra */}
-        <RevealCard className="purpose-mandate-bar" delay={0.16}>
-          <span className="eyebrow" style={{ marginBottom: 8 }}>The Operating Idea</span>
+        {/* Open Architectural Mandate Line (Unboxed) */}
+        <RevealCard className="purpose-mandate-open" delay={0.14}>
+          <span className="eyebrow">The Operating Idea</span>
           <div className="purpose-mandate-line">
             The kitchen <em>keeps its word</em>.
           </div>
