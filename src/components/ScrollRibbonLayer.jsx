@@ -52,6 +52,7 @@ export default function ScrollRibbonLayer() {
         { id: 'typography', sweepX: 0.36 },
         { id: 'collateral', sweepX: 0.56 },
         { id: 'uniforms', sweepX: 0.34 },
+        { id: 'brand-world', sweepX: 0.56 },
         { id: 'close', sweepX: 0.50 },
       ]
 

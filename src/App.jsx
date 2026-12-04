@@ -18,6 +18,7 @@ import ColourSection from './sections/ColourSection.jsx'
 import TypographySection from './sections/TypographySection.jsx'
 import CollateralSection from './sections/CollateralSection.jsx'
 import UniformsMenuSection from './sections/UniformsMenuSection.jsx'
+import BrandWorldSection from './sections/BrandWorldSection.jsx'
 import CloseSection from './sections/CloseSection.jsx'
 
 export default function App() {
@@ -170,6 +171,7 @@ export default function App() {
           <TypographySection />
           <CollateralSection picks={picks} onPick={handlePick} onZoom={setZoomItem} />
           <UniformsMenuSection onZoom={setZoomItem} />
+          <BrandWorldSection onZoom={setZoomItem} />
           <CloseSection onTop={() => scrollTo('opening')} />
         </main>
       </div>
@@ -211,11 +213,24 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ maxHeight: '72vh', overflow: 'hidden', background: '#050505', display: 'grid', placeItems: 'center' }}>
-                <img
-                  src={zoomItem.img}
-                  alt={zoomItem.title}
-                  style={{ maxHeight: '72vh', width: '100%', objectFit: 'contain' }}
-                />
+                {zoomItem.videoSrc ? (
+                  <video
+                    src={zoomItem.videoSrc}
+                    poster={zoomItem.img}
+                    controls
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    style={{ maxHeight: '72vh', width: '100%', objectFit: 'contain' }}
+                  />
+                ) : (
+                  <img
+                    src={zoomItem.img}
+                    alt={zoomItem.title}
+                    style={{ maxHeight: '72vh', width: '100%', objectFit: 'contain' }}
+                  />
+                )}
               </div>
               <div
                 style={{

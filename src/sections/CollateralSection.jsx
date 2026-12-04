@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import { COLLATERAL_PIECES, PRINT_FINISHES } from '../data/brandData.js'
+import { COLLATERAL_PIECES } from '../data/brandData.js'
 import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const P_SHARED =
@@ -324,35 +324,6 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
               >
                 {p.name}: <b>{picks[p.id] || '—'}</b>
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Print Finishes */}
-        <div style={{ marginTop: 64, paddingTop: 48, borderTop: '1px solid var(--line)' }}>
-          <span className="eyebrow">Print &amp; Material Craft</span>
-          <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3vw, 42px)' }}>
-            Print Finishes
-          </h3>
-          <div className="finishes-grid">
-            {PRINT_FINISHES.map((f, idx) => (
-              <TiltCard
-                key={f.tag}
-                cursor="ZOOM"
-                style={{ padding: 12 }}
-                onClick={() => onZoom({ img: f.img, title: `${f.tag} · ${f.title}`, note: f.note })}
-              >
-                <CurtainImage src={f.img} alt={f.title} delay={idx * 0.08} />
-                <div style={{ paddingTop: 12 }}>
-                  <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)' }}>
-                    {f.tag}
-                  </span>
-                  <div style={{ fontFamily: 'var(--serif)', fontSize: 20, color: 'var(--bone)', marginTop: 3 }}>
-                    {f.title}
-                  </div>
-                  <p style={{ fontSize: 12, color: 'var(--mute)', margin: '4px 0 0' }}>{f.note}</p>
-                </div>
-              </TiltCard>
             ))}
           </div>
         </div>

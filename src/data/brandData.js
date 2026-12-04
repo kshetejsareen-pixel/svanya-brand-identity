@@ -1,14 +1,15 @@
 export const CHAPTERS = [
   { id: 'opening', label: 'Home', full: 'Svanya Brand Identity' },
   { id: 'naming', label: 'The Name', full: 'The Name & Origin' },
-  { id: 'purpose', label: 'Purpose & Vision', full: 'Purpose, Mission & Vision' },
+  { id: 'purpose', label: 'Purpose', full: 'Purpose, Mission & Vision' },
   { id: 'positioning', label: 'Positioning', full: 'Market Position' },
   { id: 'mark', label: 'The Mark', full: 'The Open Mark' },
   { id: 'context', label: 'The Room', full: 'Materials & Entrance' },
   { id: 'colour', label: 'Colour', full: 'Colour System' },
   { id: 'typography', label: 'Type', full: 'Typography' },
   { id: 'collateral', label: 'Collateral', full: 'Patterns & Collateral' },
-  { id: 'uniforms', label: 'Uniforms & Menus', full: 'Uniforms & Menus' },
+  { id: 'uniforms', label: 'Uniforms', full: 'Uniforms & Menus' },
+  { id: 'brand-world', label: 'Brand World', full: 'The Svanya Brand World' },
   { id: 'close', label: 'Stewardship', full: 'The Drift Test' },
 ];
 
@@ -255,13 +256,6 @@ export const COLLATERAL_PIECES = [
       { code: 'C', title: 'Front & Back', desc: 'Centred primary mark both sides.', img: './img/c-pk-c.jpg' },
     ],
   },
-];
-
-export const PRINT_FINISHES = [
-  { tag: 'Foil', title: 'Gold foil on black board', img: './img/b-foil.jpg', note: 'Hot-stamped 871 C leaf.' },
-  { tag: 'Emboss', title: 'Foil with raised emboss', img: './img/b-emboss.jpg', note: 'Sculpted brass die texture.' },
-  { tag: 'Screen', title: 'Digital lustre finish', img: './img/b-logo.jpg', note: 'Preserves irregular brush edges.' },
-  { tag: 'Table', title: 'Consistent table foil', img: './img/b-table.jpg', note: 'Unified sheen across every touchpoint.' },
 ];
 
 export const UNIFORM_ROLES = {
