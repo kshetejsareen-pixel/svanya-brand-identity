@@ -76,11 +76,23 @@ export default function NamingSection() {
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} data-ribbon-target="">
               A <em className="gold-word">coined word</em> carrying the family initials.
             </SplitLineReveal>
+            <p className="lead-copy" style={{ marginTop: 18 }}>
+              With no dictionary entry or Google clutter to live down, Svanya starts as a clean slate — earned only
+              by what this kitchen serves every night.
+            </p>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            With no dictionary entry or Google clutter to live down, Svanya starts as a clean slate — earned only by
-            what this kitchen serves every night.
-          </p>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div
+              className="mark-dock"
+              style={{ width: 250, height: 250 }}
+              data-mark-dock="naming"
+              data-dock-mode="word"
+              data-dock-caption="Svanya · svahn·yah"
+            >
+              <div className="mark-dock-vitrine" />
+            </div>
+          </div>
         </div>
 
         <GoldHairline delay={0.14} style={{ margin: '44px 0 40px' }} />
@@ -158,28 +170,15 @@ export default function NamingSection() {
           </div>
         </RevealCard>
 
-        {/* Three Crisp Derivation Facts + Travelling Word Dock */}
-        <div className="sticky-split flip" style={{ marginTop: 32 }}>
-          <div className="cols-3" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-            {COINAGE_FACTS.map((fact, idx) => (
-              <RevealCard key={fact.tag} delay={0.08 * idx} className="gcard coinage-card">
-                <span className="eyebrow" style={{ marginBottom: 12 }}>{fact.tag}</span>
-                <h3>{fact.title}</h3>
-                <p>{fact.body}</p>
-              </RevealCard>
-            ))}
-          </div>
-
-          <div className="sticky-dock-col" style={{ height: 290 }}>
-            <div
-              className="mark-dock"
-              data-mark-dock="naming"
-              data-dock-mode="word"
-              data-dock-caption="Svanya · svahn·yah"
-            >
-              <div className="mark-dock-vitrine" />
-            </div>
-          </div>
+        {/* Three Crisp Derivation Facts (Full Width) */}
+        <div className="cols-3" style={{ marginTop: 28 }}>
+          {COINAGE_FACTS.map((fact, idx) => (
+            <RevealCard key={fact.tag} delay={0.08 * idx} className="gcard coinage-card">
+              <span className="eyebrow" style={{ marginBottom: 12 }}>{fact.tag}</span>
+              <h3>{fact.title}</h3>
+              <p>{fact.body}</p>
+            </RevealCard>
+          ))}
         </div>
 
         {/* Core Story: A Promise Kept Time and Again */}
