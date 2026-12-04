@@ -46,7 +46,7 @@ export default function ScrollRibbonLayer() {
         { id: 'naming', sweepX: 0.28 },
         { id: 'purpose', sweepX: 0.46 },
         { id: 'positioning', sweepX: 0.30 },
-        { id: 'mark', sweepX: 0.54 },
+        { id: 'mark', sweepX: 0.74 },
         { id: 'context', sweepX: 0.32 },
         { id: 'colour', sweepX: 0.58 },
         { id: 'typography', sweepX: 0.36 },
