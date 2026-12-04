@@ -205,16 +205,16 @@ export default function HeroSection({ onEnter }) {
             </button>
           </div>
         </motion.div>
-      </motion.div>
 
-      <div className="scroll-cue" aria-hidden="true">
-        <span>Begin Reading</span>
-        <div className="scroll-cue-sun">
-          <i className="sun-corona" />
-          <i className="sun-core" />
+        <div className="scroll-cue" aria-hidden="true">
+          <span>Begin Reading</span>
+          <div className="scroll-cue-sun">
+            <i className="sun-corona" />
+            <i className="sun-core" />
+          </div>
+          <div className="scroll-cue-line" />
         </div>
-        <div className="scroll-cue-line" />
-      </div>
+      </motion.div>
     </section>
   )
 }

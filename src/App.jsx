@@ -54,21 +54,27 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const els = CHAPTERS.map((c) => document.getElementById(c.id)).filter(Boolean)
-    if (!els.length) return
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible[0]) {
-          setActiveChapter(visible[0].target.id)
+    const updateActive = () => {
+      const probeY = window.innerHeight * 0.36
+      let current = CHAPTERS[0].id
+      for (const c of CHAPTERS) {
+        const el = document.getElementById(c.id)
+        if (!el) continue
+        const r = el.getBoundingClientRect()
+        if (r.top <= probeY && r.bottom > probeY * 0.5) {
+          current = c.id
         }
-      },
-      { rootMargin: '-28% 0px -45% 0px', threshold: [0.05, 0.25, 0.5] }
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+      }
+      setActiveChapter(current)
+    }
+
+    updateActive()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive)
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+    }
   }, [])
 
   useEffect(() => {

@@ -145,6 +145,10 @@ export default function TravellingMark() {
         captionRef.current.textContent = nextCap
         captionRef.current.style.opacity = nextCap ? '1' : '0'
       }
+      if (captionRef.current) {
+        const isLight = best?.el?.dataset?.dockTheme === 'light'
+        captionRef.current.classList.toggle('on-light', isLight)
+      }
 
       raf = requestAnimationFrame(tick)
     }

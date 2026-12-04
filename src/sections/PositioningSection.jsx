@@ -38,6 +38,7 @@ export default function PositioningSection({ onNext }) {
               className="mark-dock"
               data-mark-dock="positioning"
               data-dock-mode="full"
+              data-dock-theme="light"
               data-dock-caption="The Room Position"
             >
               <div className="mark-dock-vitrine" />
