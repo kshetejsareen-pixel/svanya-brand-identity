@@ -575,8 +575,7 @@ a {
 
 /* ---------- Shared Section Typography & Layout ---------- */
 .page-shell {
-  position: relative;
-  z-index: 10;
+  position: static;
 }
 
 .chapter-section {
@@ -588,7 +587,7 @@ a {
 
 .chapter-inner {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   max-width: var(--max-w);
   margin: 0 auto;
 }
@@ -702,6 +701,7 @@ a {
 .hero-lattice-bg {
   position: absolute;
   inset: -12% 0;
+  z-index: 1;
   opacity: 0.095;
   pointer-events: none;
   overflow: hidden;
@@ -729,7 +729,7 @@ a {
 
 .hero-stage {
   position: relative;
-  z-index: 4;
+  z-index: 10;
   max-width: 960px;
   width: 100%;
   display: flex;
@@ -2908,7 +2908,6 @@ a {
 
 /* ---------- Purpose, Mission & Vision Monument Section (Velvet Oxblood) ---------- */
 .purpose-threshold-section {
-  background: linear-gradient(175deg, #210305 0%, #3A0407 46%, #140506 100%);
   border-top: 1px solid rgba(227, 196, 106, 0.28);
   border-bottom: 1px solid rgba(227, 196, 106, 0.22);
 }
@@ -2916,10 +2915,12 @@ a {
 .purpose-ambient-band {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 20% 28%, rgba(201, 162, 39, 0.1), transparent 52%),
-    radial-gradient(ellipse at 82% 72%, rgba(138, 83, 39, 0.16), transparent 56%);
+    radial-gradient(ellipse at 20% 28%, rgba(201, 162, 39, 0.12), transparent 52%),
+    radial-gradient(ellipse at 82% 72%, rgba(138, 83, 39, 0.16), transparent 56%),
+    linear-gradient(175deg, #210305 0%, #3A0407 46%, #140506 100%);
 }
 
 .purpose-monuments {
@@ -2988,10 +2989,17 @@ a {
 
 /* ---------- Dedicated Positioning Segment (Warm Bone Paper Contrast Act) ---------- */
 .positioning-dedicated-section {
-  background: linear-gradient(175deg, #F4EFE5 0%, #ECE5D8 55%, #E3D9C5 100%);
   color: #161411;
   border-top: 1px solid rgba(138, 83, 39, 0.25);
   border-bottom: 1px solid rgba(138, 83, 39, 0.25);
+}
+
+.positioning-paper-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(175deg, #F4EFE5 0%, #ECE5D8 55%, #E3D9C5 100%);
 }
 
 .positioning-dedicated-section .eyebrow {

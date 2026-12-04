@@ -156,8 +156,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Full-Scroll Editorial Flow with Integrated Unbroken Brush Ribbon */}
-      <div style={{ position: 'relative' }}>
+      {/* Main Full-Scroll Editorial Flow with Base-Layer Solar Brush Canvas Behind Content */}
+      <div className="scroll-stage-root" style={{ position: 'relative' }}>
         <ScrollRibbonLayer />
         <main className="page-shell">
           <HeroSection onEnter={() => scrollTo('naming')} />

@@ -17,6 +17,7 @@ export default function PositioningSection({ onNext }) {
 
   return (
     <section id="positioning" className="chapter-section positioning-dedicated-section stage-act">
+      <div className="positioning-paper-bg" aria-hidden="true" />
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
