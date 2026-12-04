@@ -204,10 +204,10 @@ export default function TravellingMark() {
           <div className="pa-layer">
             <div className="mask-el m-mark lus-surface" />
           </div>
-          <div ref={wordRef} className="pa-layer">
+          <div ref={wordRef} className="pa-inner-fit">
             <div className="mask-el m-wname lus-surface" />
           </div>
-          <div ref={descRef} className="pa-layer">
+          <div ref={descRef} className="pa-inner-fit">
             <div className="mask-el m-desc lus-surface" />
           </div>
         </div>

@@ -11,12 +11,12 @@ const ROOM_ANCHORS = [
   { label: 'Heritage', value: 'SVN Lake Palace · 2007' },
 ]
 
-export default function PositioningSection() {
+export default function PositioningSection({ onNext }) {
   const [selectedQ, setSelectedQ] = useState('A')
   const currentQ = HERO_QUESTIONS.find((q) => q.id === selectedQ) || HERO_QUESTIONS[0]
 
   return (
-    <section id="positioning" className="chapter-section positioning-dedicated-section">
+    <section id="positioning" className="chapter-section positioning-dedicated-section stage-act">
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
@@ -116,6 +116,15 @@ export default function PositioningSection() {
             ))}
           </div>
         </div>
+
+        {onNext && (
+          <div className="stage-next-row">
+            <button type="button" className="stage-sun-next light-surface" onClick={onNext} data-cursor="NEXT ACT">
+              <span className="sun-mini-orb" />
+              <span>Inspect the Open Mark ↓</span>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

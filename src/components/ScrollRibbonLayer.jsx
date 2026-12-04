@@ -2,19 +2,27 @@ import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 
 /**
- * Full-Document Unbroken Golden Brushstroke Ribbon:
- * Invisible on Hero at initial load so it never clashes with the hero logo mark.
- * As the user scrolls down from Hero, it fades in smoothly at the hero exit
- * and threads directly into each segment's main-body text / headline anchor.
+ * Full-Document Golden Solar Guide & Unbroken Brushstroke Ribbon:
+ * - Invisible on Hero at initial load (never clashes with Hero mark).
+ * - Fades in as scrolling begins, gliding a layered solar flare & rotating sun-ray dial
+ *   along the narrative curve straight into each segment's reading waypoint.
+ * - Lights up a directional horizon ray right beside the headline where reading begins.
  */
 export default function ScrollRibbonLayer() {
   const reduce = useReducedMotion()
   const layerRef = useRef(null)
   const pathRef = useRef(null)
   const ghostRef = useRef(null)
-  const tipRef = useRef(null)
-  const tipOuterRef = useRef(null)
-  const [dims, setDims] = useState({ w: 1440, h: 6000, d: 'M 720 900 L 720 5600', startY: 850 })
+  const sunGroupRef = useRef(null)
+  const sunRaysRef = useRef(null)
+  const waypointRefs = useRef([])
+  const [dims, setDims] = useState({
+    w: 1440,
+    h: 6000,
+    d: 'M 720 900 L 720 5600',
+    startY: 850,
+    waypoints: [],
+  })
 
   useEffect(() => {
     const buildPath = () => {
@@ -40,8 +48,9 @@ export default function ScrollRibbonLayer() {
         'close',
       ]
 
-      // Anchor 0: strictly at Hero bottom scroll cue exit (below hero mark & buttons)
-      const pts = [{ x: w * 0.5, y: Math.max(heroBottom - 26, window.innerHeight * 0.88) }]
+      const startPt = { x: w * 0.5, y: Math.max(heroBottom - 24, window.innerHeight * 0.88) }
+      const pts = [startPt]
+      const waypoints = []
 
       for (const id of sectionIds) {
         const el = document.getElementById(id)
@@ -54,25 +63,22 @@ export default function ScrollRibbonLayer() {
           el
 
         const aRect = anchorEl.getBoundingClientRect()
-        const rawY = aRect.top + scrollY + Math.min(28, aRect.height * 0.35)
+        const rawY = aRect.top + scrollY + Math.min(26, aRect.height * 0.34)
         const prev = pts[pts.length - 1]
-        // Enforce strictly descending vertical trajectory so stroke never loops back upward
         const y = Math.max(prev.y + 90, rawY)
 
-        // Offset slightly to the leading edge of the text block so it points into copy without obscuring words
         let x
         if (id === 'close') {
           x = w * 0.5
         } else if (w < 820) {
-          x = Math.max(22, aRect.left - 14)
+          x = Math.max(20, aRect.left - 12)
         } else {
-          const nearLeft = aRect.left < w * 0.32
-          x = nearLeft
-            ? Math.max(28, aRect.left - 34)
-            : Math.min(w - 36, Math.max(36, aRect.left - 42))
+          x = Math.min(w - 36, Math.max(30, aRect.left - 34))
         }
 
-        pts.push({ x, y })
+        const pt = { id, x, y, targetX: Math.max(x + 18, aRect.left - 8) }
+        pts.push(pt)
+        waypoints.push(pt)
       }
 
       if (pts.length < 2) return
@@ -91,7 +97,7 @@ export default function ScrollRibbonLayer() {
         d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${cur.x.toFixed(1)} ${cur.y.toFixed(1)}`
       }
 
-      setDims({ w, h, d, startY: p0.y })
+      setDims({ w, h, d, startY: p0.y, waypoints })
     }
 
     buildPath()
@@ -115,6 +121,7 @@ export default function ScrollRibbonLayer() {
     if (reduce) return
     let smoothP = 0
     let smoothAlpha = 0
+    let rayAngle = 0
     let raf = 0
 
     const tick = () => {
@@ -122,8 +129,8 @@ export default function ScrollRibbonLayer() {
       const layer = layerRef.current
       const sy = window.scrollY
 
-      // Remain completely hidden while sitting at top of Hero; fade in only on scroll
-      const targetAlpha = Math.max(0, Math.min(1, (sy - 36) / 140))
+      // Remain completely hidden at Hero top; ignite gently on scroll
+      const targetAlpha = Math.max(0, Math.min(1, (sy - 32) / 130))
       smoothAlpha += (targetAlpha - smoothAlpha) * 0.14
       if (layer) {
         layer.style.opacity = smoothAlpha.toFixed(3)
@@ -132,25 +139,38 @@ export default function ScrollRibbonLayer() {
       if (path) {
         const len = path.getTotalLength()
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-        const targetP = Math.max(0, Math.min(1, (sy - 20) / Math.max(1, maxScroll - 20)))
-        smoothP += (targetP - smoothP) * 0.1
+        const targetP = Math.max(0, Math.min(1, (sy - 16) / Math.max(1, maxScroll - 16)))
+        smoothP += (targetP - smoothP) * 0.11
 
         const drawLen = len * smoothP
         path.style.strokeDasharray = `${len}`
         path.style.strokeDashoffset = `${Math.max(0, len - drawLen)}`
 
         const pt = path.getPointAtLength(Math.min(len - 1, Math.max(0, drawLen)))
-        if (tipRef.current && tipOuterRef.current) {
-          tipRef.current.setAttribute('cx', pt.x)
-          tipRef.current.setAttribute('cy', pt.y)
-          tipOuterRef.current.setAttribute('cx', pt.x)
-          tipOuterRef.current.setAttribute('cy', pt.y)
+        rayAngle = (rayAngle + 0.45) % 360
+
+        if (sunGroupRef.current) {
+          sunGroupRef.current.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`)
         }
+        if (sunRaysRef.current) {
+          sunRaysRef.current.setAttribute('transform', `rotate(${rayAngle.toFixed(1)})`)
+        }
+
+        // Pulse the reading-start solar waypoint nearest to the active Sun Guide
+        waypointRefs.current.forEach((wpEl, idx) => {
+          const wp = dims.waypoints[idx]
+          if (!wpEl || !wp) return
+          const dist = Math.abs(pt.y - wp.y)
+          const glow = Math.max(0, Math.min(1, 1 - dist / 240))
+          wpEl.style.opacity = (0.28 + glow * 0.72).toFixed(3)
+          wpEl.setAttribute('data-active', glow > 0.42 ? 'true' : 'false')
+        })
       }
+
       raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
 
+    raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [dims, reduce])
 
@@ -164,46 +184,95 @@ export default function ScrollRibbonLayer() {
       >
         <defs>
           <linearGradient id="scroll-ribbon-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFF3C4" />
-            <stop offset="22%" stopColor="#C9A227" />
-            <stop offset="52%" stopColor="#E3C46A" />
-            <stop offset="82%" stopColor="#9C6F1C" />
+            <stop offset="0%" stopColor="#FFF6D2" />
+            <stop offset="22%" stopColor="#E3C46A" />
+            <stop offset="50%" stopColor="#C9A227" />
+            <stop offset="78%" stopColor="#8A5327" />
             <stop offset="100%" stopColor="#FFF3C4" />
           </linearGradient>
-          <radialGradient id="scroll-tip-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF6D2" stopOpacity="0.95" />
-            <stop offset="35%" stopColor="#E3C46A" stopOpacity="0.55" />
+          <radialGradient id="scroll-sun-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFF9E2" stopOpacity="1" />
+            <stop offset="28%" stopColor="#F2DA8C" stopOpacity="0.72" />
+            <stop offset="62%" stopColor="#C9A227" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#C9A227" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Ghost hairline trajectory leading into next section copy */}
+        {/* Subtle trajectory hairline */}
         <path
           ref={ghostRef}
           d={dims.d}
           fill="none"
-          stroke="rgba(201, 162, 39, 0.08)"
-          strokeWidth="1.4"
-          strokeDasharray="3 9"
+          stroke="rgba(201, 162, 39, 0.1)"
+          strokeWidth="1.2"
+          strokeDasharray="3 8"
         />
 
-        {/* Active painted brushstroke */}
+        {/* Active painted brushstroke path */}
         <path
           ref={pathRef}
           d={dims.d}
           fill="none"
           stroke="url(#scroll-ribbon-grad)"
-          strokeWidth="4.5"
+          strokeWidth="4"
           strokeLinecap="round"
-          opacity="0.52"
+          opacity="0.58"
         />
 
-        {/* Moving Brush Tip Glow */}
+        {/* Segment Reading Waypoints: point eyes directly to each headline start */}
+        {dims.waypoints.map((wp, idx) => (
+          <g
+            key={wp.id}
+            ref={(el) => {
+              waypointRefs.current[idx] = el
+            }}
+            className="sun-waypoint"
+            transform={`translate(${wp.x.toFixed(1)}, ${wp.y.toFixed(1)})`}
+          >
+            <circle cx="0" cy="0" r="10" fill="none" stroke="rgba(227,196,106,0.42)" strokeWidth="1" />
+            <line
+              x1="10"
+              y1="0"
+              x2="28"
+              y2="0"
+              stroke="rgba(255, 243, 196, 0.72)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+            <circle cx="0" cy="0" r="3" fill="#FFF3C4" />
+          </g>
+        ))}
+
+        {/* Moving Solar Astrolabe Reading Guide */}
         {!reduce && (
-          <>
-            <circle ref={tipOuterRef} cx={dims.w / 2} cy={dims.startY} r="32" fill="url(#scroll-tip-glow)" />
-            <circle ref={tipRef} cx={dims.w / 2} cy={dims.startY} r="4.5" fill="#FFF6D2" />
-          </>
+          <g ref={sunGroupRef} transform={`translate(${dims.w / 2}, ${dims.startY})`}>
+            <circle cx="0" cy="0" r="38" fill="url(#scroll-sun-halo)" />
+            <g ref={sunRaysRef}>
+              <circle
+                cx="0"
+                cy="0"
+                r="16"
+                fill="none"
+                stroke="rgba(255, 243, 196, 0.55)"
+                strokeWidth="0.9"
+                strokeDasharray="2 4"
+              />
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                <line
+                  key={deg}
+                  x1="0"
+                  y1="-11"
+                  x2="0"
+                  y2="-21"
+                  stroke="rgba(255, 243, 196, 0.85)"
+                  strokeWidth="1.15"
+                  strokeLinecap="round"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+            </g>
+            <circle cx="0" cy="0" r="6" fill="#FFF8DC" />
+          </g>
         )}
       </svg>
     </div>

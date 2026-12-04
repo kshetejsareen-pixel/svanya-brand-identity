@@ -83,10 +83,10 @@ export default function Lustre2DStudy() {
           {variant === 'lockup' && (
             <>
               <PaintArc delay={0.1} replayKey={replayKey} />
-              <div className="pa-layer">
+              <div className="pa-inner-fit">
                 <div className="mask-el m-wname lus-surface" />
               </div>
-              <div className="pa-layer">
+              <div className="pa-inner-fit">
                 <div className="mask-el m-desc lus-surface" />
               </div>
             </>

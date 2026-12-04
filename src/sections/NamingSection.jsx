@@ -51,7 +51,7 @@ const COINAGE_FACTS = [
   },
 ]
 
-export default function NamingSection() {
+export default function NamingSection({ onNext }) {
   const reduce = useReducedMotion()
   const [pulsePhase, setPulsePhase] = useState(0)
   const [scriptId, setScriptId] = useState('en')
@@ -68,7 +68,7 @@ export default function NamingSection() {
   const activePron = PRONUNCIATION_MODES.find((m) => m.id === scriptId) || PRONUNCIATION_MODES[0]
 
   return (
-    <section id="naming" className="chapter-section naming-section">
+    <section id="naming" className="chapter-section naming-section stage-act">
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
@@ -191,6 +191,15 @@ export default function NamingSection() {
             <em>promise this kitchen keeps — plate by plate, evening after evening, time and again.</em>
           </blockquote>
         </RevealCard>
+
+        {onNext && (
+          <div className="stage-next-row">
+            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
+              <span className="sun-mini-orb" />
+              <span>Follow to Purpose &amp; Vision ↓</span>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

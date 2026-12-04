@@ -24,11 +24,17 @@ const PATTERNS = [
   },
 ]
 
+const PATTERN_MOTIONS = [
+  { id: 'sheen', label: '3000K Jali Sheen' },
+  { id: 'weave', label: 'Joint Weave' },
+  { id: 'drift', label: 'Architectural Drift' },
+]
+
 export default function CollateralSection({ picks, onPick, onZoom }) {
   const [activePieceId, setActivePieceId] = useState(COLLATERAL_PIECES[0].id)
   const [tileScale, setTileScale] = useState(0.85)
   const [strokeW, setStrokeW] = useState(1.2)
-  const [loomSpin, setLoomSpin] = useState(true)
+  const [motionMode, setMotionMode] = useState('sheen')
 
   const activePiece = COLLATERAL_PIECES.find((p) => p.id === activePieceId) || COLLATERAL_PIECES[0]
   const pickedCount = Object.keys(picks).length
@@ -91,36 +97,52 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                 />
               </label>
 
-              <button type="button" className="pill-btn" onClick={() => setLoomSpin((v) => !v)}>
-                {loomSpin ? 'Kinetic Drift: ON' : 'Kinetic Drift: OFF'}
-              </button>
+              <div className="chip-tabs" role="tablist" aria-label="Pattern animation mode">
+                {PATTERN_MOTIONS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`chip-tab ${motionMode === m.id ? 'on' : ''}`}
+                    onClick={() => setMotionMode(m.id)}
+                  >
+                    {motionMode === m.id && <motion.span layoutId="pat-mot-pill" className="chip-tab-bg" />}
+                    {m.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="pattern-grid">
             {PATTERNS.map((pat, idx) => (
               <div key={pat.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div className="pattern-box" data-cursor="LOOM">
-                  <motion.svg
-                    viewBox="0 0 640 400"
-                    style={{ width: '100%', height: '100%' }}
-                    animate={
-                      loomSpin
-                        ? {
-                            scale: [1, 1.03, 1],
-                            rotate: idx === 0 ? [0, 1.2, 0, -1.2, 0] : [0, -1.2, 0, 1.2, 0],
-                          }
-                        : { scale: 1, rotate: 0 }
-                    }
-                    transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-                  >
+                <div className={`pattern-box pat-mode-${motionMode}`} data-cursor="JALI">
+                  {motionMode === 'sheen' && (
+                    <motion.div
+                      className="pattern-jali-sheen"
+                      animate={{ x: ['-45%', '145%'] }}
+                      transition={{ duration: 7.5, delay: idx * 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <svg viewBox="0 0 640 400" style={{ width: '100%', height: '100%', position: 'relative', zIndex: 1 }}>
                     <defs>
-                      <pattern
+                      <motion.pattern
                         id={`loom-${pat.id}`}
                         width="100"
                         height="100"
                         patternUnits="userSpaceOnUse"
                         patternTransform={`scale(${tileScale})`}
+                        animate={
+                          motionMode === 'drift'
+                            ? { x: idx === 0 ? [0, 100] : [100, 0] }
+                            : { x: 0 }
+                        }
+                        transition={
+                          motionMode === 'drift'
+                            ? { duration: 18, repeat: Infinity, ease: 'linear' }
+                            : { duration: 0.4 }
+                        }
                       >
                         <motion.path
                           d={pat.d}
@@ -128,15 +150,27 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                           stroke="#C9A227"
                           strokeWidth={strokeW}
                           vectorEffect="non-scaling-stroke"
-                          initial={{ pathLength: 0 }}
+                          initial={{ pathLength: 0, strokeOpacity: 0.55 }}
                           whileInView={{ pathLength: 1 }}
+                          animate={
+                            motionMode === 'weave'
+                              ? { strokeOpacity: [0.35, 0.95, 0.35] }
+                              : { strokeOpacity: 0.72 }
+                          }
                           viewport={{ once: true, amount: 0.3 }}
-                          transition={{ duration: 2.2, delay: idx * 0.2, ease: LUX_EASE }}
+                          transition={
+                            motionMode === 'weave'
+                              ? {
+                                  pathLength: { duration: 2.0, delay: idx * 0.2, ease: LUX_EASE },
+                                  strokeOpacity: { duration: 4.2, delay: idx * 0.9, repeat: Infinity, ease: 'easeInOut' },
+                                }
+                              : { duration: 2.0, delay: idx * 0.2, ease: LUX_EASE }
+                          }
                         />
-                      </pattern>
+                      </motion.pattern>
                     </defs>
                     <rect width="640" height="400" fill={`url(#loom-${pat.id})`} />
-                  </motion.svg>
+                  </svg>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <div>

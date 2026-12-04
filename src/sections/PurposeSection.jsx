@@ -9,11 +9,11 @@ import { STRATEGY_PILLARS } from '../data/brandData.js'
  * supported by a single crisp essence line below.
  * Previous body-first layout is preserved in `src/sections/_archive/StrategySectionLegacy.jsx`.
  */
-export default function PurposeSection() {
+export default function PurposeSection({ onNext }) {
   const reduce = useReducedMotion()
 
   return (
-    <section id="purpose" className="chapter-section purpose-threshold-section">
+    <section id="purpose" className="chapter-section purpose-threshold-section stage-act">
       <div className="purpose-ambient-band" aria-hidden="true" />
       <div className="chapter-inner">
         <div className="section-header-grid">
@@ -68,6 +68,15 @@ export default function PurposeSection() {
             The kitchen <em>keeps its word</em>.
           </div>
         </RevealCard>
+
+        {onNext && (
+          <div className="stage-next-row">
+            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
+              <span className="sun-mini-orb" />
+              <span>Step Into Market Position ↓</span>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

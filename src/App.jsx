@@ -155,9 +155,9 @@ export default function App() {
         <ScrollRibbonLayer />
         <main className="page-shell">
           <HeroSection onEnter={() => scrollTo('naming')} />
-          <NamingSection />
-          <PurposeSection />
-          <PositioningSection />
+          <NamingSection onNext={() => scrollTo('purpose')} />
+          <PurposeSection onNext={() => scrollTo('positioning')} />
+          <PositioningSection onNext={() => scrollTo('mark')} />
           <MarkSection />
           <ContextSection />
           <ColourSection onCopy={showToast} />

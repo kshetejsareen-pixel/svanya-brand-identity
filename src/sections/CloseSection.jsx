@@ -130,18 +130,18 @@ export default function CloseSection({ onTop }) {
           >
             {finaleInView && <PaintArc delay={0.15} replayKey={100} />}
             <motion.div
-              className="pa-layer"
+              className="pa-inner-fit"
               initial={{ opacity: 0, filter: 'blur(8px)' }}
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
-              transition={{ duration: 1.1, delay: 1.6, ease: LUX_EASE }}
+              transition={{ duration: 1.4, delay: 2.35, ease: [0.32, 0.72, 0, 1] }}
             >
               <div className="mask-el m-wname lus-surface" />
             </motion.div>
             <motion.div
-              className="pa-layer"
+              className="pa-inner-fit"
               initial={{ opacity: 0, filter: 'blur(8px)' }}
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
-              transition={{ duration: 1.1, delay: 1.9, ease: LUX_EASE }}
+              transition={{ duration: 1.4, delay: 2.85, ease: [0.32, 0.72, 0, 1] }}
             >
               <div className="mask-el m-desc lus-surface" />
             </motion.div>

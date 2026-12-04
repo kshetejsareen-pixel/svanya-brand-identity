@@ -83,9 +83,9 @@ export default function MarkSection() {
               >
                 <div className="mask-el m-mark lus-surface" />
               </motion.div>
-              {/* Wordmark layer */}
+              {/* Wordmark layer (exact 900x887 inner proportions) */}
               <motion.div
-                className="pa-layer"
+                className="pa-inner-fit"
                 animate={{ opacity: activePart.maskFilter[1] }}
                 transition={{ duration: 0.45, ease: LUX_EASE }}
               >
@@ -93,7 +93,7 @@ export default function MarkSection() {
               </motion.div>
               {/* Descriptor layer */}
               <motion.div
-                className="pa-layer"
+                className="pa-inner-fit"
                 animate={{ opacity: activePart.maskFilter[2] }}
                 transition={{ duration: 0.45, ease: LUX_EASE }}
               >
