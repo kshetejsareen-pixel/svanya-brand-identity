@@ -180,13 +180,13 @@ export default function TravellingMark() {
           <path
             d="M 100 12 A 88 88 0 0 1 188 100"
             fill="none"
-            stroke="rgba(201, 162, 39, 0.45)"
+            stroke="rgba(212, 175, 55, 0.45)"
             strokeWidth="0.8"
           />
           <path
             d="M 100 188 A 88 88 0 0 1 12 100"
             fill="none"
-            stroke="rgba(201, 162, 39, 0.25)"
+            stroke="rgba(212, 175, 55, 0.25)"
             strokeWidth="0.8"
           />
         </svg>

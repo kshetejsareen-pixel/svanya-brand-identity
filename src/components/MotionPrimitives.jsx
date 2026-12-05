@@ -134,7 +134,7 @@ export function GoldHairline({ delay = 0, style = {} }) {
         height: 1,
         width: '100%',
         transformOrigin: 'left center',
-        background: 'linear-gradient(90deg, rgba(227,196,106,0.52), rgba(201,162,39,0.18), transparent)',
+        background: 'linear-gradient(90deg, rgba(227,196,106,0.52), rgba(212, 175, 55,0.18), transparent)',
         ...style,
       }}
       aria-hidden="true"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { CHAPTERS } from './data/brandData.js'
 import AmbientCanvas from './components/AmbientCanvas.jsx'
@@ -21,6 +21,54 @@ import UniformsMenuSection from './sections/UniformsMenuSection.jsx'
 import BrandWorldSection from './sections/BrandWorldSection.jsx'
 import CloseSection from './sections/CloseSection.jsx'
 
+// Module-level so it is the same function every render (memo-safe props).
+const scrollTo = (id) => {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// Background layers and the page itself are memoised: the nav's scroll state
+// (scrolled / active scene) changes mid-scroll, and re-rendering every section on
+// those frames is what made the hand-off hitch. Now only the nav and index update.
+const Backdrop = memo(function Backdrop() {
+  return (
+    <>
+      <FoilShaderCanvas />
+      <AmbientCanvas />
+      <div className="vignette-layer" aria-hidden="true" />
+      <MagneticCursor />
+    </>
+  )
+})
+
+const PageContent = memo(function PageContent({ picks, onPick, onToast, onZoom }) {
+  return (
+    <div className="scroll-stage-root" style={{ position: 'relative' }}>
+      <ScrollRibbonLayer />
+      <HeroToNamingBridge />
+      <main className="page-shell">
+        <HeroSection onEnter={goNaming} />
+        <NamingSection onNext={goPurpose} />
+        <PurposeSection onNext={goPositioning} />
+        <PositioningSection onNext={goMark} />
+        <MarkSection />
+        <ContextSection />
+        <ColourSection onCopy={onToast} />
+        <TypographySection />
+        <CollateralSection picks={picks} onPick={onPick} onZoom={onZoom} />
+        <UniformsMenuSection onZoom={onZoom} />
+        <BrandWorldSection onZoom={onZoom} />
+        <CloseSection onTop={goOpening} />
+      </main>
+    </div>
+  )
+})
+const goNaming = () => scrollTo('naming')
+const goPurpose = () => scrollTo('purpose')
+const goPositioning = () => scrollTo('positioning')
+const goMark = () => scrollTo('mark')
+const goOpening = () => scrollTo('opening')
+
 export default function App() {
   const [activeChapter, setActiveChapter] = useState(CHAPTERS[0].id)
   const [scrolled, setScrolled] = useState(false)
@@ -36,9 +84,7 @@ export default function App() {
   const { scrollYProgress } = useScroll()
   const navArcRotate = useTransform(scrollYProgress, [0, 1], [0, 720])
 
-  const showToast = (msg) => {
-    setToast(msg)
-  }
+  const showToast = setToast
 
   useEffect(() => {
     if (!toast) return
@@ -47,14 +93,11 @@ export default function App() {
   }, [toast])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
+    // One rAF-coalesced pass per frame for both nav states (no layout reads per event).
+    let raf = 0
     const updateActive = () => {
+      raf = 0
+      setScrolled(window.scrollY > 40)
       const probeY = window.innerHeight * 0.36
       let current = CHAPTERS[0].id
       for (const c of CHAPTERS) {
@@ -68,12 +111,16 @@ export default function App() {
       setActiveChapter(current)
     }
 
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(updateActive)
+    }
     updateActive()
-    window.addEventListener('scroll', updateActive, { passive: true })
-    window.addEventListener('resize', updateActive)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
     return () => {
-      window.removeEventListener('scroll', updateActive)
-      window.removeEventListener('resize', updateActive)
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
     }
   }, [])
 
@@ -85,24 +132,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const scrollTo = (id) => {
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const handlePick = (pieceId, code) => {
+  const handlePick = useCallback((pieceId, code) => {
     setPicks((prev) => ({ ...prev, [pieceId]: code }))
-    showToast(`Saved choice: Option ${code}`)
-  }
+    setToast(`Saved choice: Option ${code}`)
+  }, [])
 
   const activeObj = CHAPTERS.find((c) => c.id === activeChapter) || CHAPTERS[0]
 
   return (
     <>
-      <FoilShaderCanvas />
-      <AmbientCanvas />
-      <div className="vignette-layer" aria-hidden="true" />
-      <MagneticCursor />
+      <Backdrop />
 
       {/* Top Sticky Navigation */}
       <header className={`top-nav ${scrolled ? 'scrolled' : ''}`}>
@@ -147,7 +186,9 @@ export default function App() {
         </div>
 
         <div className="nav-right">
-          <span className="nav-house-tag">Brand Identity System</span>
+          <span className="nav-house-tag">
+            Scene <b>{String(CHAPTERS.indexOf(activeObj) + 1).padStart(2, '0')}</b> / {CHAPTERS.length}
+          </span>
         </div>
 
         <div className="nav-progress-line">
@@ -156,24 +197,7 @@ export default function App() {
       </header>
 
       {/* Main Full-Scroll Editorial Flow with Base-Layer Solar Brush Canvas Behind Content */}
-      <div className="scroll-stage-root" style={{ position: 'relative' }}>
-        <ScrollRibbonLayer />
-        <HeroToNamingBridge />
-        <main className="page-shell">
-          <HeroSection onEnter={() => scrollTo('naming')} />
-          <NamingSection onNext={() => scrollTo('purpose')} />
-          <PurposeSection onNext={() => scrollTo('positioning')} />
-          <PositioningSection onNext={() => scrollTo('mark')} />
-          <MarkSection />
-          <ContextSection />
-          <ColourSection onCopy={showToast} />
-          <TypographySection />
-          <CollateralSection picks={picks} onPick={handlePick} onZoom={setZoomItem} />
-          <UniformsMenuSection onZoom={setZoomItem} />
-          <BrandWorldSection onZoom={setZoomItem} />
-          <CloseSection onTop={() => scrollTo('opening')} />
-        </main>
-      </div>
+      <PageContent picks={picks} onPick={handlePick} onToast={showToast} onZoom={setZoomItem} />
 
       {/* Clear Defined Index + Expandable Astrolabe Dial */}
       <AstrolabeIndex activeChapter={activeChapter} onJump={scrollTo} />

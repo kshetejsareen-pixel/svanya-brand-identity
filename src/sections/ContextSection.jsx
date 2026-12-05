@@ -119,13 +119,13 @@ export default function ContextSection() {
               <svg key={drawKey} viewBox="0 0 2000 956" aria-label="Entrance elevation drawing">
                 <defs>
                   <pattern id="bp-flute" width="12" height="10" patternUnits="userSpaceOnUse">
-                    <path d="M6 0V10" stroke="rgba(201,162,39,.16)" strokeWidth="1" />
+                    <path d="M6 0V10" stroke="rgba(212, 175, 55,.16)" strokeWidth="1" />
                   </pattern>
                 </defs>
                 <rect x="92" y="183" width="1866" height="674" fill="url(#bp-flute)" />
                 <motion.g
                   fill="none"
-                  stroke="#C9A227"
+                  stroke="#D4AF37"
                   strokeWidth="1.4"
                   vectorEffect="non-scaling-stroke"
                   initial={{ pathLength: 0, opacity: 0.2 }}

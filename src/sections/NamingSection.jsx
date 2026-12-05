@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
@@ -52,18 +52,81 @@ const COINAGE_FACTS = [
   },
 ]
 
-export default function NamingSection({ onNext }) {
-  const reduce = useReducedMotion()
+// The S·V·N pulse owns its own tick, so only these few spans re-render each beat
+// (not the whole Naming scene), and it sleeps while off screen — the hero-to-Naming
+// hand-off scrolls over a page with no React work in flight.
+function SvnPulse({ reduce }) {
+  const ref = useRef(null)
   const [pulsePhase, setPulsePhase] = useState(0)
-  const [scriptId, setScriptId] = useState('en')
 
   useEffect(() => {
-    if (reduce) return
-    const timer = setInterval(() => {
-      setPulsePhase((p) => (p + 1) % 4)
-    }, 950)
-    return () => clearInterval(timer)
+    if (reduce || !ref.current) return undefined
+    let timer = 0
+    const io = new IntersectionObserver(([entry]) => {
+      clearInterval(timer)
+      timer = 0
+      if (entry.isIntersecting) {
+        timer = setInterval(() => setPulsePhase((p) => (p + 1) % 4), 950)
+      }
+    })
+    io.observe(ref.current)
+    return () => {
+      io.disconnect()
+      clearInterval(timer)
+    }
   }, [reduce])
+
+  return (
+    <div ref={ref} className="svn-pulse">
+          <div className="svn-open-head">
+            <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace (Est. 2007)</span>
+            <div className="svn-legend-row">
+              {['S', 'V', 'N'].map((ltr, idx) => {
+                const active = reduce || pulsePhase === 3 || pulsePhase === idx
+                return (
+                  <span key={ltr} className={`svn-dot-pill ${active ? 'on' : ''}`}>
+                    {ltr}
+                  </span>
+                )
+              })}
+              <span className="svn-legend-copy">
+                Initials glowing verbatim inside <em>Svanya</em>
+              </span>
+            </div>
+          </div>
+
+          <div className="svn-word-stage" aria-label="Svanya highlighting S V N initials">
+            {LETTERS.map((item, idx) => {
+              const isLit =
+                item.svn && (reduce || pulsePhase === 3 || pulsePhase === item.svnIndex)
+              return (
+                <motion.span
+                  key={`${item.char}-${idx}`}
+                  className={`svn-glyph ${item.svn ? 'is-svn' : 'is-soft'} ${isLit ? 'lit' : ''}`}
+                  animate={
+                    reduce
+                      ? undefined
+                      : item.svn
+                      ? {
+                          scale: isLit ? 1.07 : 1,
+                          y: isLit ? -5 : 0,
+                        }
+                      : undefined
+                  }
+                  transition={{ duration: 0.45, ease: LUX_EASE }}
+                >
+                  {item.char}
+                </motion.span>
+              )
+            })}
+          </div>
+    </div>
+  )
+}
+
+export default function NamingSection({ onNext }) {
+  const reduce = useReducedMotion()
+  const [scriptId, setScriptId] = useState('en')
 
   const activePron = PRONUNCIATION_MODES.find((m) => m.id === scriptId) || PRONUNCIATION_MODES[0]
 
@@ -120,48 +183,7 @@ export default function NamingSection({ onNext }) {
 
         {/* Unboxed Monumental SVN Lineage Sculpture Floating Directly on Canvas */}
         <RevealCard className="naming-svn-open-band">
-          <div className="svn-open-head">
-            <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace (Est. 2007)</span>
-            <div className="svn-legend-row">
-              {['S', 'V', 'N'].map((ltr, idx) => {
-                const active = reduce || pulsePhase === 3 || pulsePhase === idx
-                return (
-                  <span key={ltr} className={`svn-dot-pill ${active ? 'on' : ''}`}>
-                    {ltr}
-                  </span>
-                )
-              })}
-              <span className="svn-legend-copy">
-                Initials glowing verbatim inside <em>Svanya</em>
-              </span>
-            </div>
-          </div>
-
-          <div className="svn-word-stage" aria-label="Svanya highlighting S V N initials">
-            {LETTERS.map((item, idx) => {
-              const isLit =
-                item.svn && (reduce || pulsePhase === 3 || pulsePhase === item.svnIndex)
-              return (
-                <motion.span
-                  key={`${item.char}-${idx}`}
-                  className={`svn-glyph ${item.svn ? 'is-svn' : 'is-soft'} ${isLit ? 'lit' : ''}`}
-                  animate={
-                    reduce
-                      ? undefined
-                      : item.svn
-                      ? {
-                          scale: isLit ? 1.07 : 1,
-                          y: isLit ? -5 : 0,
-                        }
-                      : undefined
-                  }
-                  transition={{ duration: 0.45, ease: LUX_EASE }}
-                >
-                  {item.char}
-                </motion.span>
-              )
-            })}
-          </div>
+          <SvnPulse reduce={reduce} />
         </RevealCard>
 
         {/* Open 3-Column Hairline Provenance Ledger (Zero Boxy Cards) */}

@@ -147,12 +147,21 @@ export default function FoilShaderCanvas() {
     window.addEventListener('resize', resize)
     window.addEventListener('pointermove', onMove, { passive: true })
 
+    // Document height is cached (read on resize only): reading scrollHeight inside the
+    // frame loop forced a synchronous layout on every frame the page had pending changes.
+    let maxDoc = 1
+    const measureDoc = () => {
+      maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    }
+    measureDoc()
+    const docRO = new ResizeObserver(measureDoc)
+    docRO.observe(document.body)
+
     const clock = new THREE.Clock()
     let raf = 0
 
     const tick = () => {
       const t = clock.getElapsedTime()
-      const maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
 
       uniforms.uTime.value = reduce ? 0.5 : t
       uniforms.uScroll.value = window.scrollY / maxDoc
@@ -168,6 +177,7 @@ export default function FoilShaderCanvas() {
 
     return () => {
       cancelAnimationFrame(raf)
+      docRO.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
       quad.geometry.dispose()

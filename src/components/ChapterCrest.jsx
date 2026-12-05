@@ -18,7 +18,7 @@ export default function ChapterCrest({ label = '' }) {
             <linearGradient id={`crest-grad-${safeId}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#9C6F1C" />
               <stop offset="45%" stopColor="#FFF3C4" />
-              <stop offset="100%" stopColor="#C9A227" />
+              <stop offset="100%" stopColor="#D4AF37" />
             </linearGradient>
           </defs>
           {/* Faint outer guide ring */}
@@ -27,7 +27,7 @@ export default function ChapterCrest({ label = '' }) {
             cy="50"
             r="46"
             fill="none"
-            stroke="rgba(201, 162, 39, 0.16)"
+            stroke="rgba(212, 175, 55, 0.16)"
             strokeWidth="0.8"
           />
           {/* Open brushstroke arc (gap at 2 o'clock, matching the brand mark) */}

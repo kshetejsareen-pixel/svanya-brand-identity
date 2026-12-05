@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import PaintArc, { STROKE_DURATION } from '../components/PaintArc.jsx'
+import { useFoilSync } from '../components/foilSync.js'
 
 const HERO_EASE = [0.32, 0.72, 0, 1]
 
@@ -10,20 +11,131 @@ const SCRIPT_CYCLE = [
   { id: 'te', word: 'స్వాన్య', lang: 'te', cls: 'te' },
 ]
 
+// Scene 01 — The Opening. Every element enters like an actor:
+//   0.2s  lattice glow fades up (diagonal wave starts at 1s)
+//   0.4s  the brush paints the mark, alone
+//   2.75s wordmark, 3.3s descriptor, 3.5s orbit ring
+//   4.4s  header and index arrive
+//   4.6s  eyebrow, 4.8s title, 5.0s line, 5.3s buttons
+//   5.8s  side captions
+//   6.4s  credit rules draw, 6.6s designer credit, 7.0s studio + website: the credits arrive last
+const D = 0.4
+const END = D + STROKE_DURATION
+const NAV_ARRIVAL = 4400
+const SETTLED = 8800
+
+const at = (s) => ({ '--d': `${s}s` })
+
+function FoilMask({ cls }) {
+  const sync = useFoilSync()
+  return <div className={`mask-el ${cls} lus-surface foil-sync`} style={sync} />
+}
+
+function FoilWord({ beat }) {
+  const sync = useFoilSync()
+  return (
+    <p className={`hero-script-word lus-text foil-sync ${beat.cls}`} lang={beat.lang} style={sync}>
+      {beat.word}
+    </p>
+  )
+}
+
+function useGlowHoles(glowRef, replayKey) {
+  const [mask, setMask] = useState('')
+
+  useEffect(() => {
+    const glow = glowRef.current
+    if (!glow) return
+    const section = glow.closest('section')
+
+    const ellipse = (r, g, kind) => {
+      const cx = r.left - g.left + r.width / 2
+      const cy = r.top - g.top + r.height / 2
+      if (kind === 'mark') {
+        // The orbit ring sits at about 0.57 of the mark's width; fade fully just past it.
+        const rad = (Math.max(r.width, r.height) / 2) * 1.5
+        return `radial-gradient(${rad.toFixed(0)}px ${rad.toFixed(0)}px at ${cx.toFixed(0)}px ${cy.toFixed(0)}px, transparent 78%, #000 100%)`
+      }
+      const rx = (r.width / 2) * 1.42 + 28
+      const ry = (r.height / 2) * 1.42 + 28
+      return `radial-gradient(${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${cx.toFixed(0)}px ${cy.toFixed(0)}px, transparent 62%, #000 100%)`
+    }
+
+    const update = () => {
+      const g = glow.getBoundingClientRect()
+      if (!g.width) return
+      const holes = []
+      section.querySelectorAll('[data-glow-hole]').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.width) holes.push(ellipse(r, g, el.dataset.glowHole))
+      })
+      // The header is fixed: place its holes where it sits over the hero at the top of the page.
+      const lift = window.scrollY
+      document.querySelectorAll('.top-nav .nav-wordmark, .top-nav .nav-center, .top-nav .nav-right').forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (!r.width) return
+        holes.push(
+          ellipse(
+            { left: r.left, top: r.top - lift, width: r.width, height: r.height },
+            g,
+            'text'
+          )
+        )
+      })
+      setMask(holes.join(', '))
+    }
+
+    update()
+    const t1 = setTimeout(update, 1200)
+    const t2 = setTimeout(update, SETTLED)
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(update)
+    window.addEventListener('resize', update)
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+      window.removeEventListener('resize', update)
+    }
+  }, [glowRef, replayKey])
+
+  return mask
+}
+
 export default function HeroSection({ onEnter }) {
   const reduce = useReducedMotion()
   const [replayKey, setReplayKey] = useState(0)
   const [beatIndex, setBeatIndex] = useState(0)
   const [wordStageReady, setWordStageReady] = useState(false)
+  const glowRef = useRef(null)
+  const holes = useGlowHoles(glowRef, replayKey)
 
-  const D = 0.25
-  const END = D + STROKE_DURATION // 2.65s: brush stroke finishes smoothly first
+  // Load the Hindi and Telugu faces up front, so the first script change never stalls a frame.
+  useEffect(() => {
+    if (!document.fonts || !document.fonts.load) return
+    document.fonts.load("400 48px 'Tiro Devanagari Hindi'", 'स्वान्या').catch(() => {})
+    document.fonts.load("400 48px 'Tiro Telugu'", 'స్వాన్య').catch(() => {})
+  }, [])
 
-  // Choreography inside Hero:
-  // 1) 0.25s..2.65s: Open brushstroke paints alone
-  // 2) 2.60s: Svanya wordmark dissolves in calmly
-  // 3) 3.25s: Modern Indian Kitchen settles neatly below it in true 900x887 bounds
-  // 4) After holding English, slow serene crossfade loop across English / Hindi / Telugu (no language labels)
+  // Hold the header and index off stage until their cue on first arrival at the top of the page.
+  useEffect(() => {
+    if (reduce || window.scrollY > 40) return
+    const root = document.documentElement
+    root.classList.add('hero-intro-hold')
+    let done = false
+    const release = () => {
+      if (done) return
+      done = true
+      root.classList.remove('hero-intro-hold')
+      clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
+    }
+    const onScroll = () => {
+      if (window.scrollY > 40) release()
+    }
+    const timer = setTimeout(release, NAV_ARRIVAL)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return release
+  }, [reduce])
+
   useEffect(() => {
     setBeatIndex(0)
     if (reduce) {
@@ -35,6 +147,8 @@ export default function HeroSection({ onEnter }) {
     const revealTimer = setTimeout(() => {
       setWordStageReady(true)
       intervalId = setInterval(() => {
+        // Hold the current script while the mark is away, so it comes home exactly as it left.
+        if (window.scrollY > 8) return
         setBeatIndex((idx) => (idx + 1) % SCRIPT_CYCLE.length)
       }, 5200)
     }, Math.round((END - 0.05) * 1000))
@@ -43,21 +157,26 @@ export default function HeroSection({ onEnter }) {
       clearTimeout(revealTimer)
       if (intervalId) clearInterval(intervalId)
     }
-  }, [replayKey, reduce, END])
+  }, [replayKey, reduce])
 
   const activeBeat = SCRIPT_CYCLE[beatIndex]
+  const maskStyle = holes
+    ? {
+        WebkitMaskImage: holes,
+        maskImage: holes,
+        WebkitMaskComposite: 'source-in',
+        maskComposite: 'intersect',
+      }
+    : undefined
 
   return (
     <section id="opening" className="hero-section stage-act">
-      {/* Upright Architectural Fretwork Lattice with Ambient 3000K Sheen (no rotation) */}
-      <div
-        className="hero-lattice-bg"
-        aria-hidden="true"
-      >
+      {/* Upright jali lattice with ambient sheen */}
+      <div className="hero-lattice-bg" aria-hidden="true">
         <svg width="100%" height="115%">
           <defs>
             <pattern id="hero-p01" width="120" height="120" patternUnits="userSpaceOnUse">
-              <g fill="none" stroke="#C9A227" strokeWidth="1.4">
+              <g fill="none" stroke="#D4AF37" strokeWidth="1.4">
                 <rect x="16.7" y="16.7" width="86.6" height="86.6" />
                 <path d="M60 16.7A43.3 43.3 0 0 1 16.7 60 M103.3 60A43.3 43.3 0 0 1 60 16.7 M60 103.3A43.3 43.3 0 0 1 103.3 60 M16.7 60A43.3 43.3 0 0 1 60 103.3" />
                 <path d="M60 0V16.7 M60 103.3V120 M0 60H16.7 M103.3 60H120" />
@@ -69,6 +188,33 @@ export default function HeroSection({ onEnter }) {
         <div className="hero-lattice-sheen" />
       </div>
 
+      {/* The inner diamonds glow in a slow diagonal wave, faded out behind the mark and all text */}
+      <div key={`glow-${replayKey}`} ref={glowRef} className="hero-lattice-glow h-fade" style={{ ...at(0.2), ...maskStyle }} aria-hidden="true">
+        <div className="hero-glow-wave">
+          <svg width="100%" height="115%">
+            <defs>
+              <pattern id="hero-p01-glow" width="120" height="120" patternUnits="userSpaceOnUse">
+                <path
+                  d="M60 16.7A43.3 43.3 0 0 1 16.7 60A43.3 43.3 0 0 1 60 103.3A43.3 43.3 0 0 1 103.3 60A43.3 43.3 0 0 1 60 16.7Z"
+                  fill="rgba(227,196,106,0.06)"
+                  stroke="#E9CD7A"
+                  strokeWidth="1.2"
+                />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hero-p01-glow)" />
+          </svg>
+        </div>
+      </div>
+
+
+      <p key={`capl-${replayKey}`} className="hero-side-caption is-left h-fade" style={at(5.8)} data-glow-hole="text" aria-hidden="true">
+        Vizianagaram · Est. 2007
+      </p>
+      <p key={`capr-${replayKey}`} className="hero-side-caption is-right h-fade" style={at(5.8)} data-glow-hole="text" aria-hidden="true">
+        Vol. 01 · November 2026
+      </p>
+
       <div className="hero-stage">
         <div className="hero-emblem-wrap">
           <div
@@ -76,33 +222,41 @@ export default function HeroSection({ onEnter }) {
             className="hero-arc-box"
             data-mark-dock="hero"
             data-dock-mode="handoff"
+            data-glow-hole="mark"
+            data-beat={activeBeat.id}
           >
-            {/* Subtle rotating circular house watermark cleanly bounded inside orbital margin */}
+            {/* Orbit ring: credits and place, circling close to the mark */}
+            {/* The ring stays home and dims with scroll while the mark travels */}
+            <div id="hero-orbit-fade" className="pa-layer" style={{ pointerEvents: 'none' }}>
             {!reduce && (
-              <motion.svg
-                viewBox="0 0 400 400"
-                className="hero-orbit-ring-svg"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
-                aria-hidden="true"
-              >
-                <defs>
-                  <path id="hero-astro-txt" d="M 200,200 m -174,0 a 174,174 0 1,1 348,0 a 174,174 0 1,1 -348,0" />
-                </defs>
-                <circle cx="200" cy="200" r="192" fill="none" stroke="rgba(201,162,39,0.22)" strokeWidth="0.8" strokeDasharray="1.5 7" />
-                <circle cx="200" cy="200" r="162" fill="none" stroke="rgba(227,196,106,0.14)" strokeWidth="0.7" />
-                <text fill="rgba(227,196,106,0.58)" fontSize="9.8" letterSpacing="3.4">
-                  <textPath href="#hero-astro-txt">
-                    SVANYA · MODERN INDIAN KITCHEN · HOTEL SVN LAKE PALACE · EST. 2007 · VIZIANAGARAM ·
-                  </textPath>
-                </text>
-              </motion.svg>
+              <div key={`ring-${replayKey}`} className="hero-orbit-ring h-ring" style={at(3.5)}>
+                <motion.svg
+                  viewBox="0 0 400 400"
+                  className="hero-orbit-ring-svg"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <path id="hero-astro-txt" d="M 200,200 m -183,0 a 183,183 0 1,1 366,0 a 183,183 0 1,1 -366,0" />
+                  </defs>
+                  <circle cx="200" cy="200" r="196" fill="none" stroke="rgba(212, 175, 55,0.3)" strokeWidth="0.7" strokeDasharray="1.5 7" />
+                  <text fill="rgba(227,196,106,0.72)" fontSize="8.6" letterSpacing="3.2">
+                    <textPath href="#hero-astro-txt">
+                      HOTEL SVN LAKE PALACE · VIZIANAGARAM · EST. 2007 · K&amp;A STUDIOS PRESENTS · CREATIVE DIRECTION &amp; DESIGN BY KSHETEJ SAREEN ·
+                    </textPath>
+                  </text>
+                </motion.svg>
+              </div>
             )}
+            </div>
 
-            {/* Act I.1 — Smooth 2.4s PaintArc brushstroke */}
+            {/* The mark art: hidden while its travelling copy is in flight */}
+            <div id="hero-stage-art" className="pa-layer">
+            {/* The brush paints the open mark */}
             <PaintArc delay={D} replayKey={replayKey} />
 
-            {/* Act I.2 — Balanced multilingual wordmark cross-dissolve (zero language labels, no dark gap) */}
+            {/* Wordmark, then a slow cross-dissolve across English, Hindi and Telugu */}
             {wordStageReady && (
               <AnimatePresence mode="sync">
                 <motion.div
@@ -116,84 +270,82 @@ export default function HeroSection({ onEnter }) {
                   aria-hidden="true"
                 >
                   {activeBeat.word ? (
-                    <p className={`hero-script-word lus-text ${activeBeat.cls}`} lang={activeBeat.lang}>
-                      {activeBeat.word}
-                    </p>
+                    <FoilWord beat={activeBeat} />
                   ) : (
                     <div className="pa-inner-fit">
-                      <div className="mask-el m-wname lus-surface" />
+                      <FoilMask cls="m-wname" />
                     </div>
                   )}
                 </motion.div>
               </AnimatePresence>
             )}
 
-            {/* Act I.3 — Modern Indian Kitchen sits properly scaled inside 900x887 inner bounds after stroke completes */}
+            {/* Modern Indian Kitchen settles below the wordmark */}
             <motion.div
               key={`desc-${replayKey}`}
               className="pa-inner-fit"
               aria-hidden="true"
               initial={reduce ? false : { opacity: 0, filter: 'blur(7px)' }}
               animate={{ opacity: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1.4, ease: HERO_EASE, delay: reduce ? 0 : END + 0.65 }}
+              transition={{ duration: 1.4, ease: HERO_EASE, delay: reduce ? 0 : END + 0.5 }}
             >
-              <div className="mask-el m-desc lus-surface" />
+              <FoilMask cls="m-desc" />
             </motion.div>
+            </div>
           </div>
         </div>
 
-        {/* Act I.4 — Title, concise craft line & primary enter cue with clear gap below circular orbit */}
-        <motion.div
-          key={`copy-${replayKey}`}
-          className="hero-copy-block"
-          initial={reduce ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.0, ease: HERO_EASE, delay: reduce ? 0 : END + 1.15 }}
-        >
-          <span className="eyebrow hero-eyebrow">
+        <div key={`copy-${replayKey}`} className="hero-copy-block" data-glow-hole="text">
+          <span className="eyebrow hero-eyebrow h-rise" style={at(4.6)}>
             Hotel SVN Lake Palace · Vizianagaram
           </span>
-          <h1 className="display-h1" style={{ fontSize: 'clamp(34px, 4.4vw, 56px)', marginTop: 12 }}>
-            Svanya — <em style={{ color: 'var(--gold-pale)' }}>Brand Identity System</em>
+          <h1 className="display-h1 hero-title h-rise" style={at(4.8)}>
+            Brand Identity <em>System</em>
           </h1>
-          <p className="hero-subtitle">
-            Material, craft and precision — from brushed brass at the entrance to every plate at the table.
+          <p className="hero-subtitle h-rise" style={at(5.0)}>
+            A quiet unfolding, in scenes: the name, the mark, the colour, and the table it was made for.
           </p>
 
-          <div className="hero-actions">
-            <button
-              type="button"
-              className="cta-gold"
-              data-cursor="ENTER"
-              onClick={onEnter}
-            >
+          <div className="hero-actions h-rise" style={at(5.3)}>
+            <button type="button" className="cta-gold" data-cursor="ENTER" onClick={onEnter}>
               <span>Begin the Journey</span>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
                 <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
               </svg>
             </button>
 
             <button
               type="button"
-              className="pill-btn"
+              className="pill-btn hero-replay"
               data-cursor="REPLAY"
+              aria-label="Replay the opening scene"
               onClick={() => setReplayKey((k) => k + 1)}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
                 <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9L2.5 5.7M2.5 2.5v3.2h3.2" />
               </svg>
-              <span>Replay Brush Reveal</span>
             </button>
           </div>
-        </motion.div>
+        </div>
+      </div>
 
-        <div className="scroll-cue" aria-hidden="true">
-          <span>Begin Reading</span>
-          <div className="scroll-cue-sun">
-            <i className="sun-corona" />
-            <i className="sun-core" />
-          </div>
-          <div className="scroll-cue-line" />
+      {/* Signature credits: present, quiet, the last to arrive */}
+      <div key={`cred-${replayKey}`} className="hero-credits" data-glow-hole="text">
+        <div className="hero-credit h-fade" style={at(7.0)}>
+          <p className="hero-credit-label">Presented by</p>
+          <p className="hero-credit-value">K<span className="hero-amp">&amp;</span>A Studios</p>
+        </div>
+        <span className="hero-credit-rule h-vline" style={at(6.4)} aria-hidden="true" />
+        <div className="hero-credit is-lead h-fade" style={at(6.6)}>
+          <p className="hero-credit-label">Creative direction &amp; design</p>
+          <p className="hero-credit-value">Kshetej Sareen</p>
+        </div>
+        <span className="hero-credit-rule h-vline" style={at(6.4)} aria-hidden="true" />
+        <div className="hero-credit h-fade" style={at(7.0)}>
+          <p className="hero-credit-label">Visit the studio</p>
+          <a className="hero-credit-value is-link" href="https://kshetejsareen.com" target="_blank" rel="noopener noreferrer">
+            kshetejsareen.com
+          </a>
         </div>
       </div>
     </section>

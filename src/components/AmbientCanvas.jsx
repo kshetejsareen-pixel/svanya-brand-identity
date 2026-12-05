@@ -80,8 +80,8 @@ export default function AmbientCanvas() {
       // Subtle warm pointer halo
       if (pointer.x > 0 && !reduce) {
         const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 240)
-        grad.addColorStop(0, 'rgba(201, 162, 39, 0.08)')
-        grad.addColorStop(0.5, 'rgba(201, 162, 39, 0.02)')
+        grad.addColorStop(0, 'rgba(212, 175, 55, 0.08)')
+        grad.addColorStop(0.5, 'rgba(212, 175, 55, 0.02)')
         grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
         ctx.fillStyle = grad
         ctx.fillRect(pointer.x - 240, pointer.y - 240, 480, 480)
@@ -110,7 +110,7 @@ export default function AmbientCanvas() {
 
         const twinkle = 0.55 + 0.45 * Math.sin(now * 0.0014 + p.phase)
         ctx.globalAlpha = p.alpha * twinkle
-        ctx.fillStyle = p.warm ? '#FFF3C4' : '#C9A227'
+        ctx.fillStyle = p.warm ? '#FFF3C4' : '#D4AF37'
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
         ctx.fill()

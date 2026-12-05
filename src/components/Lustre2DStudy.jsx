@@ -29,7 +29,7 @@ export default function Lustre2DStudy() {
         style={{
           background:
             light === 'candle'
-              ? `radial-gradient(circle at ${sheen.x}% ${sheen.y}%, rgba(255,243,196,0.22), rgba(201,162,39,0.06) 36%, transparent 66%)`
+              ? `radial-gradient(circle at ${sheen.x}% ${sheen.y}%, rgba(255,243,196,0.22), rgba(212, 175, 55,0.06) 36%, transparent 66%)`
               : `radial-gradient(circle at ${sheen.x}% ${sheen.y}%, rgba(236,229,216,0.16), rgba(227,196,106,0.05) 38%, transparent 64%)`,
         }}
         aria-hidden="true"
@@ -76,7 +76,7 @@ export default function Lustre2DStudy() {
           style={{
             filter:
               light === 'candle'
-                ? 'drop-shadow(0 0 26px rgba(201, 162, 39, 0.2))'
+                ? 'drop-shadow(0 0 26px rgba(212, 175, 55, 0.2))'
                 : 'brightness(1.06) contrast(1.04)',
           }}
         >

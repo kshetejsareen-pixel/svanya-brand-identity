@@ -37,8 +37,8 @@ export default function CloseSection({ onTop }) {
             gap: 44,
             alignItems: 'center',
             padding: '40px 0 36px',
-            borderTop: '1px solid rgba(201, 162, 39, 0.25)',
-            borderBottom: '1px solid rgba(201, 162, 39, 0.18)',
+            borderTop: '1px solid rgba(212, 175, 55, 0.25)',
+            borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
           }}
           className="drift-grid"
         >
@@ -90,7 +90,7 @@ export default function CloseSection({ onTop }) {
                     padding: '15px 6px',
                     borderBottom: '1px solid var(--line)',
                     borderLeft: on ? '2px solid var(--gold-pale)' : '2px solid transparent',
-                    background: on ? 'rgba(201, 162, 39, 0.04)' : 'transparent',
+                    background: on ? 'rgba(212, 175, 55, 0.04)' : 'transparent',
                     transition: 'border-color 0.3s, background 0.3s',
                   }}
                 >

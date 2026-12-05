@@ -148,7 +148,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                         <motion.path
                           d={pat.d}
                           fill="none"
-                          stroke="#C9A227"
+                          stroke="#D4AF37"
                           strokeWidth={strokeW}
                           vectorEffect="non-scaling-stroke"
                           initial={{ pathLength: 0, strokeOpacity: 0.55 }}
@@ -300,8 +300,8 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
             style={{
               marginTop: 28,
               padding: '18px 0',
-              borderTop: '1px solid rgba(201, 162, 39, 0.22)',
-              borderBottom: '1px solid rgba(201, 162, 39, 0.16)',
+              borderTop: '1px solid rgba(212, 175, 55, 0.22)',
+              borderBottom: '1px solid rgba(212, 175, 55, 0.16)',
               display: 'flex',
               flexWrap: 'wrap',
               gap: '10px 24px',

@@ -37,7 +37,7 @@ export default function BrandWorldSection({ onZoom }) {
   const glareY = useMotionValue(40)
   const smoothGlareX = useSpring(glareX, { stiffness: 110, damping: 24 })
   const smoothGlareY = useSpring(glareY, { stiffness: 110, damping: 24 })
-  const sheenBg = useMotionTemplate`radial-gradient(460px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(255, 243, 196, 0.16), rgba(201, 162, 39, 0.05) 45%, transparent 72%)`
+  const sheenBg = useMotionTemplate`radial-gradient(460px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(255, 243, 196, 0.16), rgba(212, 175, 55, 0.05) 45%, transparent 72%)`
 
   const categoryCounts = useMemo(() => {
     const counts = { all: BRAND_WORLD_ARTIFACTS.length }

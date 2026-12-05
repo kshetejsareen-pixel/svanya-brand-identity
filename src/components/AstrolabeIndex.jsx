@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { CHAPTERS } from '../data/brandData.js'
 import { LUX_EASE } from './MotionPrimitives.jsx'
 
@@ -17,8 +17,7 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [dialOpen])
 
-  const activeIdx = Math.max(0, CHAPTERS.findIndex((c) => c.id === activeChapter))
-  const currentDeg = Math.round((activeIdx / Math.max(1, CHAPTERS.length - 1)) * 320)
+  const reduce = useReducedMotion()
 
   const handleSelect = (id) => {
     setDialOpen(false)
@@ -34,7 +33,8 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
           className={`astrolabe-trigger ${dialOpen ? 'open' : ''}`}
           onClick={() => setDialOpen((v) => !v)}
           data-cursor="ASTROLABE"
-          title="Open Polar Astrolabe Index"
+          title="Open the index"
+          aria-label="Open the index"
         >
           <motion.svg
             viewBox="0 0 48 48"
@@ -45,10 +45,6 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
             <path d="M 35 12 A 15 15 0 1 0 38 29" fill="none" stroke="#FFF3C4" strokeWidth="1.8" strokeLinecap="round" />
             <circle cx="24" cy="3" r="2" fill="#FFF3C4" />
           </motion.svg>
-          <div className="astrolabe-trigger-meta">
-            <span>Index</span>
-            <b>{currentDeg}°</b>
-          </div>
         </button>
 
         <div className="astrolabe-rail-divider" />
@@ -96,70 +92,81 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
               transition={{ duration: 0.55, ease: LUX_EASE }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Spinning Polar Rings */}
+              {/* Fixed spokes: each dot points at its own label */}
+              <svg viewBox="0 0 700 700" className="astrolabe-modal-svg" aria-hidden="true">
+                <circle cx="350" cy="350" r="215" fill="none" stroke="rgba(212, 175, 55,0.18)" strokeWidth="1" />
+                <circle cx="350" cy="350" r="145" fill="none" stroke="rgba(227,196,106,0.35)" strokeWidth="1" />
+                {CHAPTERS.map((ch, i) => {
+                  const rad = (((i / CHAPTERS.length) * 360 - 90) * Math.PI) / 180
+                  const on = ch.id === activeChapter
+                  return (
+                    <g key={ch.id}>
+                      <line
+                        x1={350 + Math.cos(rad) * 145}
+                        y1={350 + Math.sin(rad) * 145}
+                        x2={350 + Math.cos(rad) * 215}
+                        y2={350 + Math.sin(rad) * 215}
+                        stroke={on ? '#FFF3C4' : 'rgba(212, 175, 55,0.28)'}
+                        strokeWidth={on ? 1.8 : 0.9}
+                      />
+                      <circle cx={350 + Math.cos(rad) * 215} cy={350 + Math.sin(rad) * 215} r={on ? 6 : 3.5} fill={on ? '#FFF3C4' : '#D4AF37'} />
+                    </g>
+                  )
+                })}
+              </svg>
+
+              {/* The orbit ring turns continuously, exactly like the hero's (one turn every 110s) */}
               <motion.svg
                 viewBox="0 0 700 700"
                 className="astrolabe-modal-svg"
-                animate={{ rotate: -currentDeg }}
-                transition={{ duration: 0.9, ease: LUX_EASE }}
+                aria-hidden="true"
+                animate={reduce ? undefined : { rotate: 360 }}
+                transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
               >
                 <defs>
-                  <path id="modal-orbit-txt" d="M 350,350 m -290,0 a 290,290 0 1,1 580,0 a 290,290 0 1,1 -580,0" />
+                  <path id="modal-orbit-txt" d="M 350,350 m -240,0 a 240,240 0 1,1 480,0 a 240,240 0 1,1 -480,0" />
                 </defs>
-                <circle cx="350" cy="350" r="326" fill="none" stroke="rgba(201,162,39,0.22)" strokeWidth="1" strokeDasharray="2 8" />
-                <circle cx="350" cy="350" r="245" fill="none" stroke="rgba(201,162,39,0.18)" strokeWidth="1" />
-                <circle cx="350" cy="350" r="145" fill="none" stroke="rgba(227,196,106,0.35)" strokeWidth="1" />
+                <circle cx="350" cy="350" r="262" fill="none" stroke="rgba(212, 175, 55,0.26)" strokeWidth="1" strokeDasharray="2 8" />
                 <text fill="rgba(227,196,106,0.58)" fontSize="12" letterSpacing="4.6">
                   <textPath href="#modal-orbit-txt">
                     SVANYA BRAND IDENTITY INDEX · MODERN INDIAN KITCHEN · HOTEL SVN LAKE PALACE · VIZIANAGARAM ·
                   </textPath>
                 </text>
-
-                {CHAPTERS.map((ch, i) => {
-                  const deg = (i / CHAPTERS.length) * 360 - 90
-                  const rad = (deg * Math.PI) / 180
-                  const x1 = 350 + Math.cos(rad) * 145
-                  const y1 = 350 + Math.sin(rad) * 145
-                  const x2 = 350 + Math.cos(rad) * 245
-                  const y2 = 350 + Math.sin(rad) * 245
-                  const on = ch.id === activeChapter
-                  return (
-                    <g key={ch.id}>
-                      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={on ? '#FFF3C4' : 'rgba(201,162,39,0.28)'} strokeWidth={on ? 1.8 : 0.9} />
-                      <circle cx={x2} cy={y2} r={on ? 6 : 3.5} fill={on ? '#FFF3C4' : '#C9A227'} />
-                    </g>
-                  )
-                })}
               </motion.svg>
 
               {/* Center Open Mark + Active Chapter */}
               <div className="astrolabe-modal-center">
-                <div style={{ width: 130, aspectRatio: '1020/1007', opacity: 0.85, margin: '0 auto' }}>
+                <div className="astrolabe-center-mark" style={{ aspectRatio: '1020/1007', opacity: 0.85, margin: '0 auto' }}>
                   <div className="mask-el m-mark lus-surface" />
                 </div>
                 <span className="eyebrow" style={{ marginTop: 10, justifyContent: 'center' }}>
                   Brand Identity Index
                 </span>
-                <p style={{ fontSize: 12.5, color: 'var(--mute)', margin: '6px 0 0' }}>
+                <p className="astrolabe-center-hint" style={{ fontSize: 12.5, color: 'var(--mute)', margin: '6px 0 0' }}>
                   Jump to any segment
                 </p>
               </div>
 
               {/* Radial Interactive Segment Nodes */}
               {CHAPTERS.map((ch, i) => {
-                const deg = (i / CHAPTERS.length) * 360 - 90
-                const rad = (deg * Math.PI) / 180
-                const radiusPct = 44.5
-                const left = 50 + Math.cos(rad) * radiusPct
-                const top = 50 + Math.sin(rad) * radiusPct
+                const rad = (((i / CHAPTERS.length) * 360 - 90) * Math.PI) / 180
+                const cos = Math.cos(rad)
+                const sin = Math.sin(rad)
                 const on = ch.id === activeChapter
+                // Anchored just outside the dashed orbit (r 301 of 700) by the label's inner edge,
+                // so every pill sits clear of the turning ring whatever its length.
 
                 return (
                   <button
                     key={ch.id}
                     type="button"
                     className={`astrolabe-node-btn ${on ? 'on' : ''}`}
-                    style={{ left: `${left}%`, top: `${top}%` }}
+                    style={{
+                      left: `calc(50% + ${(cos * 0.43).toFixed(4)} * var(--dial))`,
+                      top: `calc(50% + ${(sin * 0.43).toFixed(4)} * var(--dial))`,
+                      '--tx': `${(-50 + cos * 50).toFixed(1)}%`,
+                      '--ty': `${(-50 + sin * 50).toFixed(1)}%`,
+                    }}
                     onClick={() => handleSelect(ch.id)}
                   >
                     <span>{ch.label}</span>

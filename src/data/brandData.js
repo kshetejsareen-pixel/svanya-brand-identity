@@ -1,5 +1,5 @@
 export const CHAPTERS = [
-  { id: 'opening', label: 'Home', full: 'Svanya Brand Identity' },
+  { id: 'opening', label: 'Home', full: 'The Opening' },
   { id: 'naming', label: 'The Name', full: 'The Name & Origin' },
   { id: 'purpose', label: 'Purpose', full: 'Purpose, Mission & Vision' },
   { id: 'positioning', label: 'Positioning', full: 'Market Position' },
@@ -150,17 +150,18 @@ export const ROOM_SURFACES = [
   { img: './img/r-seat2.jpg', tone: 'Cognac', hex: '#8A5327', room: 'Saddle Leather', note: 'Cognac stitched banquettes.' },
 ];
 
+// Final colour scheme: five colours, in order of use. `pct` is the balance across
+// the feed (a guide, not a rule): black leads, gold follows, forest green supports,
+// burgundy stays small so it keeps its value. Warm white (#ECE5D8) is for type only.
 export const COLOUR_PROPORTIONS = [
-  { id: 'black', name: 'Black', pct: 70, pantone: 'Pantone 6 C', hex: '#0B0B0B', rgb: '11 · 11 · 11', cmyk: '40 · 30 · 30 · 100', role: 'Grounds, menus, uniforms', desc: 'Obsidian foundation across 70% of surfaces.', cls: 'k' },
-  { id: 'bone', name: 'Bone', pct: 15, pantone: 'Warm Gray 1 C', hex: '#ECE5D8', rgb: '236 · 229 · 216', cmyk: '6 · 8 · 14 · 0', role: 'Paper, linen, reading', desc: 'Unbleached warmth legible in candlelight.', cls: 'b' },
-  { id: 'gold', name: 'Gold', pct: 10, pantone: 'Pantone 871 C Metallic', hex: '#C9A227', rgb: '201 · 162 · 39', cmyk: 'Foil / Ink only', role: 'Mark, rules, hardware', desc: 'Real foil or brushed brass — never flat yellow.', cls: 'g' },
-  { id: 'oxblood', name: 'Oxblood', pct: 5, pantone: 'Pantone 490 C', hex: '#470204', rgb: '71 · 2 · 4', cmyk: '30 · 100 · 95 · 60', role: 'Private dining seals', desc: 'Reserved for seals and private dining accents.', cls: 'o' },
+  { id: 'black', order: '01 · Leads', name: 'Jet Black', short: 'Black', pct: 50, hex: '#000000', rgb: '0 · 0 · 0', role: 'Grounds and story backs', desc: 'Leads. Grounds, story backs and the frame around the gold.', cls: 'k' },
+  { id: 'champagne', order: '02 · Gold', name: 'Champagne Gold', short: 'Champagne', pct: 14, hex: '#D4AF37', rgb: '212 · 175 · 55', role: 'Rules, accents, the logo', desc: 'Patterns flat; rules and accents. The logo in lustre.', cls: 'g' },
+  { id: 'antique', order: '02 · Gold', name: 'Antique Gold', short: 'Antique', pct: 8, hex: '#3E3A1D', rgb: '62 · 58 · 29', role: 'Shadow of the metal', desc: 'The shadow of the metal; warm type posts.', cls: 'a' },
+  { id: 'forest', order: '03 · Green', name: 'Forest Green', short: 'Forest', pct: 20, hex: '#0B2E20', rgb: '11 · 46 · 32', role: 'Frames, second grounds', desc: 'The one green. Frames, velvet posts and second grounds.', cls: 'f' },
+  { id: 'burgundy', order: '04 · Accent', name: 'Burgundy', short: 'Burg.', pct: 8, hex: '#390517', rgb: '57 · 5 · 23', role: 'Bar, private dining', desc: 'Accent for the bar, private dining and reserve calls.', cls: 'o' },
 ];
 
-export const SECONDARY_COLOURS = [
-  { name: 'Brass', pantone: 'Pantone 7562 C', hex: '#A8845A', rgb: '168 · 132 · 90', cmyk: '30 · 45 · 70 · 10', surface: './img/r-brass.jpg', note: 'Lattice walls and table bases' },
-  { name: 'Cognac', pantone: 'Pantone 7568 C', hex: '#8A5327', rgb: '138 · 83 · 39', cmyk: '30 · 65 · 95 · 30', surface: './img/r-seat2.jpg', note: 'Banquettes and bar aprons' },
-];
+export const TYPE_ON_DARK = { name: 'Warm White', hex: '#ECE5D8' };
 
 export const TYPE_ROLES = [
   { num: 'A', role: 'Headline', size: '48–120 pt', spec: 'The Seasons Light · −10', sample: 'Welcome to Svanya', cls: 'headline' },
@@ -303,7 +304,7 @@ export const MENU_SHOWCASE = [
 
 export const DRIFT_TEST_ITEMS = [
   { id: 'dt-1', area: 'Mark Integrity', check: 'Supplied unrotated, open-gap artwork with 1x clear space.' },
-  { id: 'dt-2', area: 'Colour Ratio', check: '70% obsidian ground; gold only as foil, brass, or lustre.' },
+  { id: 'dt-2', area: 'Colour Ratio', check: 'Black leads (about half); gold follows; forest green supports; burgundy stays small.' },
   { id: 'dt-3', area: 'Type Order', check: 'The Seasons for heads; Hanken Grotesk for menus and prices.' },
   { id: 'dt-4', area: 'Host Voice', check: 'Quiet, direct copy — no exclamation marks or sales clutter.' },
   { id: 'dt-5', area: 'Room Light', check: '3000K brass warmth matches entrance halo glow.' },

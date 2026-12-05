@@ -132,17 +132,35 @@ export default function ScrollRibbonLayer() {
       : dims.startY + 2000
     let rayAngle = 0
     let raf = 0
+    let lastKey = ''
+    let lastAlpha = ''
 
     const tick = () => {
+      raf = requestAnimationFrame(tick)
       const master = masterPathRef.current
       const layer = layerRef.current
       const sy = window.scrollY
 
       // Remain invisible at top of Hero; track scroll directly with zero inertia lag
       const targetAlpha = Math.max(0, Math.min(0.68, ((sy - 30) / 140) * 0.68))
-      if (layer) {
-        layer.style.opacity = targetAlpha.toFixed(3)
+      const alpha = targetAlpha.toFixed(3)
+      if (layer && alpha !== lastAlpha) {
+        layer.style.opacity = alpha
+        lastAlpha = alpha
       }
+      // Invisible: do no drawing at all (the hero's opening runs on an idle main thread).
+      if (targetAlpha === 0) return
+
+      // The rays turn gently every frame; that is the only per-frame write.
+      rayAngle = (rayAngle + 0.42) % 360
+      if (sunRaysRef.current) {
+        sunRaysRef.current.setAttribute('transform', `rotate(${rayAngle.toFixed(1)})`)
+      }
+
+      // The stroke, its grain filter and the halos only change when the scroll does.
+      const key = `${sy}|${window.innerHeight}`
+      if (key === lastKey) return
+      lastKey = key
 
       if (master) {
         const totalLen = master.getTotalLength()
@@ -228,12 +246,8 @@ export default function ScrollRibbonLayer() {
           }
         }
 
-        rayAngle = (rayAngle + 0.42) % 360
         if (sunGroupRef.current) {
           sunGroupRef.current.setAttribute('transform', `translate(${headPt.x.toFixed(1)}, ${headPt.y.toFixed(1)})`)
-        }
-        if (sunRaysRef.current) {
-          sunRaysRef.current.setAttribute('transform', `rotate(${rayAngle.toFixed(1)})`)
         }
 
         // Whisper-soft halo behind active headline so typography always stays crisp
@@ -245,8 +259,6 @@ export default function ScrollRibbonLayer() {
           wpEl.style.opacity = (0.06 + glow * 0.22).toFixed(3)
         })
       }
-
-      raf = requestAnimationFrame(tick)
     }
 
     raf = requestAnimationFrame(tick)
@@ -273,20 +285,20 @@ export default function ScrollRibbonLayer() {
             <stop offset="0%" stopColor="#8A5327" stopOpacity="0" />
             <stop offset="28%" stopColor="#8A5327" stopOpacity="0.11" />
             <stop offset="66%" stopColor="#B48924" stopOpacity="0.22" />
-            <stop offset="90%" stopColor="#C9A227" stopOpacity="0.32" />
+            <stop offset="90%" stopColor="#D4AF37" stopOpacity="0.32" />
             <stop offset="100%" stopColor="#D8BA68" stopOpacity="0.38" />
           </linearGradient>
 
           <linearGradient id="bristle-tail-grad" ref={bristleGradRef} gradientUnits="userSpaceOnUse" x1="720" y1="300" x2="720" y2="900">
             <stop offset="0%" stopColor="#8A5327" stopOpacity="0" />
             <stop offset="35%" stopColor="#B48924" stopOpacity="0.14" />
-            <stop offset="82%" stopColor="#C9A227" stopOpacity="0.22" />
+            <stop offset="82%" stopColor="#D4AF37" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#D8BA68" stopOpacity="0" />
           </linearGradient>
 
           <radialGradient id="scroll-sun-halo" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#DFC26D" stopOpacity="0.36" />
-            <stop offset="32%" stopColor="#C9A227" stopOpacity="0.20" />
+            <stop offset="32%" stopColor="#D4AF37" stopOpacity="0.20" />
             <stop offset="68%" stopColor="#9A711D" stopOpacity="0.08" />
             <stop offset="100%" stopColor="#8A5327" stopOpacity="0" />
           </radialGradient>
@@ -297,7 +309,7 @@ export default function ScrollRibbonLayer() {
           ref={masterPathRef}
           d={dims.d}
           fill="none"
-          stroke="rgba(201, 162, 39, 0.045)"
+          stroke="rgba(212, 175, 55, 0.045)"
           strokeWidth="0.8"
           strokeDasharray="3 10"
         />
@@ -313,7 +325,7 @@ export default function ScrollRibbonLayer() {
             style={{ opacity: 0.06 }}
           >
             <circle cx="0" cy="0" r="26" fill="url(#scroll-sun-halo)" opacity="0.22" />
-            <circle cx="0" cy="0" r="9.5" fill="none" stroke="rgba(201,162,39,0.20)" strokeWidth="0.65" strokeDasharray="2 4" />
+            <circle cx="0" cy="0" r="9.5" fill="none" stroke="rgba(212, 175, 55,0.20)" strokeWidth="0.65" strokeDasharray="2 4" />
           </g>
         ))}
 
@@ -348,7 +360,7 @@ export default function ScrollRibbonLayer() {
                 cy="0"
                 r="10.5"
                 fill="none"
-                stroke="rgba(201, 162, 39, 0.24)"
+                stroke="rgba(212, 175, 55, 0.24)"
                 strokeWidth="0.65"
                 strokeDasharray="1.8 4"
               />

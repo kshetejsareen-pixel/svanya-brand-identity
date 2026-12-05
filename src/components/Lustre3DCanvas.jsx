@@ -10,7 +10,7 @@ const FORMS = [
 ]
 
 const MOODS = [
-  { id: 'sconce', label: '3000K Sconce', rake: '#fff1cc', rim: '#c9a227', bg: '#060606', intensity: 95 },
+  { id: 'sconce', label: '3000K Sconce', rake: '#fff1cc', rim: '#D4AF37', bg: '#060606', intensity: 95 },
   { id: 'candle', label: 'Oxblood Candle', rake: '#ffd99e', rim: '#8f1a1d', bg: '#090304', intensity: 110 },
   { id: 'brass', label: 'Gallery Brass', rake: '#ffffff', rim: '#f5dc8c', bg: '#0a0907', intensity: 85 },
 ]
@@ -71,7 +71,7 @@ export default function Lustre3DCanvas() {
     rake.position.set(-3, 1.5, 2.4)
     scene.add(rake)
 
-    const rimLight = new THREE.PointLight('#c9a227', 42, 18, 1.4)
+    const rimLight = new THREE.PointLight('#D4AF37', 42, 18, 1.4)
     rimLight.position.set(2.8, -1.6, -1.8)
     scene.add(rimLight)
 
@@ -256,7 +256,7 @@ export default function Lustre3DCanvas() {
       data-cursor="TURN 3D"
       style={{
         background: `radial-gradient(circle at 50% 45%, ${
-          mood === 'candle' ? 'rgba(71, 2, 4, 0.38)' : 'rgba(62, 58, 29, 0.28)'
+          mood === 'candle' ? 'rgba(57, 5, 23, 0.38)' : 'rgba(62, 58, 29, 0.28)'
         }, ${currentMood.bg} 74%)`,
       }}
     >

@@ -2,13 +2,21 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
-import { COLOUR_PROPORTIONS, SECONDARY_COLOURS } from '../data/brandData.js'
+import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
 import { AnimatedCounter, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const SURFACE_PRESETS = [
-  { id: 'menu', label: 'Evening Menu', bg: '#0B0B0B', accent: '#C9A227', text: '#ECE5D8', tag: '70% Black · 15% Bone · 10% Gold' },
-  { id: 'pdr', label: 'Private Dining Seal', bg: '#470204', accent: '#E3C46A', text: '#ECE5D8', tag: 'Oxblood Reserve · Gold Foil' },
-  { id: 'paper', label: 'Bone Stationery', bg: '#ECE5D8', accent: '#0B0B0B', text: '#0B0B0B', tag: 'Warm Gray 1 C · Crisp Ink' },
+  { id: 'menu', label: 'Evening Menu', bg: '#000000', accent: '#D4AF37', text: '#ECE5D8', tag: 'Jet Black · Champagne Gold' },
+  { id: 'frame', label: 'Velvet Frame', bg: '#0B2E20', accent: '#D4AF37', text: '#ECE5D8', tag: 'Forest Green · Gold Line' },
+  { id: 'bar', label: 'Bar & Private Dining', bg: '#390517', accent: '#E3C46A', text: '#ECE5D8', tag: 'Burgundy · Lustre Gold' },
+]
+
+// The mark is never flat: on every approved ground it is the lustre.
+const LOGO_GROUNDS = [
+  { id: 'black', label: 'Jet Black', bg: '#000000' },
+  { id: 'forest', label: 'Forest Green', bg: '#0B2E20' },
+  { id: 'burgundy', label: 'Burgundy', bg: '#390517' },
+  { id: 'antique', label: 'Antique Gold', bg: '#3E3A1D' },
 ]
 
 export default function ColourSection({ onCopy }) {
@@ -27,12 +35,12 @@ export default function ColourSection({ onCopy }) {
       <ScrubbedMarquee
         baseVelocity={36}
         items={[
-          '70% Obsidian #0B0B0B',
-          '15% Bone #ECE5D8',
-          '10% Metallic Gold 871 C',
-          '5% Oxblood #470204',
-          'Brushed Brass',
-          'Cognac Saddle Leather',
+          '50% Jet Black #000000',
+          '14% Champagne Gold #D4AF37',
+          '8% Antique Gold #3E3A1D',
+          '20% Forest Green #0B2E20',
+          '8% Burgundy #390517',
+          'Warm White type #ECE5D8',
         ]}
       />
       <div className="chapter-bleed" aria-hidden="true">
@@ -43,12 +51,13 @@ export default function ColourSection({ onCopy }) {
           <div>
             <ChapterCrest label="Colour System" />
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
-              Black leads. Gold marks.
+              Black leads. Gold follows.
             </SplitLineReveal>
           </div>
           <p className="lead-copy" style={{ marginTop: 0 }}>
-            A strict <b>70 · 15 · 10 · 5</b> discipline: obsidian grounds, bone paper, metallic gold foil or brass,
-            and rare oxblood seals. Click any card to copy its hex value.
+            Five colours, in order of use. Black leads and carries the grounds. Gold follows as the metal and the
+            line. Forest green is the one green, for frames and second grounds. Burgundy is kept for the bar, private
+            dining and occasions. Click any colour to copy its hex.
           </p>
         </div>
 
@@ -56,7 +65,7 @@ export default function ColourSection({ onCopy }) {
         <div className="prop-bar-wrap" role="region" aria-label="Colour proportion ratios">
           {COLOUR_PROPORTIONS.map((c) => {
             const isHov = hoveredSeg === c.id
-            const flexVal = hoveredSeg === null ? c.pct : isHov ? c.pct + 16 : Math.max(8, c.pct - 4)
+            const flexVal = hoveredSeg === null ? c.pct : isHov ? c.pct + 12 : Math.max(6, c.pct - 3)
             return (
               <motion.div
                 key={c.id}
@@ -74,21 +83,23 @@ export default function ColourSection({ onCopy }) {
                 <div className="prop-num">
                   <AnimatedCounter to={c.pct} suffix="%" />
                 </div>
-                <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.11em', textTransform: 'uppercase', marginTop: 8 }}>
-                  {c.name}
-                </div>
-                <div style={{ fontSize: 12.5, opacity: 0.78, marginTop: 3 }}>{c.role}</div>
+                <div className="prop-name">{c.short}</div>
+                <div className="prop-role">{c.role}</div>
               </motion.div>
             )
           })}
         </div>
+        <p className="prop-note">
+          Balance across the feed — a guide, not a rule: black leads, gold follows, forest green supports, and burgundy
+          stays small so it keeps its value. Warm white ({TYPE_ON_DARK.hex}) is used for type on dark grounds.
+        </p>
 
         {/* Sticky Split: Travelling Mark Dock + Swatch Deck */}
         <div className="sticky-split" style={{ marginTop: 44 }}>
           <div className="sticky-dock-col">
             <div className="mark-dock">
               <div className="mark-dock-vitrine" />
-              <DockedMark mode="full" caption="70% Black · 15% Bone · 10% Gold" />
+              <DockedMark mode="full" caption="Black leads · Gold follows" />
             </div>
           </div>
 
@@ -96,63 +107,56 @@ export default function ColourSection({ onCopy }) {
             {COLOUR_PROPORTIONS.map((c) => (
               <TiltCard
                 key={c.id}
-                className="swatch-card"
+                className="swatch-card is-dark"
                 cursor="COPY HEX"
                 onClick={() => copyHex(c.name, c.hex)}
               >
-                <div
-                  className="swatch-top"
-                  style={{
-                    background: c.id === 'gold' ? 'var(--metal)' : c.hex,
-                    borderBottom: '1px solid rgba(11,11,11,0.12)',
-                  }}
-                />
-                <div style={{ padding: '18px 20px' }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.11em', textTransform: 'uppercase', opacity: 0.7 }}>
-                    {c.pantone}
-                  </div>
-                  <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, lineHeight: 1.1, margin: '4px 0 10px' }}>
-                    {c.name}
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '3px 10px', fontSize: 12.5 }}>
-                    <strong>HEX</strong><span>{c.hex}</span>
-                    <strong>RGB</strong><span>{c.rgb}</span>
-                    <strong>CMYK</strong><span>{c.cmyk}</span>
-                  </div>
-                  <p style={{ fontSize: 12, opacity: 0.76, margin: '12px 0 0' }}>{c.desc}</p>
+                <div className={`swatch-top swatch-lustre ${c.cls}`} style={{ '--sw': c.hex }} />
+                <div className="swatch-body">
+                  <div className="swatch-order">{c.order}</div>
+                  <div className="swatch-name">{c.name}</div>
+                  <div className="swatch-hex">{c.hex}</div>
+                  <div className="swatch-rgb">RGB {c.rgb}</div>
+                  <p className="swatch-desc">{c.desc}</p>
                 </div>
               </TiltCard>
             ))}
 
-            {SECONDARY_COLOURS.map((s) => (
-              <TiltCard
-                key={s.name}
-                className="swatch-card"
-                cursor="COPY HEX"
-                onClick={() => copyHex(s.name, s.hex)}
-              >
-                <div className="swatch-top" style={{ background: s.hex }}>
-                  <div className="swatch-thumb">
-                    <img src={s.surface} alt={s.note} />
-                  </div>
+            <TiltCard
+              className="swatch-card is-dark is-type"
+              cursor="COPY HEX"
+              onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)}
+            >
+              <div className="swatch-top swatch-type">
+                <span>Aa</span>
+              </div>
+              <div className="swatch-body">
+                <div className="swatch-order">Type on dark</div>
+                <div className="swatch-name">{TYPE_ON_DARK.name}</div>
+                <div className="swatch-hex">{TYPE_ON_DARK.hex}</div>
+                <div className="swatch-rgb">RGB 236 · 229 · 216</div>
+                <p className="swatch-desc">Not a ground colour. Used only for type on the dark grounds.</p>
+              </div>
+            </TiltCard>
+          </div>
+        </div>
+
+        {/* The logo is always metal: the lustre mark on each approved ground */}
+        <div className="logo-grounds">
+          <span className="eyebrow">The logo is always metal</span>
+          <div className="logo-grounds-row">
+            {LOGO_GROUNDS.map((g) => (
+              <figure key={g.id} className="logo-ground" style={{ background: g.bg }}>
+                <div className="logo-ground-mark">
+                  <div className="mask-el m-mark lus-surface" role="img" aria-label={`Svanya mark in lustre on ${g.label}`} />
                 </div>
-                <div style={{ padding: '18px 20px' }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.11em', textTransform: 'uppercase', opacity: 0.7 }}>
-                    {s.pantone}
-                  </div>
-                  <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, lineHeight: 1.1, margin: '4px 0 10px' }}>
-                    {s.name}
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '3px 10px', fontSize: 12.5 }}>
-                    <strong>HEX</strong><span>{s.hex}</span>
-                    <strong>RGB</strong><span>{s.rgb}</span>
-                    <strong>CMYK</strong><span>{s.cmyk}</span>
-                  </div>
-                  <p style={{ fontSize: 12, opacity: 0.76, margin: '12px 0 0' }}>{s.note}</p>
-                </div>
-              </TiltCard>
+                <figcaption>{g.label}</figcaption>
+              </figure>
             ))}
           </div>
+          <p className="prop-note" style={{ marginTop: 14 }}>
+            Lustre runs Antique Gold to Champagne to a pale highlight. Patterns stay flat.
+          </p>
         </div>
 
         {/* Live Surface Mood Previewer (Open Editorial Split) */}

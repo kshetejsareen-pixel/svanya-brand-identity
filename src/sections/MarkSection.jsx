@@ -6,9 +6,10 @@ import { MARK_PARTS } from '../data/brandData.js'
 import { LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const SURFACES = [
-  { id: 'black', label: 'Obsidian #0B0B0B', bg: '#0B0B0B', fg: 'gold', border: 'rgba(236, 229, 216, 0.16)' },
-  { id: 'bone', label: 'Bone #ECE5D8', bg: '#ECE5D8', fg: 'black', border: 'rgba(11, 11, 11, 0.15)' },
-  { id: 'oxblood', label: 'Oxblood #470204', bg: '#470204', fg: 'white', border: 'rgba(227, 196, 106, 0.25)' },
+  // The logo is always metal: gold lustre on every approved ground.
+  { id: 'black', label: 'Jet Black #000000', bg: '#000000', fg: 'gold', border: 'rgba(236, 229, 216, 0.16)' },
+  { id: 'forest', label: 'Forest Green #0B2E20', bg: '#0B2E20', fg: 'gold', border: 'rgba(212, 175, 55, 0.25)' },
+  { id: 'burgundy', label: 'Burgundy #390517', bg: '#390517', fg: 'gold', border: 'rgba(227, 196, 106, 0.25)' },
 ]
 
 export default function MarkSection() {
@@ -337,11 +338,11 @@ export default function MarkSection() {
             <motion.div
               animate={{
                 padding: logoPx * 0.25,
-                borderColor: belowMinimum ? 'rgba(220, 70, 70, 0.8)' : 'rgba(201, 162, 39, 0.7)',
+                borderColor: belowMinimum ? 'rgba(220, 70, 70, 0.8)' : 'rgba(212, 175, 55, 0.7)',
               }}
               transition={{ type: 'spring', stiffness: 260, damping: 26 }}
               style={{
-                border: '1px dashed rgba(201, 162, 39, 0.7)',
+                border: '1px dashed rgba(212, 175, 55, 0.7)',
                 position: 'relative',
                 display: 'grid',
                 placeItems: 'center',
