@@ -268,7 +268,7 @@ export default function NamingSection({ onNext }) {
             transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
           >
             <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="COINING">
-              <span className="sun-mini-orb" />
+              <span className="stage-cue-pin" />
               <span>Follow to Coining &amp; Hotel SVN Roots ↓</span>
             </button>
           </motion.div>
@@ -366,7 +366,7 @@ export default function NamingSection({ onNext }) {
               transition={{ duration: 0.65, delay: 0.4, ease: LUX_EASE }}
             >
               <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
-                <span className="sun-mini-orb" />
+                <span className="stage-cue-pin" />
                 <span>Follow to Purpose &amp; Vision ↓</span>
               </button>
             </motion.div>

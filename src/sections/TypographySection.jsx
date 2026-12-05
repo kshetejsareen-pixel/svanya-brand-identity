@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { TYPE_ROLES } from '../data/brandData.js'
-import { LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 export default function TypographySection() {
   const [sampleText, setSampleText] = useState('Welcome to Svanya')
@@ -17,19 +17,25 @@ export default function TypographySection() {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Typography" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Typography" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               Two voices. Zero noise.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            <b>The Seasons</b> (shown via Cormorant Garamond Variable) sets headlines and one italic voice line.{' '}
-            <b>Hanken Grotesk</b> sets dishes, ₹ totals, and service copy cleanly in low light.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              <b>The Seasons</b> (shown via Cormorant Garamond Variable) sets headlines and one italic voice line.{' '}
+              <b>Hanken Grotesk</b> sets dishes, ₹ totals, and service copy cleanly in low light.
+            </p>
+          </Cue>
         </div>
 
         {/* Big Animated Specimen Pair */}
-        <div
+        <Cue
+          delay={0.12}
+          y={20}
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -86,10 +92,10 @@ export default function TypographySection() {
               Download Hanken TTF
             </a>
           </motion.div>
-        </div>
+        </Cue>
 
         {/* Live Interactive Type Tester + 6-Role Hierarchy */}
-        <div className="type-lab-grid">
+        <Cue delay={0.14} y={20} className="type-lab-grid">
           <div className="type-tester">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <span className="eyebrow">Live Specimen Studio — Type Anything</span>
@@ -181,13 +187,13 @@ export default function TypographySection() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 32, height: 180 }}>
-              <div className="mark-dock" style={{ width: 170, height: 170 }}>
+              <div id="typography-stage-dock" className="mark-dock" style={{ width: 170, height: 170 }}>
                 <div className="mark-dock-vitrine" />
-                <DockedMark mode="word" opacity={0.9} caption="The Seasons Light · hand-kerned" />
+                <DockedMark id="typography-docked-mark" mode="word" opacity={0.9} caption="The Seasons Light · hand-kerned" />
               </div>
             </div>
           </div>
-        </div>
+        </Cue>
       </div>
     </section>
   )

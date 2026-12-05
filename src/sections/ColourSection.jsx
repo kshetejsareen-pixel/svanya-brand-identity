@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
-import { AnimatedCounter, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { AnimatedCounter, Cue, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const SURFACE_PRESETS = [
   { id: 'menu', label: 'Evening Menu', bg: '#000000', accent: '#D4AF37', text: '#ECE5D8', tag: 'Jet Black · Champagne Gold' },
@@ -49,16 +49,20 @@ export default function ColourSection({ onCopy }) {
       <div className="chapter-inner" style={{ paddingTop: 'clamp(72px, 9vh, 110px)' }}>
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Colour System" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Colour System" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               Black leads. Gold follows.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            Five colours, in order of use. Black leads and carries the grounds. Gold follows as the metal and the
-            line. Forest green is the one green, for frames and second grounds. Burgundy is kept for the bar, private
-            dining and occasions. Click any colour to copy its hex.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              Five colours, in order of use. Black leads and carries the grounds. Gold follows as the metal and the
+              line. Forest green is the one green, for frames and second grounds. Burgundy is kept for the bar, private
+              dining and occasions. Click any colour to copy its hex.
+            </p>
+          </Cue>
         </div>
 
         {/* Interactive Proportion Bar */}
@@ -97,9 +101,9 @@ export default function ColourSection({ onCopy }) {
         {/* Sticky Split: Travelling Mark Dock + Swatch Deck */}
         <div className="sticky-split" style={{ marginTop: 44 }}>
           <div className="sticky-dock-col">
-            <div className="mark-dock">
+            <div id="colour-stage-dock" className="mark-dock">
               <div className="mark-dock-vitrine" />
-              <DockedMark mode="full" caption="Black leads · Gold follows" />
+              <DockedMark id="colour-docked-mark" mode="full" caption="Black leads · Gold follows" />
             </div>
           </div>
 
@@ -142,22 +146,30 @@ export default function ColourSection({ onCopy }) {
         </div>
 
         {/* The logo is always metal: the lustre mark on each approved ground */}
-        <div className="logo-grounds">
+        <Cue delay={0.12} y={20} className="logo-grounds">
           <span className="eyebrow">The logo is always metal</span>
           <div className="logo-grounds-row">
-            {LOGO_GROUNDS.map((g) => (
-              <figure key={g.id} className="logo-ground" style={{ background: g.bg }}>
+            {LOGO_GROUNDS.map((g, gIdx) => (
+              <motion.figure
+                key={g.id}
+                className="logo-ground"
+                style={{ background: g.bg }}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, delay: gIdx * 0.08, ease: LUX_EASE }}
+              >
                 <div className="logo-ground-mark">
                   <div className="mask-el m-mark lus-surface" role="img" aria-label={`Svanya mark in lustre on ${g.label}`} />
                 </div>
                 <figcaption>{g.label}</figcaption>
-              </figure>
+              </motion.figure>
             ))}
           </div>
           <p className="prop-note" style={{ marginTop: 14 }}>
             Lustre runs Antique Gold to Champagne to a pale highlight. Patterns stay flat.
           </p>
-        </div>
+        </Cue>
 
         {/* Live Surface Mood Previewer (Open Editorial Split) */}
         <div

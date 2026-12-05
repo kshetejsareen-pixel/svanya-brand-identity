@@ -170,7 +170,7 @@ export default function TravellingMark() {
           />
           <text fill="rgba(227, 196, 106, 0.48)" fontSize="6.5" letterSpacing="3.4">
             <textPath href="#travelling-orbit-txt">
-              SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS WORD ·
+              SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS PROMISE ·
             </textPath>
           </text>
           <circle cx="120" cy="6" r="2.6" fill="#FFF3C4" />

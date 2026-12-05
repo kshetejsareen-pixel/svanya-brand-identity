@@ -41,7 +41,7 @@ export default function DockedMark({
           />
           <text fill="rgba(227, 196, 106, 0.56)" fontSize="8.2" letterSpacing="2.8">
             <textPath href={`#${orbitId}`}>
-              SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS WORD ·
+              SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS PROMISE ·
             </textPath>
           </text>
           <circle cx="120" cy="6" r="2.6" fill="#E5C773" />

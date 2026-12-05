@@ -4,7 +4,6 @@ import { CHAPTERS } from './data/brandData.js'
 import AmbientCanvas from './components/AmbientCanvas.jsx'
 import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
 import MagneticCursor from './components/MagneticCursor.jsx'
-import ScrollRibbonLayer from './components/ScrollRibbonLayer.jsx'
 import HeroToNamingBridge from './components/HeroToNamingBridge.jsx'
 import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
@@ -44,7 +43,6 @@ const Backdrop = memo(function Backdrop() {
 const PageContent = memo(function PageContent({ picks, onPick, onToast, onZoom }) {
   return (
     <div className="scroll-stage-root" style={{ position: 'relative' }}>
-      <ScrollRibbonLayer />
       <HeroToNamingBridge />
       <main className="page-shell">
         <HeroSection onEnter={goNaming} />

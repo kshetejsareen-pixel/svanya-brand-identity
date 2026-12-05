@@ -24,7 +24,7 @@ export default function StrategySection() {
       </div>
       <ScrubbedMarquee
         items={[
-          'The kitchen keeps its word',
+          'The kitchen keeps its promise',
           'Vizianagaram',
           'Est. 2007 Hotel SVN Lake Palace',
           '82–84 Covers',
@@ -43,7 +43,7 @@ export default function StrategySection() {
           </div>
           <div>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              <b>The Brand Idea:</b> <i>The kitchen keeps its word.</i> Every promise Svanya makes — from the open
+              <b>The Brand Idea:</b> <i>The kitchen keeps its promise.</i> Every promise Svanya makes — from the open
               hearth to the final mint at the table — is one the kitchen can keep tonight and every night after.
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function StrategySection() {
               className="mark-dock"
               data-mark-dock="strategy"
               data-dock-mode="full"
-              data-dock-caption="The kitchen keeps its word"
+              data-dock-caption="The kitchen keeps its promise"
             >
               <div className="mark-dock-vitrine" />
             </div>

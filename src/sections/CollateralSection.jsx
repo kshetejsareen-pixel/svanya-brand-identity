@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { COLLATERAL_PIECES } from '../data/brandData.js'
-import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { CurtainImage, Cue, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const P_SHARED =
   'M50 13.9A36.1 36.1 0 0 1 13.9 50M86.1 50A36.1 36.1 0 0 1 50 13.9M50 86.1A36.1 36.1 0 0 1 86.1 50M13.9 50A36.1 36.1 0 0 1 50 86.1M50 0L50 13.9M50 86.1L50 100M0 50H13.9M86.1 50H100M38.3 0L61.7 0M38.3 100L61.7 100M0 38.3L0 61.7M100 38.3L100 61.7'
@@ -48,19 +48,23 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Patterns & Collateral" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Patterns & Collateral" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               Table to takeaway.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            Lattice weaves sampled from the room, real foil and emboss specs, plus interactive collateral options across
-            mats, linen, bill jackets, and bags.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              Lattice weaves sampled from the room, real foil and emboss specs, plus interactive collateral options across
+              mats, linen, bill jackets, and bags.
+            </p>
+          </Cue>
         </div>
 
         {/* Interactive Generative Pattern Loom */}
-        <div style={{ marginBottom: 60 }}>
+        <Cue delay={0.14} y={22} style={{ marginBottom: 60 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 18, marginBottom: 20 }}>
             <div>
               <span className="eyebrow">Generative SVG Pattern Loom</span>
@@ -185,7 +189,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
               </div>
             ))}
           </div>
-        </div>
+        </Cue>
 
         {/* Interactive 7-Piece Collateral Selector + Travelling Cropped Arc Dock */}
         <div style={{ paddingTop: 48, borderTop: '1px solid var(--line)' }}>
@@ -203,9 +207,9 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
               </div>
             </div>
             <div style={{ display: 'grid', placeItems: 'center', height: 240, paddingBottom: 22 }}>
-              <div className="mark-dock" style={{ width: 200, height: 200 }}>
+              <div id="collateral-stage-dock" className="mark-dock" style={{ width: 200, height: 200 }}>
                 <div className="mark-dock-vitrine" />
-                <DockedMark mode="arc" opacity={0.88} caption="The arc travels alone" />
+                <DockedMark id="collateral-docked-mark" mode="arc" opacity={0.88} caption="The arc travels alone" />
               </div>
             </div>
           </div>

@@ -8,13 +8,7 @@ import {
 } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { BRAND_WORLD_ARTIFACTS, BRAND_WORLD_CATEGORIES } from '../data/brandWorldData.js'
-import {
-  AnimatedCounter,
-  GoldHairline,
-  LUX_EASE,
-  ScrubbedMarquee,
-  SplitLineReveal,
-} from '../components/MotionPrimitives.jsx'
+import { AnimatedCounter, Cue, GoldHairline, LUX_EASE, ScrubbedMarquee, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 const VIEW_MODES = [
   { id: 'stage', label: 'Cinema Stage' },
@@ -162,15 +156,17 @@ export default function BrandWorldSection({ onZoom }) {
         {/* Editorial Chapter Header with Animated Counter & Category Story */}
         <div className="section-header-grid bw-header-grid">
           <div>
-            <ChapterCrest label="The Svanya Brand World" />
-            <div data-ribbon-target>
-              <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(42px, 5.4vw, 78px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="The Svanya Brand World" />
+            </Cue>
+            <div>
+              <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(42px, 5.4vw, 78px)' }} delay={0.12}>
                 Every rendered <span className="gold-word">world.</span>
               </SplitLineReveal>
             </div>
           </div>
 
-          <div className="bw-header-meta">
+          <Cue delay={0.22} y={16} className="bw-header-meta">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentCategoryMeta.id}
@@ -206,13 +202,13 @@ export default function BrandWorldSection({ onZoom }) {
                 <span className="bw-metric-label">Motion Films</span>
               </div>
             </div>
-          </div>
+          </Cue>
         </div>
 
         <GoldHairline style={{ margin: '28px 0 26px' }} />
 
         {/* Interactive Explorer Controls: Worlds Tabs + Search + View Switcher */}
-        <div className="bw-toolbar">
+        <Cue delay={0.16} y={16} className="bw-toolbar">
           <div className="bw-cats-strip" role="tablist" aria-label="Brand World Worlds">
             {BRAND_WORLD_CATEGORIES.map((cat) => {
               const isOn = activeCategory === cat.id
@@ -278,7 +274,7 @@ export default function BrandWorldSection({ onZoom }) {
               ))}
             </div>
           </div>
-        </div>
+        </Cue>
 
         {/* Contextual note reminding users where Print Finishes live */}
         <AnimatePresence>

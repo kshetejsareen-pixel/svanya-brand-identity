@@ -3,7 +3,7 @@ import { motion, useInView } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
 import { DRIFT_TEST_ITEMS } from '../data/brandData.js'
-import { LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 export default function CloseSection({ onTop }) {
   const [checked, setChecked] = useState({ 'dt-1': true, 'dt-2': true })
@@ -19,18 +19,24 @@ export default function CloseSection({ onTop }) {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Stewardship" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Stewardship" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               The Drift Test
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            Audit the room every six months — and before every new city launch — so Svanya never drifts from its house
-            standards.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              Audit the room every six months — and before every new city launch — so Svanya never drifts from its house
+              standards.
+            </p>
+          </Cue>
         </div>
 
-        <div
+        <Cue
+          delay={0.14}
+          y={20}
           style={{
             display: 'grid',
             gridTemplateColumns: '300px 1fr',
@@ -118,7 +124,7 @@ export default function CloseSection({ onTop }) {
               )
             })}
           </div>
-        </div>
+        </Cue>
 
         {/* Closing Finale */}
         <div

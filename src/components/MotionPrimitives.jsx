@@ -9,6 +9,42 @@ import {
 } from 'framer-motion'
 
 export const LUX_EASE = [0.22, 1, 0.36, 1]
+export const HERO_EASE = [0.32, 0.72, 0, 1]
+
+/**
+ * Cinema Cue: stages individual "actors" (title, lead, rule, props, quotes) along a time-ordered film beat.
+ * Uses subtle translation + opacity + optional horizontal hairline expansion with zero layout thrash.
+ */
+export function Cue({
+  children,
+  delay = 0,
+  y = 20,
+  x = 0,
+  scale = 1,
+  duration = 0.72,
+  amount = 0.08,
+  className = '',
+  style = {},
+  as = 'div',
+  ...rest
+}) {
+  const reduce = useReducedMotion()
+  const Comp = motion[as] || motion.div
+
+  return (
+    <Comp
+      className={className}
+      style={style}
+      initial={reduce ? false : { opacity: 0, y, x, scale }}
+      whileInView={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+      viewport={{ once: true, amount }}
+      transition={{ duration, delay, ease: LUX_EASE }}
+      {...rest}
+    >
+      {children}
+    </Comp>
+  )
+}
 
 export function TiltCard({ children, className = '', style = {}, cursor = '', onClick, maxTilt = 7 }) {
   const cardRef = useRef(null)

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { MENU_SHOWCASE, UNIFORM_ROLES } from '../data/brandData.js'
-import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { CurtainImage, Cue, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 export default function UniformsMenuSection({ onZoom }) {
   const [division, setDivision] = useState('foh')
@@ -19,19 +19,23 @@ export default function UniformsMenuSection({ onZoom }) {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Uniforms & Menus" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Uniforms & Menus" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               One collar. Two books.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            A shared band collar unites front and back of house as one kitchen brigade alongside final Food &amp; Beverage
-            menu spreads.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              A shared band collar unites front and back of house as one kitchen brigade alongside final Food &amp; Beverage
+              menu spreads.
+            </p>
+          </Cue>
         </div>
 
         {/* Uniforms Controls */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 26 }}>
+        <Cue delay={0.12} y={14} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 26 }}>
           <div className="chip-tabs" role="tablist" aria-label="Uniform division">
             {[
               { id: 'foh', label: 'Front of House' },
@@ -66,7 +70,7 @@ export default function UniformsMenuSection({ onZoom }) {
               </button>
             ))}
           </div>
-        </div>
+        </Cue>
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -156,9 +160,9 @@ export default function UniformsMenuSection({ onZoom }) {
               </p>
             </div>
             <div style={{ display: 'grid', placeItems: 'center', height: 225, paddingBottom: 24 }}>
-              <div className="mark-dock" style={{ width: 175, height: 175 }}>
+              <div id="uniforms-stage-dock" className="mark-dock" style={{ width: 175, height: 175 }}>
                 <div className="mark-dock-vitrine" />
-                <DockedMark mode="full" opacity={0.9} caption="Crest across collar & cover" />
+                <DockedMark id="uniforms-docked-mark" mode="full" opacity={0.9} caption="Crest across collar & cover" />
               </div>
             </div>
           </div>

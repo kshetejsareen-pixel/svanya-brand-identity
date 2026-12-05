@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
-import { RevealCard, SplitLineReveal, LUX_EASE } from '../components/MotionPrimitives.jsx'
+import { Cue, RevealCard, SplitLineReveal, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { HERO_QUESTIONS, PERSONALITY_TRAITS } from '../data/brandData.js'
 
 const ROOM_ANCHORS = [
@@ -18,33 +18,37 @@ export default function PositioningSection({ onNext }) {
 
   return (
     <section id="positioning" className="chapter-section positioning-dedicated-section">
-      <div className="positioning-paper-bg" aria-hidden="true" />
+      <div className="positioning-umber-bg" aria-hidden="true" />
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Market Position" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} data-ribbon-target="">
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Market Position" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               Vizianagaram’s table of <em className="gold-word">first resort</em>.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            A destination room guests choose for the food itself — modern Indian cooking grounded in twenty years of
-            Hotel SVN Lake Palace trust.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              A destination room guests choose for the food itself — modern Indian cooking grounded in twenty years of
+              Hotel SVN Lake Palace trust.
+            </p>
+          </Cue>
         </div>
 
-        {/* Open Hairline-Ruled Room Coordinates Strip + Floating Ebony Dock (Zero Boxy Cards) */}
+        {/* Open Hairline-Ruled Room Coordinates Strip + Smoked Brass Dock */}
         <div className="pos-top-runway">
           <div className="sticky-dock-col" style={{ height: 300 }}>
-            <div className="mark-dock">
+            <div id="positioning-stage-dock" className="mark-dock">
               <div className="mark-dock-vitrine" />
-              <DockedMark mode="full" theme="light" caption="The Room Position" />
+              <DockedMark id="positioning-docked-mark" mode="full" theme="dark" caption="The Room Position" />
             </div>
           </div>
 
           <div className="pos-facts-ledger">
             {ROOM_ANCHORS.map((item, idx) => (
-              <RevealCard key={item.label} delay={idx * 0.05} className="pos-ledger-item">
+              <RevealCard key={item.label} delay={0.12 + idx * 0.08} className="pos-ledger-item">
                 <span className="pos-fact-label">{item.label}</span>
                 <strong className="pos-fact-val">{item.value}</strong>
               </RevealCard>
@@ -52,8 +56,8 @@ export default function PositioningSection({ onNext }) {
           </div>
         </div>
 
-        {/* Open Editorial Split: Underline Selector Ledger + Floating Oxblood Rule Spotlight */}
-        <div className="pos-arena-open">
+        {/* Open Editorial Split: Underline Selector Ledger + Floating Gold Rule Spotlight */}
+        <Cue delay={0.14} y={20} className="pos-arena-open">
           <div>
             <span className="eyebrow" style={{ marginBottom: 14 }}>
               Three Hero Questions
@@ -93,16 +97,18 @@ export default function PositioningSection({ onNext }) {
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </Cue>
 
         {/* Open 4-Column Voice Ledger (Hairline Rules Only, Zero Cards) */}
         <div style={{ marginTop: 64 }}>
-          <span className="eyebrow" style={{ marginBottom: 18 }}>
-            Personality &amp; Voice Discipline
-          </span>
+          <Cue delay={0.06} y={12}>
+            <span className="eyebrow" style={{ marginBottom: 18 }}>
+              Personality &amp; Voice Discipline
+            </span>
+          </Cue>
           <div className="editorial-ledger-4-light">
             {PERSONALITY_TRAITS.map((trait, idx) => (
-              <RevealCard key={trait.title} delay={idx * 0.05} className="voice-ledger-col">
+              <RevealCard key={trait.title} delay={0.1 + idx * 0.08} className="voice-ledger-col">
                 <div className="pcard-top">
                   <strong>{trait.title}</strong>
                   <span>{trait.anti}</span>
@@ -115,12 +121,12 @@ export default function PositioningSection({ onNext }) {
         </div>
 
         {onNext && (
-          <div className="stage-next-row">
-            <button type="button" className="stage-sun-next light-surface" onClick={onNext} data-cursor="NEXT ACT">
-              <span className="sun-mini-orb" />
+          <Cue delay={0.2} y={12} className="stage-next-row">
+            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
+              <span className="stage-cue-pin" />
               <span>Inspect the Open Mark ↓</span>
             </button>
-          </div>
+          </Cue>
         )}
       </div>
     </section>

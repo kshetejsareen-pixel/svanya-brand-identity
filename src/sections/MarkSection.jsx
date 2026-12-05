@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import Lustre2DStudy from '../components/Lustre2DStudy.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
-import { LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { Cue, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const SURFACES = [
   // The logo is always metal: gold lustre on every approved ground.
@@ -24,19 +24,23 @@ export default function MarkSection() {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="The Mark" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} data-ribbon-target="">
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="The Mark" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               One brushstroke, left open.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            Drawn by hand so its dry-brush edges retain real bristle texture. Inspect the flat 2D foil study,
-            anatomy, and clear-space rules below.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              Drawn by hand so its dry-brush edges retain real bristle texture. Inspect the flat 2D foil study,
+              anatomy, and clear-space rules below.
+            </p>
+          </Cue>
         </div>
 
         {/* Pure 2D Lustre Study + Mark Philosophy */}
-        <div className="mark-grid">
+        <Cue delay={0.14} y={24} className="mark-grid">
           <div data-mark-dock="mark" data-dock-mode="handoff">
             <Lustre2DStudy />
           </div>
@@ -76,10 +80,10 @@ export default function MarkSection() {
               ))}
             </div>
           </div>
-        </div>
+        </Cue>
 
         {/* 4-Part Anatomy Inspector */}
-        <div className="anatomy-grid">
+        <Cue delay={0.12} y={24} className="anatomy-grid">
           <div className="anatomy-visual" data-cursor="ANATOMY">
             <div style={{ position: 'relative', width: '100%', height: '100%' }}>
               {/* Arc layer */}
@@ -182,7 +186,7 @@ export default function MarkSection() {
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </Cue>
 
         {/* Three Approved Forms + Surface Colourway Switcher */}
         <div style={{ marginTop: 64, paddingTop: 52, borderTop: '1px solid var(--line)' }}>
@@ -292,7 +296,7 @@ export default function MarkSection() {
         </div>
 
         {/* Interactive Clear Space & Minimum Size Simulator */}
-        <div className="clearspace-lab">
+        <Cue delay={0.12} y={22} className="clearspace-lab">
           <div>
             <span className="eyebrow">Interactive Clear Space &amp; Scale Lab</span>
             <h3 className="display-h3" style={{ marginTop: 10 }}>
@@ -367,7 +371,7 @@ export default function MarkSection() {
               </div>
             </motion.div>
           </div>
-        </div>
+        </Cue>
       </div>
     </section>
   )

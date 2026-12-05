@@ -17,21 +17,30 @@ export const CHAPTERS = [
 export const STRATEGY_PILLARS = [
   {
     key: 'purpose',
+    movement: 'Movement I · Adagio',
     eyebrow: 'Purpose — Why We Exist',
-    headline: 'Give Vizianagaram a table of its own.',
-    body: 'Grounded in twenty years of Hotel SVN Lake Palace trust (est. 2007), built to be chosen as a destination first.',
+    headline: 'Give Vizianagaram a dining room of its own.',
+    lead: 'Grounded in twenty years of Hotel SVN Lake Palace trust (est. 2007), built to be chosen first — not as an afterthought, and not reserved solely for ceremonies.',
+    elaboration: 'For two decades, guests in Vizianagaram looked to Hotel SVN Lake Palace for celebrations and reliability. Svanya distills that heritage into an everyday architectural dining room: warm low light, serious regional pantry respect, and calm service worthy of crossing town for on any evening of the week.',
+    measures: ['20-Year SVN Trust (Est. 2007)', 'First-Resort Destination Room', 'Unhurried Table Rhythm'],
   },
   {
     key: 'mission',
-    eyebrow: 'Mission — What We Do Daily',
-    headline: 'Cook in the open. Serve every table evenly. Finish strong.',
-    body: 'Eighty-four covers anchored by an open-fire kitchen, a tight bar, and a closing course guests remember.',
+    movement: 'Movement II · Andante',
+    eyebrow: 'Mission — How We Serve Daily',
+    headline: 'Cook in the open. Pace every table cleanly. Finish strong.',
+    lead: 'Calibrated intentionally to eighty-four covers anchored by live open-fire cooking, a disciplined bar, and a closing course guests remember all the way home.',
+    elaboration: 'Every cover is sized so a host never rushes a pour and the pass never loses warmth between hearth and table. Smoke, clarified butter, char, and spice unfold transparently in the dining room — building toward a dedicated dessert kitchen that makes the last bite as deliberate as the welcome.',
+    measures: ['82–84 Calibrated Covers', 'Live Open-Fire Kitchen', 'Dedicated Final Course'],
   },
   {
     key: 'vision',
-    eyebrow: 'Vision — Where It Goes',
-    headline: 'A trusted Svanya table across Andhra Pradesh.',
-    body: 'Designed cleanly from day one to carry effortlessly into Kakinada, Srikakulam, and beyond.',
+    movement: 'Movement III · Crescendo',
+    eyebrow: 'Vision — Where It Travels',
+    headline: 'A trusted Svanya table across coastal Andhra Pradesh.',
+    lead: 'Codified from day one — in brass gauges, band-collar cuts, and service rituals — to carry effortlessly from Vizianagaram into Kakinada, Srikakulam, and beyond.',
+    elaboration: 'Great regional hospitality brands expand only when their standards travel intact without diluting warmth. Every proportion in this identity system — every line of type, every menu fold, every plating standard — ensures that when a guest walks into Svanya in a second city, the kitchen keeps its promise identically.',
+    measures: ['Vizianagaram Flagship', 'Kakinada & Srikakulam Horizon', 'System-Verified Standard'],
   },
 ];
 
@@ -168,7 +177,7 @@ export const TYPE_ROLES = [
   { num: 'A', role: 'Headline', size: '48–120 pt', spec: 'The Seasons Light · −10', sample: 'Welcome to Svanya', cls: 'headline' },
   { num: 'B', role: 'Subhead', size: '28–36 pt', spec: 'The Seasons Light · 0', sample: 'The Dining Room', cls: 'subhead' },
   { num: 'C', role: 'Label', size: '8–10 pt', spec: 'Hanken Medium · +120', sample: 'RESERVATIONS · PRIVATE DINING', cls: 'label' },
-  { num: 'D', role: 'Voice Line', size: '20–28 pt', spec: 'The Seasons Italic · 1 max', sample: 'The kitchen keeps its word.', cls: 'voice' },
+  { num: 'D', role: 'Voice Line', size: '20–28 pt', spec: 'The Seasons Italic · 1 max', sample: 'The kitchen keeps its promise.', cls: 'voice' },
   { num: 'E', role: 'Body', size: '9–11 pt', spec: 'Hanken Regular · 160%', sample: 'Set for effortless candlelight reading across menus and table notes.', cls: 'body-sample' },
   { num: 'F', role: 'Detail', size: '9–10 pt', spec: 'Hanken Medium · tabular', sample: 'Table 12 · 4 Guests · ₹2,650', cls: 'detail' },
 ];

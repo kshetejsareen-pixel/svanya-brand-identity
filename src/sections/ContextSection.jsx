@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { ROOM_SURFACES } from '../data/brandData.js'
-import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { CurtainImage, Cue, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 export default function ContextSection() {
   const [activeTone, setActiveTone] = useState(null)
@@ -18,15 +18,19 @@ export default function ContextSection() {
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <ChapterCrest label="Materials & Entrance" />
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }}>
+            <Cue delay={0.04} y={14}>
+              <ChapterCrest label="Materials & Entrance" />
+            </Cue>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               Sampled from the room.
             </SplitLineReveal>
           </div>
-          <p className="lead-copy" style={{ marginTop: 0 }}>
-            Every tone comes straight from physical materials in the dining room — fluted black timber, brushed brass,
-            warm limestone plaster, oxblood lacquer, and cognac leather.
-          </p>
+          <Cue delay={0.22} y={16}>
+            <p className="lead-copy" style={{ marginTop: 0 }}>
+              Every tone comes straight from physical materials in the dining room — fluted black timber, brushed brass,
+              warm limestone plaster, oxblood lacquer, and cognac leather.
+            </p>
+          </Cue>
         </div>
 
         {/* Sticky Split: 6 Room Surfaces + Travelling Arc Dock */}
@@ -78,15 +82,15 @@ export default function ContextSection() {
           </div>
 
           <div className="sticky-dock-col">
-            <div className="mark-dock">
+            <div id="context-stage-dock" className="mark-dock">
               <div className="mark-dock-vitrine" />
-              <DockedMark mode="arc" caption="The arc sampled from the room" />
+              <DockedMark id="context-docked-mark" mode="arc" caption="The arc sampled from the room" />
             </div>
           </div>
         </div>
 
         {/* The Entrance — Animated Architectural CAD Blueprint */}
-        <div className="entrance-grid">
+        <Cue delay={0.12} y={24} className="entrance-grid">
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 18 }}>
               <div>
@@ -215,7 +219,7 @@ export default function ContextSection() {
               </div>
             </div>
           </div>
-        </div>
+        </Cue>
       </div>
     </section>
   )
