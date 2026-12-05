@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 
-const TAIL_LENGTH = 760
+const TAIL_LENGTH = 580
 const SAMPLES = 46
 
 /**
@@ -127,7 +127,10 @@ export default function ScrollRibbonLayer() {
 
   useEffect(() => {
     if (reduce) return
-    let smoothP = 0
+    const endY = dims.waypoints.length
+      ? dims.waypoints[dims.waypoints.length - 1].y
+      : dims.startY + 2000
+    let smoothY = Math.max(dims.startY, Math.min(endY, window.scrollY + window.innerHeight * 0.34))
     let smoothAlpha = 0
     let rayAngle = 0
     let raf = 0
@@ -137,8 +140,8 @@ export default function ScrollRibbonLayer() {
       const layer = layerRef.current
       const sy = window.scrollY
 
-      // Remain invisible at top of Hero; smoothly emerge into the background base layer on scroll
-      const targetAlpha = Math.max(0, Math.min(1, (sy - 30) / 140))
+      // Remain invisible at top of Hero; softly emerge behind scrolled sections at low glare
+      const targetAlpha = Math.max(0, Math.min(0.68, ((sy - 30) / 140) * 0.68))
       smoothAlpha += (targetAlpha - smoothAlpha) * 0.14
       if (layer) {
         layer.style.opacity = smoothAlpha.toFixed(3)
@@ -146,11 +149,23 @@ export default function ScrollRibbonLayer() {
 
       if (master) {
         const totalLen = master.getTotalLength()
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-        const targetP = Math.max(0, Math.min(1, (sy - 16) / Math.max(1, maxScroll - 16)))
-        smoothP += (targetP - smoothP) * 0.1
+        const focusY = sy + window.innerHeight * 0.34
+        const targetY = Math.max(dims.startY, Math.min(endY, focusY))
+        smoothY += (targetY - smoothY) * 0.13
 
-        const headDist = Math.max(18, totalLen * smoothP)
+        // Binary-search the monotonic spline arc distance matching smoothY so the sun stays
+        // aligned with the active viewport across dynamic section heights (including Brand World)
+        let lo = 18
+        let hi = totalLen
+        for (let k = 0; k < 13; k++) {
+          const mid = (lo + hi) * 0.5
+          if (master.getPointAtLength(mid).y < smoothY) {
+            lo = mid
+          } else {
+            hi = mid
+          }
+        }
+        const headDist = Math.max(18, hi)
         const tailSpan = Math.min(TAIL_LENGTH, headDist)
         const tailStartDist = Math.max(0, headDist - tailSpan)
 
@@ -178,19 +193,19 @@ export default function ScrollRibbonLayer() {
           const ny = dx / mag
 
           const t = samples[i].t
-          // Svanya brush profile: razor-thin feathered dry tip (t=0) -> swells to full loaded belly (t~0.76) -> neck behind Sun (t=1)
-          const swell = Math.pow(Math.sin(t * Math.PI * 0.78), 1.4) * (0.24 + 0.76 * t)
-          const neck = Math.pow(t, 3) * 4.5
-          const halfW = 0.35 + 17.0 * swell + neck
+          // Delicate thin Svanya calligraphy filament: needle-fine tip -> ~6.8px slim belly -> slender neck
+          const swell = Math.pow(Math.sin(t * Math.PI * 0.78), 1.45) * (0.22 + 0.78 * t)
+          const neck = Math.pow(t, 3) * 0.7
+          const halfW = 0.18 + 3.2 * swell + neck
 
           leftSide.push(`${(samples[i].x + nx * halfW).toFixed(1)} ${(samples[i].y + ny * halfW).toFixed(1)}`)
           rightSide.push(`${(samples[i].x - nx * halfW).toFixed(1)} ${(samples[i].y - ny * halfW).toFixed(1)}`)
 
-          // Dry separated bristle strands trailing inside rear 62% of stroke
-          if (t >= 0.04 && t <= 0.68) {
-            const spread = (1 - t) * 9.5 + 3.5
+          // Subtle dry bristle strands trailing inside rear 58% of stroke
+          if (t >= 0.04 && t <= 0.64) {
+            const spread = (1 - t) * 2.4 + 0.9
             b1Pts.push(`${(samples[i].x + nx * spread).toFixed(1)} ${(samples[i].y + ny * spread).toFixed(1)}`)
-            b2Pts.push(`${(samples[i].x - nx * (spread * 0.88)).toFixed(1)} ${(samples[i].y - ny * (spread * 0.88)).toFixed(1)}`)
+            b2Pts.push(`${(samples[i].x - nx * (spread * 0.85)).toFixed(1)} ${(samples[i].y - ny * (spread * 0.85)).toFixed(1)}`)
           }
         }
 
@@ -226,13 +241,13 @@ export default function ScrollRibbonLayer() {
           sunRaysRef.current.setAttribute('transform', `rotate(${rayAngle.toFixed(1)})`)
         }
 
-        // Glow underlying reading-start halo softly behind the active headline
+        // Whisper-soft halo behind active headline so typography always stays crisp
         waypointRefs.current.forEach((wpEl, idx) => {
           const wp = dims.waypoints[idx]
           if (!wpEl || !wp) return
           const dist = Math.abs(headPt.y - wp.y)
           const glow = Math.max(0, Math.min(1, 1 - dist / 260))
-          wpEl.style.opacity = (0.14 + glow * 0.64).toFixed(3)
+          wpEl.style.opacity = (0.06 + glow * 0.22).toFixed(3)
         })
       }
 
@@ -252,33 +267,33 @@ export default function ScrollRibbonLayer() {
         className="scroll-ribbon-svg"
       >
         <defs>
-          {/* Organic bristle displacement filter echoing hand-loaded Svanya brushwork */}
+          {/* Delicate bristle texture filter echoing thin hand brushwork */}
           <filter id="svanya-brush-grain" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.032 0.085" numOctaves="2" seed="7" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.5" xChannelSelector="R" yChannelSelector="G" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.036 0.09" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.9" xChannelSelector="R" yChannelSelector="G" />
           </filter>
 
-          {/* Dynamic userSpaceOnUse tail-to-head fade gradient (fades seamlessly to 0 at tail end) */}
+          {/* Muted antique gold gradient fading cleanly to 0 at tail tip */}
           <linearGradient id="brush-tail-grad" ref={tailGradRef} gradientUnits="userSpaceOnUse" x1="720" y1="300" x2="720" y2="900">
             <stop offset="0%" stopColor="#8A5327" stopOpacity="0" />
-            <stop offset="26%" stopColor="#A6751E" stopOpacity="0.22" />
-            <stop offset="62%" stopColor="#C9A227" stopOpacity="0.46" />
-            <stop offset="88%" stopColor="#E9CD7A" stopOpacity="0.68" />
-            <stop offset="100%" stopColor="#FFF6D2" stopOpacity="0.82" />
+            <stop offset="28%" stopColor="#8A5327" stopOpacity="0.11" />
+            <stop offset="66%" stopColor="#B48924" stopOpacity="0.22" />
+            <stop offset="90%" stopColor="#C9A227" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#D8BA68" stopOpacity="0.38" />
           </linearGradient>
 
           <linearGradient id="bristle-tail-grad" ref={bristleGradRef} gradientUnits="userSpaceOnUse" x1="720" y1="300" x2="720" y2="900">
-            <stop offset="0%" stopColor="#A6751E" stopOpacity="0" />
-            <stop offset="32%" stopColor="#C9A227" stopOpacity="0.32" />
-            <stop offset="82%" stopColor="#F2DA8C" stopOpacity="0.52" />
-            <stop offset="100%" stopColor="#FFF6D2" stopOpacity="0" />
+            <stop offset="0%" stopColor="#8A5327" stopOpacity="0" />
+            <stop offset="35%" stopColor="#B48924" stopOpacity="0.14" />
+            <stop offset="82%" stopColor="#C9A227" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#D8BA68" stopOpacity="0" />
           </linearGradient>
 
           <radialGradient id="scroll-sun-halo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF9E2" stopOpacity="0.88" />
-            <stop offset="28%" stopColor="#F2DA8C" stopOpacity="0.52" />
-            <stop offset="62%" stopColor="#C9A227" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#C9A227" stopOpacity="0" />
+            <stop offset="0%" stopColor="#DFC26D" stopOpacity="0.36" />
+            <stop offset="32%" stopColor="#C9A227" stopOpacity="0.20" />
+            <stop offset="68%" stopColor="#9A711D" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#8A5327" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -287,12 +302,12 @@ export default function ScrollRibbonLayer() {
           ref={masterPathRef}
           d={dims.d}
           fill="none"
-          stroke="rgba(201, 162, 39, 0.08)"
-          strokeWidth="1.2"
+          stroke="rgba(201, 162, 39, 0.045)"
+          strokeWidth="0.8"
           strokeDasharray="3 10"
         />
 
-        {/* Behind-headline ambient solar reading waypoints */}
+        {/* Behind-headline subtle solar reading waypoints */}
         {dims.waypoints.map((wp, idx) => (
           <g
             key={wp.id}
@@ -300,14 +315,14 @@ export default function ScrollRibbonLayer() {
               waypointRefs.current[idx] = el
             }}
             transform={`translate(${wp.x.toFixed(1)}, ${wp.y.toFixed(1)})`}
-            style={{ opacity: 0.14 }}
+            style={{ opacity: 0.06 }}
           >
-            <circle cx="0" cy="0" r="68" fill="url(#scroll-sun-halo)" opacity="0.38" />
-            <circle cx="0" cy="0" r="18" fill="none" stroke="rgba(201,162,39,0.28)" strokeWidth="0.9" strokeDasharray="2 5" />
+            <circle cx="0" cy="0" r="26" fill="url(#scroll-sun-halo)" opacity="0.22" />
+            <circle cx="0" cy="0" r="9.5" fill="none" stroke="rgba(201,162,39,0.20)" strokeWidth="0.65" strokeDasharray="2 4" />
           </g>
         ))}
 
-        {/* Tapered Svanya brush body & dry feathered bristle tails fading cleanly behind headlines */}
+        {/* Tapered slim Svanya brush body & dry feathered bristle tails */}
         <g filter="url(#svanya-brush-grain)">
           <path ref={brushBodyRef} d="" fill="url(#brush-tail-grad)" />
         </g>
@@ -316,7 +331,7 @@ export default function ScrollRibbonLayer() {
           d=""
           fill="none"
           stroke="url(#bristle-tail-grad)"
-          strokeWidth="1.8"
+          strokeWidth="0.85"
           strokeLinecap="round"
         />
         <path
@@ -324,39 +339,39 @@ export default function ScrollRibbonLayer() {
           d=""
           fill="none"
           stroke="url(#bristle-tail-grad)"
-          strokeWidth="1.3"
+          strokeWidth="0.6"
           strokeLinecap="round"
         />
 
-        {/* Atmospheric Base-Layer Sun Head leading the brush tail */}
+        {/* Restraint Base-Layer Sun Head leading the thin brush tail */}
         {!reduce && (
           <g ref={sunGroupRef} transform={`translate(${dims.w / 2}, ${dims.startY})`}>
-            <circle cx="0" cy="0" r="56" fill="url(#scroll-sun-halo)" />
+            <circle cx="0" cy="0" r="24" fill="url(#scroll-sun-halo)" />
             <g ref={sunRaysRef}>
               <circle
                 cx="0"
                 cy="0"
-                r="22"
+                r="10.5"
                 fill="none"
-                stroke="rgba(227, 196, 106, 0.42)"
-                strokeWidth="0.9"
-                strokeDasharray="2 5"
+                stroke="rgba(201, 162, 39, 0.24)"
+                strokeWidth="0.65"
+                strokeDasharray="1.8 4"
               />
               {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
                 <line
                   key={deg}
                   x1="0"
-                  y1="-14"
+                  y1="-6.5"
                   x2="0"
-                  y2="-28"
-                  stroke="rgba(255, 243, 196, 0.58)"
-                  strokeWidth="1.2"
+                  y2="-12.5"
+                  stroke="rgba(227, 196, 106, 0.34)"
+                  strokeWidth="0.75"
                   strokeLinecap="round"
                   transform={`rotate(${deg})`}
                 />
               ))}
             </g>
-            <circle cx="0" cy="0" r="6.5" fill="#FFF8DC" opacity="0.88" />
+            <circle cx="0" cy="0" r="2.8" fill="#E5C773" opacity="0.50" />
           </g>
         )}
       </svg>

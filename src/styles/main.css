@@ -2884,8 +2884,8 @@ a {
 
 .scroll-cue-sun {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   display: grid;
   place-items: center;
 }
@@ -2894,16 +2894,16 @@ a {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px dashed rgba(255, 243, 196, 0.65);
+  border: 1px dashed rgba(201, 162, 39, 0.42);
   animation: slow-sun-spin 16s linear infinite;
 }
 
 .scroll-cue-sun .sun-core {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: #FFF6D2;
-  box-shadow: 0 0 14px rgba(255, 243, 196, 0.9);
+  background: #DFC26D;
+  box-shadow: 0 0 7px rgba(201, 162, 39, 0.45);
 }
 
 @keyframes slow-sun-spin {
@@ -2949,11 +2949,11 @@ a {
 }
 
 .sun-mini-orb {
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #FFF6D2;
-  box-shadow: 0 0 12px rgba(255, 243, 196, 0.95);
+  background: #DFC26D;
+  box-shadow: 0 0 6px rgba(201, 162, 39, 0.45);
 }
 
 .pattern-jali-sheen {
