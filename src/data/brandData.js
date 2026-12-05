@@ -17,30 +17,33 @@ export const CHAPTERS = [
 export const STRATEGY_PILLARS = [
   {
     key: 'purpose',
+    word: 'PURPOSE',
     movement: 'Movement I · Adagio',
     eyebrow: 'Purpose — Why We Exist',
-    headline: 'Give Vizianagaram a dining room of its own.',
-    lead: 'Grounded in twenty years of Hotel SVN Lake Palace trust (est. 2007), built to be chosen first — not as an afterthought, and not reserved solely for ceremonies.',
-    elaboration: 'For two decades, guests in Vizianagaram looked to Hotel SVN Lake Palace for celebrations and reliability. Svanya distills that heritage into an everyday architectural dining room: warm low light, serious regional pantry respect, and calm service worthy of crossing town for on any evening of the week.',
-    measures: ['20-Year SVN Trust (Est. 2007)', 'First-Resort Destination Room', 'Unhurried Table Rhythm'],
+    headline: 'Serve Vizianagaram dishes it has never tasted before — and lead the city’s shift.',
+    lead: 'Grounded in twenty years of Hotel SVN Lake Palace trust (est. 2007), Svanya exists to introduce flavours, fire methods, and plates never before served in Vizianagaram — shifting what a hometown table can aspire to.',
+    elaboration: 'For decades, guests saved ambitious dining for trips out of town. Svanya opens its doors as the city’s culinary vanguard: familiar warmth in hospitality paired with inventive modern Indian plates, smoke reductions, and ingredient pairings being plated in Vizianagaram for the very first time.',
+    measures: ['First-In-City Dishes', '20-Year SVN Trust (Est. 2007)', 'Leading Cultural Shift'],
   },
   {
     key: 'mission',
+    word: 'MISSION',
     movement: 'Movement II · Andante',
     eyebrow: 'Mission — How We Serve Daily',
-    headline: 'Cook in the open. Pace every table cleanly. Finish strong.',
-    lead: 'Calibrated intentionally to eighty-four covers anchored by live open-fire cooking, a disciplined bar, and a closing course guests remember all the way home.',
-    elaboration: 'Every cover is sized so a host never rushes a pour and the pass never loses warmth between hearth and table. Smoke, clarified butter, char, and spice unfold transparently in the dining room — building toward a dedicated dessert kitchen that makes the last bite as deliberate as the welcome.',
-    measures: ['82–84 Calibrated Covers', 'Live Open-Fire Kitchen', 'Dedicated Final Course'],
+    headline: 'Fire unfamiliar flavours cleanly. Pace every table with care. Finish unforgettable.',
+    lead: 'Calibrated intentionally to eighty-four covers around an open-fire kitchen, house botanical pours, and a dedicated dessert room built to make unfamiliar plates feel welcoming from bite one.',
+    elaboration: 'Pioneering food succeeds only when guests trust the room serving it. By firing dishes transparently inside an unhurried eighty-four-cover floor, every course arrives cleanly explained, evenly paced, and anchored by a closing dessert course worthy of a return trip alone.',
+    measures: ['82–84 Calibrated Covers', 'Live Open-Fire Theatre', 'Signature Closing Course'],
   },
   {
     key: 'vision',
+    word: 'VISION',
     movement: 'Movement III · Crescendo',
     eyebrow: 'Vision — Where It Travels',
-    headline: 'A trusted Svanya table across coastal Andhra Pradesh.',
-    lead: 'Codified from day one — in brass gauges, band-collar cuts, and service rituals — to carry effortlessly from Vizianagaram into Kakinada, Srikakulam, and beyond.',
-    elaboration: 'Great regional hospitality brands expand only when their standards travel intact without diluting warmth. Every proportion in this identity system — every line of type, every menu fold, every plating standard — ensures that when a guest walks into Svanya in a second city, the kitchen keeps its promise identically.',
-    measures: ['Vizianagaram Flagship', 'Kakinada & Srikakulam Horizon', 'System-Verified Standard'],
+    headline: 'Turn one city’s culinary first into coastal Andhra’s benchmark table.',
+    lead: 'Codified from day one — in brass gauges, band-collar cuts, and service rituals — to scale effortlessly from Vizianagaram into Kakinada, Srikakulam, and beyond without diluting our pioneer spirit.',
+    elaboration: 'When a city experiences food it never thought possible at home, standards rise permanently. Locking every physical specification in this identity system ensures each future Svanya kitchen steps onto stage leading its city from evening one.',
+    measures: ['Vizianagaram Vanguard', 'Kakinada & Srikakulam Next', 'System-Verified Standard'],
   },
 ];
 
@@ -160,15 +163,14 @@ export const ROOM_SURFACES = [
   { img: './img/r-seat2.jpg', tone: 'Cognac', hex: '#8A5327', room: 'Saddle Leather', note: 'Cognac stitched banquettes.' },
 ];
 
-// Final colour scheme: five colours, in order of use. `pct` is the balance across
-// the feed (a guide, not a rule): black leads, gold follows, forest green supports,
-// burgundy stays small so it keeps its value. Warm white (#ECE5D8) is for type only.
+// Colour Management System — five approved brand tones ordered strictly highest usage first.
+// Easy 5% multiples (50 / 20 / 15 / 10 / 5) give future designers clear allocation guardrails.
 export const COLOUR_PROPORTIONS = [
-  { id: 'black', order: '01 · Leads', name: 'Jet Black', short: 'Black', pct: 50, hex: '#000000', rgb: '0 · 0 · 0', role: 'Grounds and story backs', desc: 'Leads. Grounds, story backs and the frame around the gold.', cls: 'k' },
-  { id: 'champagne', order: '02 · Gold', name: 'Champagne Gold', short: 'Champagne', pct: 14, hex: '#D4AF37', rgb: '212 · 175 · 55', role: 'Rules, accents, the logo', desc: 'Patterns flat; rules and accents. The logo in lustre.', cls: 'g' },
-  { id: 'antique', order: '02 · Gold', name: 'Antique Gold', short: 'Antique', pct: 8, hex: '#3E3A1D', rgb: '62 · 58 · 29', role: 'Shadow of the metal', desc: 'The shadow of the metal; warm type posts.', cls: 'a' },
-  { id: 'forest', order: '03 · Green', name: 'Forest Green', short: 'Forest', pct: 20, hex: '#0B2E20', rgb: '11 · 46 · 32', role: 'Frames, second grounds', desc: 'The one green. Frames, velvet posts and second grounds.', cls: 'f' },
-  { id: 'burgundy', order: '04 · Accent', name: 'Burgundy', short: 'Burg.', pct: 8, hex: '#390517', rgb: '57 · 5 · 23', role: 'Bar, private dining', desc: 'Accent for the bar, private dining and reserve calls.', cls: 'o' },
+  { id: 'black', rank: '01 · Leads', name: 'Jet Black', short: 'Black', pct: 50, hex: '#000000', rgb: '0 · 0 · 0', role: 'Primary Ground', desc: 'Half of every layout. Grounds, menu boards, dark architecture walls and story backs.', inkOnTop: 'gold', rule: 'Default canvas — never tint backgrounds grey.', cls: 'k' },
+  { id: 'forest', rank: '02 · Secondary', name: 'Forest Green', short: 'Forest', pct: 20, hex: '#0B2E20', rgb: '11 · 46 · 32', role: 'Second Ground', desc: 'The sole green. Deep architectural dividers, velvet posts and secondary framing fields.', inkOnTop: 'gold', rule: 'Use matte flat fills; pair exclusively with gold or Warm White.', cls: 'f' },
+  { id: 'champagne', rank: '03 · Foil & Line', name: 'Champagne Gold', short: 'Champagne', pct: 15, hex: '#D4AF37', rgb: '212 · 175 · 55', role: 'Metallic Lustre Only', desc: 'Brushed brass hardware, stamped logos and fine hairline dividers. Never flat paint flood.', inkOnTop: 'obsidian', rule: 'Always apply as real foil, hardware or crisp border — never large pastel blocks.', cls: 'g' },
+  { id: 'burgundy', rank: '04 · Occasion', name: 'Burgundy', short: 'Burgundy', pct: 10, hex: '#390517', rgb: '57 · 5 · 23', role: 'Bar & Reserve Accent', desc: 'Kept scarce so it holds tension. Cocktail menus, private dining seals and supper highlights.', inkOnTop: 'gold', rule: 'Cap around one-tenth of brand output across social and print.', cls: 'o' },
+  { id: 'antique', rank: '05 · Depth', name: 'Antique Gold', short: 'Antique', pct: 5, hex: '#3E3A1D', rgb: '62 · 58 · 29', role: 'Metal Shadow & Patina', desc: 'Deep bronze-gold depth inside foil stamping, quiet backing strokes and secondary seals.', inkOnTop: 'gold', rule: 'Smallest proportion — supports Champagne foil shadows or warm heritage blocks.', cls: 'a' },
 ];
 
 export const TYPE_ON_DARK = { name: 'Warm White', hex: '#ECE5D8' };

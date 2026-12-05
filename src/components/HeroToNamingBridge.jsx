@@ -6,18 +6,20 @@ const quintic = (t) => t * t * t * (t * (t * 6 - 15) + 10)
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 
 /**
- * Unbroken Multi-Scene Logo Journey (Hero -> Naming -> Purpose -> Positioning -> Context -> Colour -> Type -> Collateral -> Uniforms -> Close):
- * - Zero-inertia quintic curves locked 1:1 to scrollY.
- * - Crossfades emblem layers smoothly across modes (full lockup <-> wordmark+arc <-> pure open arc).
- * - Keeps every dock's circular vitrine ring hidden (.is-locked OFF) until the logo actually locks into place.
+ * Unbroken Multi-Scene Logo Journey:
+ * Opening -> Naming -> Purpose -> Positioning -> The Mark (2D Studio Merge) -> Context -> Colour (Black Ground) -> Type -> Collateral -> Uniforms -> Close
+ * - Keeps cy linearly coupled between departure viewport Y and arrival viewport Y so the emblem stays visibly in-frame even across tall sections.
+ * - Uses quintic horizontal easing & soft margin deflection so copy and interactive cards remain unobstructed.
+ * - Keeps every dock vitrine hidden (.is-locked OFF) until the logo physically locks into place.
  */
 const DOCK_STOPS = [
   { key: 'hero', dockId: 'hero-stage-mark', markId: 'hero-stage-art', sectionId: 'opening', mode: 'full', isHero: true },
   { key: 'naming', dockId: 'naming-stage-dock', markId: 'naming-docked-mark', sectionId: 'naming', mode: 'word', alignTop: true },
   { key: 'purpose', dockId: 'purpose-stage-dock', markId: 'purpose-docked-mark', sectionId: 'purpose', mode: 'arc', alignTop: true, steerRight: true },
-  { key: 'positioning', dockId: 'positioning-stage-dock', markId: 'positioning-docked-mark', sectionId: 'positioning', mode: 'full', sticky: true, alignTop: true },
-  { key: 'context', dockId: 'context-stage-dock', markId: 'context-docked-mark', sectionId: 'context', mode: 'arc', sticky: true, alignTop: true, quietMid: true },
-  { key: 'colour', dockId: 'colour-stage-dock', markId: 'colour-docked-mark', sectionId: 'colour', mode: 'full', sticky: true, alignTop: true },
+  { key: 'positioning', dockId: 'positioning-stage-dock', markId: 'positioning-docked-mark', sectionId: 'positioning', mode: 'full', alignTop: true },
+  { key: 'mark', dockId: 'mark-stage-dock', markId: 'mark-docked-mark', sectionId: 'mark', mode: 'full', isStudio: true, alignTop: true, steerRight: true },
+  { key: 'context', dockId: 'context-stage-dock', markId: 'context-docked-mark', sectionId: 'context', mode: 'arc', sticky: true, alignTop: true, steerRight: true },
+  { key: 'colour', dockId: 'colour-stage-dock', markId: 'colour-docked-mark', sectionId: 'colour', mode: 'full', alignTop: true },
   { key: 'typography', dockId: 'typography-stage-dock', markId: 'typography-docked-mark', sectionId: 'typography', mode: 'word' },
   { key: 'collateral', dockId: 'collateral-stage-dock', markId: 'collateral-docked-mark', sectionId: 'collateral', mode: 'arc' },
   { key: 'uniforms', dockId: 'uniforms-stage-dock', markId: 'uniforms-docked-mark', sectionId: 'uniforms', mode: 'full' },
@@ -76,7 +78,7 @@ export default function HeroToNamingBridge() {
       const resolved = DOCK_STOPS.map((spec) => {
         const dock = document.getElementById(spec.dockId)
         const mark = document.getElementById(spec.markId)
-        const cap = spec.isHero ? null : document.getElementById(`${spec.markId}-caption`)
+        const cap = spec.isHero || spec.isStudio ? null : document.getElementById(`${spec.markId}-caption`)
         const sec = document.getElementById(spec.sectionId)
         const stickyParent = spec.sticky && dock ? dock.closest('.sticky-split, .pos-top-runway') : null
         return { ...spec, dock, mark, cap, sec, stickyParent }
@@ -89,7 +91,7 @@ export default function HeroToNamingBridge() {
         hideBridge()
         if (heroRing) heroRing.style.opacity = '1'
         resolved.forEach((s) => {
-          s.mark.style.opacity = s.isHero ? '1' : '0.94'
+          s.mark.style.opacity = s.isHero || s.isStudio ? '1' : '0.94'
           if (s.cap) s.cap.style.opacity = '1'
           if (!s.isHero) s.dock.classList.add('is-locked')
         })
@@ -104,7 +106,25 @@ export default function HeroToNamingBridge() {
       if (rects[0].width === 0) return
       ensureBaseWidth(rects)
 
-      // Build invariant document-scroll windows [depY[k], arrY[k+1]] for every stop transition
+      // Exact piecewise document center of a dock evaluated at arbitrary scroll sySample
+      const docCenterAtSy = (st, r, sySample) => {
+        if (st.sticky && st.stickyParent) {
+          const spR = st.stickyParent.getBoundingClientRect()
+          const spTopDoc = spR.top + sy
+          const spBotDoc = spR.bottom + sy
+          const stickH = 410
+          const stickyTopPx = 118
+          const stickyMinSy = spTopDoc - stickyTopPx
+          const stickyMaxSy = Math.max(stickyMinSy, spBotDoc - stickH - stickyTopPx)
+          const innerOffset = Math.max(0, r.height * 0.5)
+          const dockOffsetInCol = Math.max(0, (stickH - r.height) * 0.5)
+          if (sySample <= stickyMinSy) return spTopDoc + dockOffsetInCol + innerOffset
+          if (sySample >= stickyMaxSy) return spBotDoc - stickH + dockOffsetInCol + innerOffset
+          return sySample + stickyTopPx + dockOffsetInCol + innerOffset
+        }
+        return r.top + sy + r.height * 0.5
+      }
+
       const arrY = [0]
       const depY = []
 
@@ -126,9 +146,9 @@ export default function HeroToNamingBridge() {
           const spR = st.stickyParent.getBoundingClientRect()
           targetArr = spR.top + sy - vh * 0.28
         } else {
-          targetArr = docCenter - vh * 0.54
+          targetArr = docCenter - vh * 0.52
         }
-        const safeArr = Math.max(prevDep + 240, targetArr)
+        const safeArr = Math.max(prevDep + 220, targetArr)
         arrY.push(safeArr)
 
         if (i < resolved.length - 1) {
@@ -137,16 +157,14 @@ export default function HeroToNamingBridge() {
             const spR = st.stickyParent.getBoundingClientRect()
             targetDep = spR.bottom + sy - vh * 0.62
           } else {
-            targetDep = docCenter - vh * 0.16
+            targetDep = docCenter - vh * 0.18
           }
           depY.push(Math.max(safeArr + 140, targetDep))
         } else {
-          // Final stop departure toward Closing Finale
-          depY.push(Math.max(safeArr + 160, docCenter - vh * 0.16))
+          depY.push(Math.max(safeArr + 160, docCenter - vh * 0.18))
         }
       }
 
-      // Reset all stop marks/docks cleanly, then illuminate only active or transitioning stop(s)
       const resetAllExcept = (activeIdxA = -1, activeIdxB = -1) => {
         resolved.forEach((st, idx) => {
           const isLocked = idx === activeIdxA && activeIdxB === -1
@@ -169,22 +187,20 @@ export default function HeroToNamingBridge() {
         return
       }
 
-      // Check transitions between consecutive waypoints (0..N-1)
+      // Flight & dwell across Stops 0..N-1
       for (let k = 0; k < resolved.length - 1; k += 1) {
         const startY = depY[k]
         const endY = arrY[k + 1]
 
-        // Settled cleanly inside stop k before leg k starts
         if (sy <= startY) {
           hideBridge()
           resetAllExcept(k, -1)
-          resolved[k].mark.style.opacity = resolved[k].isHero ? '1' : '0.94'
+          resolved[k].mark.style.opacity = resolved[k].isHero || resolved[k].isStudio ? '1' : '0.94'
           if (resolved[k].cap) resolved[k].cap.style.opacity = '1'
           if (heroRing) heroRing.style.opacity = '0'
           return
         }
 
-        // Flying smoothly from stop k -> stop k+1
         if (sy < endY) {
           const from = resolved[k]
           const to = resolved[k + 1]
@@ -196,22 +212,22 @@ export default function HeroToNamingBridge() {
           const s = quintic(t)
 
           const cx0 = rA.left + rA.width * 0.5
-          const cy0 = rA.top + rA.height * 0.5
           const cx1 = rB.left + rB.width * 0.5
-          const cy1 = rB.top + rB.height * 0.5
 
-          const rightMarginX = Math.min(vw - 90, Math.max(cx0, cx1) + 74)
+          // Exact viewport-locked Y: stays visible inside the frame across ANY section height
+          const cyAtStart = docCenterAtSy(from, rA, startY) - sy
+          const cyAtEnd = docCenterAtSy(to, rB, endY) - sy
+          const cy = cyAtStart * (1 - t) + cyAtEnd * t - Math.sin(t * Math.PI) * 14
+
+          const rightMarginX = Math.min(vw - rA.width * 0.52 - 28, Math.max(cx0, cx1) + 120)
           let cx = cx0 + (cx1 - cx0) * s
           if (to.steerRight) {
-            cx = cx + Math.sin(s * Math.PI) * 70
-          } else if (to.quietMid) {
-            cx = cx * (1 - Math.sin(s * Math.PI) * 0.5) + rightMarginX * (Math.sin(s * Math.PI) * 0.5)
+            // Sweep gracefully out to the open right flank mid-journey so left-column body copy stays unoccluded
+            cx = cx * (1 - Math.sin(s * Math.PI) * 0.42) + rightMarginX * (Math.sin(s * Math.PI) * 0.42)
           }
-          const cy = cy0 + (cy1 - cy0) * s - (k === 0 ? Math.sin(s * Math.PI) * 16 : 0)
 
           const size = rA.width + (rB.width - rA.width) * s
-          const baseOp = from.isHero ? 1 - 0.06 * s : 0.94
-          const op = to.quietMid ? baseOp * (1 - 0.42 * Math.sin(s * Math.PI)) : baseOp
+          const baseOp = from.isHero || to.isStudio ? 1 - 0.04 * (1 - s) : 0.94
 
           resetAllExcept(-1, -1)
           from.mark.style.opacity = '0'
@@ -239,11 +255,17 @@ export default function HeroToNamingBridge() {
             if (teRef.current) teRef.current.style.opacity = '0'
             if (wnameRef.current) wnameRef.current.style.opacity = (hasWordA * (1 - s) + hasWordB * s).toFixed(3)
             if (descRef.current) descRef.current.style.opacity = (hasDescA * (1 - s) + hasDescB * s).toFixed(3)
-            if (dialRef.current) dialRef.current.style.opacity = '1'
-            if (auraRef.current) auraRef.current.style.opacity = '1'
+            // Shed orbital dials cleanly when merging into Scene 06's flat 2D studio structure, then regrow upon lifting off
+            const dialOp = to.isStudio
+              ? clamp01(1 - s * 1.4)
+              : from.isStudio
+                ? clamp01(s * 1.35)
+                : 1
+            if (dialRef.current) dialRef.current.style.opacity = dialOp.toFixed(3)
+            if (auraRef.current) auraRef.current.style.opacity = dialOp.toFixed(3)
           }
 
-          placeBridge(cx, cy, size, op)
+          placeBridge(cx, cy, size, baseOp)
           return
         }
       }
@@ -271,16 +293,15 @@ export default function HeroToNamingBridge() {
         const s = quintic(t)
 
         const cx0 = rLast.left + rLast.width * 0.5
-        const cy0 = rLast.top + rLast.height * 0.5
         const cx1 = rClose.left + rClose.width * 0.5
-        const cy1 = rClose.top + rClose.height * 0.5
+        const cyAtStart = docCenterAtSy(last, rLast, depY[lastIdx]) - sy
+        const cyAtEnd = rClose.top + rClose.height * 0.5
+        const cy = cyAtStart * (1 - t) + cyAtEnd * t - Math.sin(t * Math.PI) * 14
 
         const rightEdge = Math.min(vw - 86, cx0 + 70)
         const cx = cx0 + (cx1 - cx0) * s + Math.sin(s * Math.PI) * (rightEdge - cx0) * 0.55
-        const cy = cy0 + (cy1 - cy0) * s
         const size = rLast.width + (rClose.width - rLast.width) * s
-        // Soften gently across Brand World archive, fading seamlessly before Close's PaintArc signature draws
-        const op = 0.94 * (1 - 0.52 * Math.sin(s * Math.PI)) * clamp01(1 - (s - 0.82) / 0.18)
+        const op = 0.94 * (1 - 0.5 * Math.sin(s * Math.PI)) * clamp01(1 - (s - 0.82) / 0.18)
 
         resetAllExcept(-1, -1)
         last.mark.style.opacity = '0'
@@ -297,7 +318,6 @@ export default function HeroToNamingBridge() {
         return
       }
 
-      // Past closing finale: PaintArc handles closing mark
       hideBridge()
       resetAllExcept(-1, -1)
       if (heroRing) heroRing.style.opacity = '0'
@@ -336,37 +356,37 @@ export default function HeroToNamingBridge() {
           <defs>
             <path
               id={orbitId}
-              d="M 120,120 m -102,0 a 102,102 0 1,1 204,0 a 102,102 0 1,1 -204,0"
+              d="M 120,120 m -105,0 a 105,105 0 1,1 210,0 a 105,105 0 1,1 -210,0"
             />
           </defs>
           <circle
             cx="120"
             cy="120"
-            r="114"
+            r="117"
             fill="none"
-            stroke="rgba(227, 196, 106, 0.3)"
+            stroke="rgba(227, 196, 106, 0.28)"
             strokeWidth="0.7"
             strokeDasharray="1.5 6"
           />
-          <text fill="rgba(227, 196, 106, 0.56)" fontSize="8.2" letterSpacing="2.8">
+          <text fill="rgba(227, 196, 106, 0.56)" fontSize="7.4" letterSpacing="2.4">
             <textPath href={`#${orbitId}`}>
               SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS PROMISE ·
             </textPath>
           </text>
-          <circle cx="120" cy="6" r="2.6" fill="#E5C773" />
+          <circle cx="120" cy="3" r="2.5" fill="#E5C773" />
         </svg>
 
         <svg viewBox="0 0 200 200" className="travelling-dial-inner docked-dial-ccw">
           <path
-            d="M 100 12 A 88 88 0 0 1 188 100"
+            d="M 100 24 A 76 76 0 0 1 176 100"
             fill="none"
-            stroke="rgba(212, 175, 55, 0.45)"
+            stroke="rgba(212, 175, 55, 0.42)"
             strokeWidth="0.8"
           />
           <path
-            d="M 100 188 A 88 88 0 0 1 12 100"
+            d="M 100 176 A 76 76 0 0 1 24 100"
             fill="none"
-            stroke="rgba(212, 175, 55, 0.25)"
+            stroke="rgba(212, 175, 55, 0.24)"
             strokeWidth="0.8"
           />
         </svg>

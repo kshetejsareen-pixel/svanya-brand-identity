@@ -3,25 +3,53 @@ import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
-import { AnimatedCounter, Cue, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { AnimatedCounter, Cue, GoldHairline, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
-const SURFACE_PRESETS = [
-  { id: 'menu', label: 'Evening Menu', bg: '#000000', accent: '#D4AF37', text: '#ECE5D8', tag: 'Jet Black · Champagne Gold' },
-  { id: 'frame', label: 'Velvet Frame', bg: '#0B2E20', accent: '#D4AF37', text: '#ECE5D8', tag: 'Forest Green · Gold Line' },
-  { id: 'bar', label: 'Bar & Private Dining', bg: '#390517', accent: '#E3C46A', text: '#ECE5D8', tag: 'Burgundy · Lustre Gold' },
-]
-
-// The mark is never flat: on every approved ground it is the lustre.
-const LOGO_GROUNDS = [
-  { id: 'black', label: 'Jet Black', bg: '#000000' },
-  { id: 'forest', label: 'Forest Green', bg: '#0B2E20' },
-  { id: 'burgundy', label: 'Burgundy', bg: '#390517' },
-  { id: 'antique', label: 'Antique Gold', bg: '#3E3A1D' },
+const LUSTRE_CRAFT_MODES = [
+  {
+    id: 'foil-black',
+    label: 'Hot-Stamped Foil · Black',
+    bg: '#000000',
+    accent: '#D4AF37',
+    rim: 'rgba(212, 175, 55, 0.35)',
+    specNote: 'Pantone 871 C metallic foil stamped onto uncoated 600 gsm Jet Black menu stock.',
+    dish: 'Evening Tasting Book · Cover',
+  },
+  {
+    id: 'brass-door',
+    label: 'Brushed Door Brass',
+    bg: '#0A0908',
+    accent: '#E3C46A',
+    rim: 'rgba(227, 196, 106, 0.38)',
+    specNote: '3–5 mm architectural brass PVD cut-outs backlit by warm 3000K grazing LED along fluted timber.',
+    dish: 'Entrance Wall · 3000K Grazing Halo',
+  },
+  {
+    id: 'velvet-forest',
+    label: 'Forest Velvet & Foil',
+    bg: '#0B2E20',
+    accent: '#E3C46A',
+    rim: 'rgba(212, 175, 55, 0.32)',
+    specNote: 'Flat matte Forest Green frame paired strictly with gilded rules and open-arc hardware.',
+    dish: 'Bill Jacket & Sommelier Folder',
+  },
+  {
+    id: 'cellar-burgundy',
+    label: 'Reserve Burgundy Foil',
+    bg: '#390517',
+    accent: '#F5E1A4',
+    rim: 'rgba(245, 225, 164, 0.3)',
+    specNote: 'Deep matte Burgundy reserved for bar coasters, cellar seals, and private dining invitations.',
+    dish: 'Bar & Private Dining Seal',
+  },
 ]
 
 export default function ColourSection({ onCopy }) {
-  const [hoveredSeg, setHoveredSeg] = useState(null)
-  const [preset, setPreset] = useState(SURFACE_PRESETS[0])
+  const [craftMode, setCraftMode] = useState(LUSTRE_CRAFT_MODES[0])
+  const [lightAngle, setLightAngle] = useState(124)
+
+  const primaryBlack = COLOUR_PROPORTIONS[0] // 50% Jet Black (#000000)
+  const secondaryColours = COLOUR_PROPORTIONS.slice(1) // 20% Forest, 15% Champagne, 10% Burgundy, 5% Antique
 
   const copyHex = (label, hex) => {
     if (navigator.clipboard) {
@@ -36,207 +64,265 @@ export default function ColourSection({ onCopy }) {
         baseVelocity={36}
         items={[
           '50% Jet Black #000000',
-          '14% Champagne Gold #D4AF37',
-          '8% Antique Gold #3E3A1D',
           '20% Forest Green #0B2E20',
-          '8% Burgundy #390517',
-          'Warm White type #ECE5D8',
+          '15% Champagne Gold Lustre',
+          '10% Burgundy #390517',
+          '5% Antique Gold #3E3A1D',
+          'Warm White Type Only #ECE5D8',
         ]}
       />
       <div className="chapter-bleed" aria-hidden="true">
         <img src="./img/r-pdr.jpg" alt="" loading="lazy" />
       </div>
+
       <div className="chapter-inner" style={{ paddingTop: 'clamp(72px, 9vh, 110px)' }}>
+        {/* Header Row */}
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Colour System" />
+              <ChapterCrest label="Colour Management System" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              Black leads. Gold follows.
+              Black leads. <em className="gold-word">Every ratio follows.</em>
             </SplitLineReveal>
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              Five colours, in order of use. Black leads and carries the grounds. Gold follows as the metal and the
-              line. Forest green is the one green, for frames and second grounds. Burgundy is kept for the bar, private
-              dining and occasions. Click any colour to copy its hex.
+              A clear governance ladder for every designer who builds on Svanya — ordered strictly from highest surface
+              use (<b>50%</b>) down to quiet accent depth (<b>5%</b>). Click any swatch to copy its exact code.
             </p>
           </Cue>
         </div>
 
-        {/* Interactive Proportion Bar */}
-        <div className="prop-bar-wrap" role="region" aria-label="Colour proportion ratios">
-          {COLOUR_PROPORTIONS.map((c) => {
-            const isHov = hoveredSeg === c.id
-            const flexVal = hoveredSeg === null ? c.pct : isHov ? c.pct + 12 : Math.max(6, c.pct - 3)
-            return (
-              <motion.div
-                key={c.id}
-                className={`prop-seg ${c.cls}`}
-                style={{ flexGrow: flexVal, flexShrink: 1, flexBasis: 0 }}
-                initial={{ opacity: 0, scaleY: 0.85 }}
-                whileInView={{ opacity: 1, scaleY: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.9, ease: LUX_EASE }}
-                onPointerEnter={() => setHoveredSeg(c.id)}
-                onPointerLeave={() => setHoveredSeg(null)}
-                onClick={() => copyHex(c.name, c.hex)}
-                data-cursor="COPY HEX"
+        {/* Clean 50 / 20 / 15 / 10 / 5 Architectural Ratio Index Bar */}
+        <Cue delay={0.14} y={14} className="colour-ratio-strip" aria-label="Colour allocation ratios sorted by highest usage">
+          {COLOUR_PROPORTIONS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`ratio-seg ${c.cls}`}
+              style={{ flex: c.pct }}
+              onClick={() => copyHex(c.name, c.hex)}
+              data-cursor="COPY HEX"
+              title={`${c.name} (${c.pct}%) — Click to copy ${c.hex}`}
+            >
+              <span className="ratio-seg-pct">{c.pct}%</span>
+              <span className="ratio-seg-name">{c.short}</span>
+            </button>
+          ))}
+        </Cue>
+
+        {/* Rank 01 · 50% Jet Black Anchor Stage — Travelling Emblem Lands Directly on #000000 */}
+        <Cue delay={0.16} y={22} className="colour-black-hero">
+          <div className="colour-black-stage-dock">
+            <div id="colour-stage-dock" className="mark-dock" style={{ width: 240, height: 240 }}>
+              <div className="mark-dock-vitrine" />
+              <DockedMark id="colour-docked-mark" mode="full" caption="Emblem lands cleanly on Jet Black" />
+            </div>
+          </div>
+
+          <div className="colour-black-meta">
+            <div className="colour-rank-row">
+              <span className="eyebrow">{primaryBlack.rank}</span>
+              <button
+                type="button"
+                className="pill-btn"
+                onClick={() => copyHex(primaryBlack.name, primaryBlack.hex)}
+                data-cursor="COPY #000000"
               >
-                <div className="prop-num">
-                  <AnimatedCounter to={c.pct} suffix="%" />
+                Copy {primaryBlack.hex}
+              </button>
+            </div>
+
+            <div className="colour-hero-pct-row">
+              <span className="colour-hero-pct">
+                <AnimatedCounter to={primaryBlack.pct} suffix="%" />
+              </span>
+              <div>
+                <h3 className="colour-hero-name">{primaryBlack.name}</h3>
+                <div className="colour-spec-meta">
+                  {primaryBlack.hex} · RGB {primaryBlack.rgb} · Matte Primary Surface
                 </div>
-                <div className="prop-name">{c.short}</div>
-                <div className="prop-role">{c.role}</div>
-              </motion.div>
+              </div>
+            </div>
+
+            <p className="colour-hero-desc">{primaryBlack.desc}</p>
+
+            <div className="colour-governance-pill">
+              <strong>Designer Rule:</strong> {primaryBlack.rule}
+            </div>
+          </div>
+        </Cue>
+
+        {/* Ranks 02 -> 05 · Unified Multi-Colour Logo Matrix (Ordered Highest Usage First: 20% -> 15% -> 10% -> 5%) */}
+        <div className="colour-matrix-head">
+          <span className="eyebrow">Multi-Colour Emblem Display · Ordered Highest Usage First</span>
+          <span className="colour-matrix-sub">True flat matte grounds showing approved emblem contrast</span>
+        </div>
+
+        <div className="colour-matrix-grid">
+          {secondaryColours.map((c, idx) => {
+            const onGold = c.inkOnTop === 'obsidian'
+            return (
+              <TiltCard
+                key={c.id}
+                className="colour-system-card"
+                cursor="COPY HEX"
+                onClick={() => copyHex(c.name, c.hex)}
+                style={{ transitionDelay: `${idx * 40}ms` }}
+              >
+                {/* Allocation Bar Header */}
+                <div className="cs-alloc-bar-wrap">
+                  <span className="cs-rank-label">{c.rank}</span>
+                  <span className="cs-pct-badge">{c.pct}%</span>
+                </div>
+                <div className="cs-meter-track" aria-hidden="true">
+                  <motion.div
+                    className="cs-meter-fill"
+                    style={{ background: c.id === 'antique' || c.id === 'champagne' ? '#D4AF37' : '#ECE5D8' }}
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: c.pct / 50 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.85, delay: 0.1 + idx * 0.08, ease: LUX_EASE }}
+                  />
+                </div>
+
+                {/* Live Logo-on-Colour Specimen Stage (Flat True Surface — No Muddy Fake Lustre Over Paint) */}
+                <div className="cs-logo-stage" style={{ background: c.hex }}>
+                  <div className="cs-logo-box">
+                    <div
+                      className={`mask-el m-mark ${onGold ? 'matte-obsidian-mark' : 'lus-surface'}`}
+                      role="img"
+                      aria-label={`Svanya emblem on ${c.name}`}
+                    />
+                  </div>
+                  <span className={`cs-hex-chip ${onGold ? 'on-light' : ''}`}>{c.hex}</span>
+                </div>
+
+                {/* Designer Management Spec Body */}
+                <div className="cs-card-body">
+                  <div className="cs-card-title-row">
+                    <h4>{c.name}</h4>
+                    <span className="cs-rgb-tag">RGB {c.rgb}</span>
+                  </div>
+                  <div className="cs-role-tag">{c.role}</div>
+                  <p className="cs-card-desc">{c.desc}</p>
+                  <div className="cs-rule-foot">{c.rule}</div>
+                </div>
+              </TiltCard>
             )
           })}
         </div>
-        <p className="prop-note">
-          Balance across the feed — a guide, not a rule: black leads, gold follows, forest green supports, and burgundy
-          stays small so it keeps its value. Warm white ({TYPE_ON_DARK.hex}) is used for type on dark grounds.
-        </p>
 
-        {/* Sticky Split: Travelling Mark Dock + Swatch Deck */}
-        <div className="sticky-split" style={{ marginTop: 44 }}>
-          <div className="sticky-dock-col">
-            <div id="colour-stage-dock" className="mark-dock">
-              <div className="mark-dock-vitrine" />
-              <DockedMark id="colour-docked-mark" mode="full" caption="Black leads · Gold follows" />
+        {/* Typography Ink Only Guardrail Banner */}
+        <Cue delay={0.14} y={14} className="colour-ink-guardrail">
+          <div className="ink-swatch-pill" onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)} data-cursor="COPY #ECE5D8">
+            <span className="ink-aa">Aa</span>
+            <div>
+              <strong>{TYPE_ON_DARK.name} · {TYPE_ON_DARK.hex}</strong>
+              <span>RGB 236 · 229 · 216 — Strictly Typography Ink On Dark Grounds (0% Card Fill)</span>
             </div>
           </div>
-
-          <div className="swatch-grid" style={{ marginTop: 0, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-            {COLOUR_PROPORTIONS.map((c) => (
-              <TiltCard
-                key={c.id}
-                className="swatch-card is-dark"
-                cursor="COPY HEX"
-                onClick={() => copyHex(c.name, c.hex)}
-              >
-                <div className={`swatch-top swatch-lustre ${c.cls}`} style={{ '--sw': c.hex }} />
-                <div className="swatch-body">
-                  <div className="swatch-order">{c.order}</div>
-                  <div className="swatch-name">{c.name}</div>
-                  <div className="swatch-hex">{c.hex}</div>
-                  <div className="swatch-rgb">RGB {c.rgb}</div>
-                  <p className="swatch-desc">{c.desc}</p>
-                </div>
-              </TiltCard>
-            ))}
-
-            <TiltCard
-              className="swatch-card is-dark is-type"
-              cursor="COPY HEX"
-              onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)}
-            >
-              <div className="swatch-top swatch-type">
-                <span>Aa</span>
-              </div>
-              <div className="swatch-body">
-                <div className="swatch-order">Type on dark</div>
-                <div className="swatch-name">{TYPE_ON_DARK.name}</div>
-                <div className="swatch-hex">{TYPE_ON_DARK.hex}</div>
-                <div className="swatch-rgb">RGB 236 · 229 · 216</div>
-                <p className="swatch-desc">Not a ground colour. Used only for type on the dark grounds.</p>
-              </div>
-            </TiltCard>
-          </div>
-        </div>
-
-        {/* The logo is always metal: the lustre mark on each approved ground */}
-        <Cue delay={0.12} y={20} className="logo-grounds">
-          <span className="eyebrow">The logo is always metal</span>
-          <div className="logo-grounds-row">
-            {LOGO_GROUNDS.map((g, gIdx) => (
-              <motion.figure
-                key={g.id}
-                className="logo-ground"
-                style={{ background: g.bg }}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.65, delay: gIdx * 0.08, ease: LUX_EASE }}
-              >
-                <div className="logo-ground-mark">
-                  <div className="mask-el m-mark lus-surface" role="img" aria-label={`Svanya mark in lustre on ${g.label}`} />
-                </div>
-                <figcaption>{g.label}</figcaption>
-              </motion.figure>
-            ))}
-          </div>
-          <p className="prop-note" style={{ marginTop: 14 }}>
-            Lustre runs Antique Gold to Champagne to a pale highlight. Patterns stay flat.
-          </p>
+          <span className="ink-hint">Click to copy Warm White text token</span>
         </Cue>
 
-        {/* Live Surface Mood Previewer (Open Editorial Split) */}
-        <div
-          style={{
-            marginTop: 52,
-            padding: '36px 0 0',
-            borderTop: '1px solid var(--line)',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1.1fr',
-            gap: 32,
-            alignItems: 'center',
-          }}
-        >
+        <GoldHairline delay={0.18} style={{ margin: '48px 0 42px' }} />
+
+        {/* Creative Lustre Atelier — Interactive Light Angle & Physical Foil Craft Studio */}
+        <Cue delay={0.14} y={20} className="lustre-atelier">
           <div>
-            <span className="eyebrow">Surface Combination Preview</span>
-            <h3 className="display-h3" style={{ marginTop: 10 }}>
-              How surfaces wear the palette
+            <span className="eyebrow">Creative Lustre Direction · Light Behaviour Studio</span>
+            <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3.2vw, 44px)', marginTop: 10 }}>
+              Lustre is light on metal — never a flat background yellow.
             </h3>
-            <p className="lead-copy" style={{ fontSize: 14 }}>
-              Switch surface recipes below to inspect typography contrast and gold restraint across different guest
-              touchpoints.
+            <p className="lead-copy" style={{ fontSize: 14.5, maxWidth: '42em' }}>
+              Keep background surfaces pure flat matte (`#000000`, `#0B2E20`, `#390517`) so only physical brass, hot
+              foil stamping, and hairline borders wake up when light sweeps the room. Choose a craft medium and scrub
+              the grazing angle below.
             </p>
-            <div className="chip-tabs" style={{ marginTop: 20 }}>
-              {SURFACE_PRESETS.map((p) => (
+
+            <div className="chip-tabs" style={{ marginTop: 22 }}>
+              {LUSTRE_CRAFT_MODES.map((m) => (
                 <button
-                  key={p.id}
+                  key={m.id}
                   type="button"
-                  className={`chip-tab ${preset.id === p.id ? 'on' : ''}`}
-                  onClick={() => setPreset(p)}
+                  className={`chip-tab ${craftMode.id === m.id ? 'on' : ''}`}
+                  onClick={() => setCraftMode(m)}
                 >
-                  {preset.id === p.id && <motion.span layoutId="colour-preset-pill" className="chip-tab-bg" />}
-                  {p.label}
+                  {craftMode.id === m.id && <motion.span layoutId="lustre-craft-pill" className="chip-tab-bg" />}
+                  {m.label}
                 </button>
               ))}
             </div>
+
+            <div className="atelier-angle-control">
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold-light)', marginBottom: 8 }}>
+                <span>3000K Light Grazing Angle</span>
+                <span>{lightAngle}°</span>
+              </div>
+              <input
+                className="range-gold"
+                type="range"
+                min={15}
+                max={165}
+                value={lightAngle}
+                onChange={(e) => setLightAngle(Number(e.target.value))}
+                aria-label="Foil light grazing angle"
+              />
+            </div>
+
+            <p className="atelier-spec-note">{craftMode.specNote}</p>
           </div>
 
           <motion.div
-            animate={{ backgroundColor: preset.bg, color: preset.text }}
-            transition={{ duration: 0.55, ease: LUX_EASE }}
+            className="lustre-specimen-canvas"
+            animate={{ backgroundColor: craftMode.bg }}
+            transition={{ duration: 0.5, ease: LUX_EASE }}
             style={{
-              padding: '32px 28px',
-              border: `1px solid ${preset.accent}`,
-              minHeight: 210,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
+              borderColor: craftMode.rim,
+              '--sweep-deg': `${lightAngle}deg`,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 12.5, letterSpacing: '0.13em', textTransform: 'uppercase', color: preset.accent }}>
-                {preset.tag}
-              </span>
-              <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 18, color: preset.accent }}>
-                Svanya
-              </span>
+            {/* Dynamic Grazing Light Sheen Controlled by Slider Angle */}
+            <div
+              className="atelier-light-sweep"
+              style={{
+                background: `linear-gradient(${lightAngle}deg, transparent 22%, rgba(255, 246, 210, 0.24) 48%, rgba(212, 175, 55, 0.12) 54%, transparent 74%)`,
+              }}
+              aria-hidden="true"
+            />
+
+            <div className="atelier-top-hud">
+              <span>{craftMode.dish}</span>
+              <span>Matte Ground · Foil Hardware Only</span>
             </div>
-            <div>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 34, fontWeight: 300, lineHeight: 1.08 }}>
-                An evening at the table.
+
+            <div className="atelier-centerpiece">
+              <div className="atelier-emblem-frame">
+                <div
+                  className="mask-el m-lockup atelier-foil-emblem"
+                  style={{
+                    background: `linear-gradient(${lightAngle}deg, #8F681B 0%, #D4AF37 32%, #FFF6D2 50%, #D4AF37 68%, #6D5015 100%)`,
+                  }}
+                  role="img"
+                  aria-label="Live metallic foil shimmer preview"
+                />
               </div>
-              <div style={{ fontSize: 13, opacity: 0.8, marginTop: 8 }}>
-                Char-roasted malai broccoli · Smoked ghee kulcha · Table 12 · ₹680
+              <div className="atelier-foil-caption">
+                <div>Char-roasted malai broccoli · Smoked ghee kulcha</div>
+                <span>Warm White #ECE5D8 Type on {craftMode.label}</span>
               </div>
             </div>
+
+            <div
+              className="atelier-foil-border"
+              style={{
+                background: `linear-gradient(${lightAngle}deg, rgba(212,175,55,0.2), #FFF3C4, rgba(212,175,55,0.2))`,
+              }}
+              aria-hidden="true"
+            />
           </motion.div>
-        </div>
+        </Cue>
       </div>
     </section>
   )

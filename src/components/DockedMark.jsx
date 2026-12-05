@@ -27,37 +27,37 @@ export default function DockedMark({
           <defs>
             <path
               id={orbitId}
-              d="M 120,120 m -102,0 a 102,102 0 1,1 204,0 a 102,102 0 1,1 -204,0"
+              d="M 120,120 m -105,0 a 105,105 0 1,1 210,0 a 105,105 0 1,1 -210,0"
             />
           </defs>
           <circle
             cx="120"
             cy="120"
-            r="114"
+            r="117"
             fill="none"
-            stroke="rgba(227, 196, 106, 0.3)"
+            stroke="rgba(227, 196, 106, 0.28)"
             strokeWidth="0.7"
             strokeDasharray="1.5 6"
           />
-          <text fill="rgba(227, 196, 106, 0.56)" fontSize="8.2" letterSpacing="2.8">
+          <text fill="rgba(227, 196, 106, 0.56)" fontSize="7.4" letterSpacing="2.4">
             <textPath href={`#${orbitId}`}>
               SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS PROMISE ·
             </textPath>
           </text>
-          <circle cx="120" cy="6" r="2.6" fill="#E5C773" />
+          <circle cx="120" cy="3" r="2.5" fill="#E5C773" />
         </svg>
 
         <svg viewBox="0 0 200 200" className="travelling-dial-inner docked-dial-ccw">
           <path
-            d="M 100 12 A 88 88 0 0 1 188 100"
+            d="M 100 24 A 76 76 0 0 1 176 100"
             fill="none"
-            stroke="rgba(201, 162, 39, 0.45)"
+            stroke="rgba(201, 162, 39, 0.42)"
             strokeWidth="0.8"
           />
           <path
-            d="M 100 188 A 88 88 0 0 1 12 100"
+            d="M 100 176 A 76 76 0 0 1 24 100"
             fill="none"
-            stroke="rgba(201, 162, 39, 0.25)"
+            stroke="rgba(201, 162, 39, 0.24)"
             strokeWidth="0.8"
           />
         </svg>

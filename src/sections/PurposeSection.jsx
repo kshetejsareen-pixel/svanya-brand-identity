@@ -7,8 +7,8 @@ import { STRATEGY_PILLARS } from '../data/brandData.js'
 
 /**
  * Symphony in Motion (Scene 04 — Purpose, Mission & Vision):
- * Orchestrates three progressive hospitality movements across Burgundy (#390517),
- * conducted sequentially like an orchestral score and resolving on "The kitchen keeps its promise."
+ * - Header triad ("PURPOSE · MISSION · VISION") animates in synchronization with the left-to-right score.
+ * - Positions Svanya as first-to-market in Vizianagaram, introducing dishes never plated in the city before.
  */
 export default function PurposeSection({ onNext }) {
   const reduce = useReducedMotion()
@@ -17,7 +17,6 @@ export default function PurposeSection({ onNext }) {
   const [activeMovement, setActiveMovement] = useState(0)
   const [userLocked, setUserLocked] = useState(false)
 
-  // Gently conduct focus through Movements I -> II -> III unless manually pinned
   useEffect(() => {
     if (reduce || !inView || userLocked) return undefined
     const timer = window.setInterval(() => {
@@ -35,19 +34,51 @@ export default function PurposeSection({ onNext }) {
     <section id="purpose" className="chapter-section purpose-threshold-section">
       <div className="purpose-ambient-band" aria-hidden="true" />
       <div className="chapter-inner" ref={scoreRef}>
-        {/* Act Cue 1: Crest, Display Lead & Docked Open Arc */}
+        {/* Act Cue 1: Crest, Kinetic Header Triad (PURPOSE · MISSION · VISION), & Docked Open Arc */}
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Purpose · Mission · Vision" />
+              <ChapterCrest label="Vanguard · First In Vizianagaram" />
             </Cue>
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              Why the room <em className="gold-word">exists</em>.
+
+            {/* Kinetic Synchronized Header Triad */}
+            <div className="symphony-header-triad" role="tablist" aria-label="Symphony page header">
+              {STRATEGY_PILLARS.map((pillar, idx) => {
+                const isOn = activeMovement === idx
+                return (
+                  <motion.button
+                    key={pillar.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isOn}
+                    className={`triad-word-btn ${isOn ? 'on' : ''}`}
+                    initial={reduce ? false : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.65, delay: 0.08 + idx * 0.1, ease: LUX_EASE }}
+                    onClick={() => selectMovement(idx)}
+                  >
+                    <span className="triad-index">0{idx + 1}</span>
+                    <span className="triad-word">{pillar.word}</span>
+                    {isOn && (
+                      <motion.span
+                        layoutId="symphony-header-bar"
+                        className="triad-active-bar"
+                        transition={{ duration: 0.5, ease: LUX_EASE }}
+                      />
+                    )}
+                  </motion.button>
+                )
+              })}
+            </div>
+
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 70px)', marginTop: 18 }} delay={0.18}>
+              First to bring what the city <em className="gold-word">has never tasted</em>.
             </SplitLineReveal>
-            <Cue delay={0.22} y={16}>
-              <p className="lead-copy" style={{ marginTop: 16, maxWidth: '42em' }}>
-                Three disciplined movements govern every evening — why twenty years of heritage earned a dedicated
-                room, how an eighty-four-cover kitchen conducts itself at service, and how that promise travels onward.
+            <Cue delay={0.26} y={16}>
+              <p className="lead-copy" style={{ marginTop: 16, maxWidth: '44em' }}>
+                Anchored by twenty years of Hotel SVN Lake Palace hospitality, Svanya steps forward to lead a culinary
+                shift in Vizianagaram — plating modern Indian craft and dishes the city has never been served before.
               </p>
             </Cue>
           </div>
@@ -61,41 +92,19 @@ export default function PurposeSection({ onNext }) {
         </div>
 
         {/* Act Cue 2: Harmonic Score Conductor Bar */}
-        <Cue delay={0.28} y={14} className="symphony-conductor-bar" role="tablist" aria-label="Symphony movements">
+        <Cue delay={0.28} y={14} className="symphony-conductor-bar">
           <div className="symphony-tempo-tag">
             <span className="symphony-eq" aria-hidden="true">
               <i /><i /><i /><i />
             </span>
             <span>Three Movements · Score</span>
           </div>
-          <div className="symphony-tabs">
-            {STRATEGY_PILLARS.map((pillar, idx) => {
-              const isOn = activeMovement === idx
-              return (
-                <button
-                  key={pillar.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isOn}
-                  className={`symphony-tab ${isOn ? 'on' : ''}`}
-                  onClick={() => selectMovement(idx)}
-                >
-                  {isOn && (
-                    <motion.span
-                      layoutId="symphony-active-pill"
-                      className="symphony-tab-bg"
-                      transition={{ duration: 0.45, ease: LUX_EASE }}
-                    />
-                  )}
-                  <span className="symphony-tab-num">0{idx + 1}</span>
-                  <span>{pillar.key.toUpperCase()}</span>
-                </button>
-              )
-            })}
+          <div className="symphony-score-legend">
+            {STRATEGY_PILLARS[activeMovement]?.movement} · {STRATEGY_PILLARS[activeMovement]?.word}
           </div>
         </Cue>
 
-        <GoldHairline delay={0.3} style={{ margin: '18px 0 8px' }} />
+        <GoldHairline delay={0.3} style={{ margin: '14px 0 8px' }} />
 
         {/* Act Cue 3: Three Elaborated Orchestral Movements */}
         <div className="purpose-monuments">

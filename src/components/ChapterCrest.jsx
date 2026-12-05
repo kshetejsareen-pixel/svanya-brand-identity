@@ -56,7 +56,17 @@ export default function ChapterCrest({ label = '' }) {
         </svg>
         <span className="chapter-crest-diamond" aria-hidden="true" />
       </div>
-      <span className="eyebrow" style={{ marginLeft: 4 }}>{label}</span>
+      <div className="chapter-crest-label-wrap">
+        <span className="eyebrow" style={{ marginLeft: 4 }}>{label}</span>
+        <motion.span
+          className="chapter-crest-underline"
+          initial={reduce ? false : { scaleX: 0, opacity: 0.25 }}
+          whileInView={{ scaleX: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.9, delay: 0.16, ease: LUX_EASE }}
+          aria-hidden="true"
+        />
+      </div>
     </div>
   )
 }

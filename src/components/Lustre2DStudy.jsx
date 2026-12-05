@@ -69,9 +69,10 @@ export default function Lustre2DStudy() {
         </div>
       </div>
 
-      {/* Pure 2D Centered Mark Artwork */}
+      {/* Pure 2D Centered Mark Artwork — Dock target for Scene 05 -> Scene 06 merge */}
       <div className="lustre-2d-canvas">
         <div
+          id="mark-stage-dock"
           className="lustre-2d-artwork"
           style={{
             filter:
@@ -80,25 +81,27 @@ export default function Lustre2DStudy() {
                 : 'brightness(1.06) contrast(1.04)',
           }}
         >
-          {variant === 'lockup' && (
-            <>
-              <PaintArc delay={0.1} replayKey={replayKey} />
-              <div className="pa-inner-fit">
-                <div className="mask-el m-wname lus-surface" />
-              </div>
-              <div className="pa-inner-fit">
-                <div className="mask-el m-desc lus-surface" />
-              </div>
-            </>
-          )}
+          <div id="mark-docked-mark" className="pa-layer" style={{ transition: 'opacity 0.2s ease' }}>
+            {variant === 'lockup' && (
+              <>
+                <PaintArc delay={0.1} replayKey={replayKey} />
+                <div className="pa-inner-fit">
+                  <div className="mask-el m-wname lus-surface" />
+                </div>
+                <div className="pa-inner-fit">
+                  <div className="mask-el m-desc lus-surface" />
+                </div>
+              </>
+            )}
 
-          {variant === 'arc' && <PaintArc delay={0.1} replayKey={replayKey} />}
+            {variant === 'arc' && <PaintArc delay={0.1} replayKey={replayKey} />}
 
-          {variant === 'word' && (
-            <div className="pa-layer" style={{ display: 'grid', placeItems: 'center' }}>
-              <div className="mask-el m-word lus-surface" style={{ width: '92%', height: '92%' }} />
-            </div>
-          )}
+            {variant === 'word' && (
+              <div className="pa-layer" style={{ display: 'grid', placeItems: 'center' }}>
+                <div className="mask-el m-word lus-surface" style={{ width: '92%', height: '92%' }} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
