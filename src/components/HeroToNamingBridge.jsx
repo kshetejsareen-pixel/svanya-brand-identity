@@ -266,9 +266,9 @@ export default function HeroToNamingBridge() {
             if (auraRef.current) auraRef.current.style.opacity = dialOp.toFixed(3)
           }
 
-          // Step behind foreground prose (z=6) mid-flight, then step onto foreground (z=12) at dock takeoff & landing
-          const z = s <= 0.15 || s >= 0.65 ? '12' : '6'
-          placeBridge(cx, cy, size, baseOp, z)
+          // Keep mid-flight strictly behind foreground prose (z=6), stepping cleanly into dock foreground on takeoff & landing
+          const highZ = to.key === 'colour' ? (s <= 0.12 || s >= 0.68) : (s <= 0.08 || s >= 0.90)
+          placeBridge(cx, cy, size, baseOp, highZ ? '12' : '6')
           return
         }
       }
