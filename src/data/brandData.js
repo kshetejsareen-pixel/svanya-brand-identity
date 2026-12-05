@@ -1,7 +1,7 @@
 export const CHAPTERS = [
   { id: 'opening', label: 'Home', full: 'The Opening' },
-  { id: 'naming', label: 'The Name', full: 'The Lexicon · Svanya' },
-  { id: 'roots', label: 'The Roots', full: 'Hotel SVN Lake Palace Roots' },
+  { id: 'naming', label: 'The Name', full: 'Pronunciation & Philosophy' },
+  { id: 'roots', label: 'The Roots', full: 'Coining · Hotel SVN Lake Palace' },
   { id: 'purpose', label: 'Purpose', full: 'Purpose, Mission & Vision' },
   { id: 'positioning', label: 'Positioning', full: 'Market Position' },
   { id: 'mark', label: 'The Mark', full: 'The Open Mark' },

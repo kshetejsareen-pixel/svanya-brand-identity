@@ -98,11 +98,12 @@ export default function HeroToNamingBridge() {
       const leg1Start = 8
       const leg1End = namingSec
         ? Math.max(260, namingSec.getBoundingClientRect().top + sy)
-        : Math.max(260, namingDocCenterY - vh * 0.46)
+        : Math.max(260, namingDocCenterY - vh * 0.38)
 
       const hasScene3 = !!(purposeDock && purposeMark && rP && rP.width > 0)
       const purposeDocCenterY = hasScene3 ? rP.top + sy + rP.height * 0.5 : Infinity
-      const leg2Start = Math.max(leg1End + 80, namingDocCenterY - vh * 0.34)
+      // Hold docked inside #naming while the reader views the emblem, dictionary plate & philosophy
+      const leg2Start = Math.max(leg1End + 160, namingDocCenterY - vh * 0.14)
       const leg2End = hasScene3
         ? Math.max(leg2Start + 240, purposeSec ? purposeSec.getBoundingClientRect().top + sy : purposeDocCenterY - vh * 0.24)
         : Infinity
@@ -176,8 +177,8 @@ export default function HeroToNamingBridge() {
         const cx3 = rP.left + rP.width * 0.5
         const cy3 = rP.top + rP.height * 0.5
 
-        // Gentle inward arc toward center stage while descending to Scene 3's upper-right dock
-        const cx = cx2 + (cx3 - cx2) * s2 - Math.sin(s2 * Math.PI) * 42
+        // Graceful rightward perimeter curve across #roots so text remains clear while landing in #purpose
+        const cx = cx2 + (cx3 - cx2) * s2 + Math.sin(s2 * Math.PI) * 64
         const cy = cy2 + (cy3 - cy2) * s2
         const size = rN.width + (rP.width - rN.width) * s2
 

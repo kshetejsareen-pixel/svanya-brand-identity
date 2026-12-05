@@ -43,8 +43,8 @@ export default function ScrollRibbonLayer() {
         : window.innerHeight * 0.92
 
       const sectionSpecs = [
-        { id: 'naming', sweepX: 0.28 },
-        { id: 'roots', sweepX: 0.48 },
+        { id: 'naming', sweepX: 0.50 },
+        { id: 'roots', sweepX: 0.44 },
         { id: 'purpose', sweepX: 0.46 },
         { id: 'positioning', sweepX: 0.30 },
         { id: 'mark', sweepX: 0.74 },

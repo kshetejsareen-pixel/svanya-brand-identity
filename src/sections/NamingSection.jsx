@@ -13,16 +13,52 @@ const LETTERS = [
   { char: 'a', svn: false },
 ]
 
-const LEXICON_SENSES = [
+const PRONUNCIATION_NOTES = [
+  {
+    label: 'Syllabication & Stress',
+    key: 'SVAHN · yah',
+    note: 'Two calm syllables (svan·ya). Primary stress settles gently on the first syllable, dropping smoothly into an unclipped, open final vowel.',
+  },
+  {
+    label: 'Consonant & Vowel Weight',
+    key: '/ˈsvɑːn.jə/',
+    note: 'Sounded in one seamless breath: a crisp initial “sv-” glide opening into a broad, warm “ah” (as in calm), never rushed or nasalized.',
+  },
+  {
+    label: 'Acoustic Kinship · Fr. Soignée',
+    key: '≈ soignée /swa.ɲe/',
+    note: 'Shaped after the English culinary cadence of the French “soignée” — carrying the hush, grace, and polished warmth of the word before a dish arrives.',
+  },
+]
+
+const PHILOSOPHY_PILLARS = [
   {
     num: '01',
-    lead: 'The arc is completed by the customer.',
-    copy: 'Paired with an open 2 o’clock brushstroke — neither the word nor the ring finishes on paper; the circle closes only when the guest takes a seat at the table.',
+    lead: 'Soignée — care refined until it feels effortless.',
+    copy: 'In classical gastronomy and hospitality, the French word “soignée” (from soigner, to tend and finish with devotion) is the quietest and highest praise a house can earn: every plate tasted, every table paced, every corner lit so the guest feels held without ever seeing the labour.',
   },
   {
     num: '02',
-    lead: 'Coined from scratch for Hotel SVN Lake Palace.',
-    copy: 'Zero borrowed dictionary baggage and zero search clutter — an unwritten page carrying the parent house initials forward so every meaning is earned nightly by the kitchen.',
+    lead: 'Completed only when the guest sits down.',
+    copy: 'Even a soignée kitchen is only part of the circle on its own. That is why the Svanya brushstroke lifts open at 2 o’clock — the house sets the standard and tends the fire, yet the emblem and evening complete themselves only when the guest arrives at the table.',
+  },
+]
+
+const COINING_PILLARS = [
+  {
+    num: '01 · An Unwritten Page',
+    title: 'Zero borrowed baggage',
+    body: 'Instead of leaning on an existing dictionary cliché or crowded culinary term, the name was coined cleanly from scratch — free of prior clutter so every association belongs solely to this house.',
+  },
+  {
+    num: '02 · Parent House Spine',
+    title: 'Initials S, V & N carried verbatim',
+    body: 'Coined exclusively for Hotel SVN Lake Palace (Est. 2007), the letters S, V, and N sit unbroken inside “Svanya” — locking twenty years of Vizianagaram trust into the spine of the name.',
+  },
+  {
+    num: '03 · Earned Every Evening',
+    title: 'Meaning proved in service',
+    body: 'A coined word begins blank by design: what starts purely as poised sound matures into reputation night after night through live fire, steady craft, and guests who return.',
   },
 ]
 
@@ -98,92 +134,154 @@ export default function NamingSection({ onNext }) {
   return (
     <>
       {/* =========================================================
-          SCENE 02A — THE LEXICON: Dictionary Entry & Guest-Completed Arc
+          SCENE 02 — PRONUNCIATION & PHILOSOPHY:
+          Big Central Logo -> Dictionary Pronunciation -> Soignee Philosophy
          ========================================================= */}
       <section id="naming" className="chapter-section stage-act naming-lexicon-act">
         <div className="naming-forest-band" aria-hidden="true" />
-        <div className="chapter-inner">
-          <div className="naming-hero-split">
-            <div className="naming-lead-col">
-              {/* Beat 1: Eyebrow + Dictionary Headword + English Phonetic (sole script) */}
-              <motion.div
-                initial={reduce ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.72, ease: LUX_EASE }}
-              >
-                <ChapterCrest label="The Name · Lexicon" />
-                <div className="lexicon-headword-row" data-ribbon-target="">
-                  <h2 className="lexicon-headword">
-                    svan<em className="gold-word">ya</em>
-                  </h2>
-                  <span className="lexicon-pos">noun · coined house name</span>
-                </div>
+        <div className="chapter-inner naming-stage-inner">
+          {/* Crest Centered at Top */}
+          <motion.div
+            className="naming-stage-crest"
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.65, ease: LUX_EASE }}
+          >
+            <ChapterCrest label="The Name · Pronunciation & Philosophy" />
+          </motion.div>
 
-                <div className="lexicon-phonetic-line">
-                  <span className="lexicon-ipa">/ svahn · yah /</span>
-                  <span className="lexicon-pron-note">
-                    English pronunciation — one smooth initial breath, opening into a warm open vowel.
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Beat 2: Rule draw separating headword from curated senses */}
-              <GoldHairline delay={0.18} style={{ margin: '28px 0 26px' }} />
-
-              {/* Beat 3: Staggered Lexicon Definitions — eye travels one sense at a time */}
-              <div className="lexicon-senses-list">
-                {LEXICON_SENSES.map((sense, idx) => (
-                  <motion.div
-                    key={sense.num}
-                    className="lexicon-sense-item"
-                    initial={reduce ? false : { opacity: 0, y: 22 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{ duration: 0.7, delay: 0.24 + idx * 0.16, ease: LUX_EASE }}
-                  >
-                    <span className="lexicon-sense-num">{sense.num}</span>
-                    <div>
-                      <p className="lexicon-sense-lead">{sense.lead}</p>
-                      <p className="lexicon-sense-copy">{sense.copy}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Vitrine receiving the Home screen logo cleanly */}
-            <div className="naming-dock-col">
-              <div id="naming-stage-dock" className="mark-dock" style={{ width: 270, height: 270 }}>
-                <div className="mark-dock-vitrine" />
-                <DockedMark id="naming-docked-mark" mode="word" caption="Svanya · /svahn·yah/" />
-              </div>
+          {/* Beat 1: Monumental Centered Logo Dock (Hero flies & expands cleanly here) */}
+          <div className="naming-center-dock-wrap">
+            <div id="naming-stage-dock" className="mark-dock naming-center-dock">
+              <div className="mark-dock-vitrine" />
+              <DockedMark id="naming-docked-mark" mode="word" />
             </div>
           </div>
 
-          {/* Beat 4: Guided Hand-off Cue down into Scene 02B (The Roots) */}
+          {/* Beat 2: Proper Dictionary-Styled Pronunciation Entry Centered Below Logo */}
+          <motion.div
+            className="lexicon-plate"
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.72, ease: LUX_EASE }}
+          >
+            <div className="lexicon-headword-center" data-ribbon-target="">
+              <span className="lexicon-dict-index">Entry · Proper House Name</span>
+              <h2 className="lexicon-headword">
+                svan<span className="lexicon-syllable-dot">·</span>
+                <em className="gold-word">ya</em>
+              </h2>
+            </div>
+
+            <div className="lexicon-phonetic-ledger" aria-label="Dictionary pronunciation guide">
+              <div className="lexicon-phon-item">
+                <span className="lexicon-phon-tag">IPA</span>
+                <span className="lexicon-ipa">/ˈsvɑːn.jə/</span>
+              </div>
+              <div className="lexicon-phon-item">
+                <span className="lexicon-phon-tag">Pronounced</span>
+                <span className="lexicon-respell">SVAHN · yah</span>
+              </div>
+              <div className="lexicon-phon-item">
+                <span className="lexicon-phon-tag">Part of Speech</span>
+                <span className="lexicon-pos-inline">noun (house philosophy)</span>
+              </div>
+              <div className="lexicon-phon-item">
+                <span className="lexicon-phon-tag">Phonetic Root</span>
+                <span className="lexicon-origin-inline">
+                  after French <em>soignée</em> (/swa.ɲe/)
+                </span>
+              </div>
+            </div>
+
+            {/* Structured Dictionary Pronunciation Notes */}
+            <div className="lexicon-notes-grid">
+              {PRONUNCIATION_NOTES.map((item, idx) => (
+                <motion.div
+                  key={item.label}
+                  className="lexicon-note-card"
+                  initial={reduce ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.65, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
+                >
+                  <span className="lexicon-note-label">{item.label}</span>
+                  <div className="lexicon-note-key">{item.key}</div>
+                  <p className="lexicon-note-copy">{item.note}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          <GoldHairline delay={0.18} style={{ margin: '44px 0 40px' }} />
+
+          {/* Beat 3: Svanya's Philosophy — Derived from French Soignee & Tied to Hospitality */}
+          <div className="philosophy-act">
+            <motion.div
+              className="philosophy-thesis"
+              initial={reduce ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.75, ease: LUX_EASE }}
+            >
+              <span className="eyebrow">The Philosophy · Derived From French “Soignée”</span>
+              <h3 className="philosophy-headline">
+                To be <em className="gold-word">soignée</em> is to care deeply in every detail — until hospitality feels effortless.
+              </h3>
+              <p className="philosophy-elaboration">
+                Drawn directly from the French word <em>soignée</em> — used in great dining rooms for
+                work that is scrupulously prepared, tended with quiet grace, and finished to the very last
+                detail — <b>Svanya</b> carries that sensibility into an Indian dining room: thoughtful
+                open-fire craft, calm warmth at the door, and a table where the guest is looked after
+                before they ever have to ask.
+              </p>
+            </motion.div>
+
+            <div className="philosophy-pillars-grid">
+              {PHILOSOPHY_PILLARS.map((pillar, idx) => (
+                <motion.article
+                  key={pillar.num}
+                  className="philosophy-pillar"
+                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.7, delay: 0.14 + idx * 0.12, ease: LUX_EASE }}
+                >
+                  <span className="lexicon-sense-num">{pillar.num}</span>
+                  <div>
+                    <p className="lexicon-sense-lead">{pillar.lead}</p>
+                    <p className="lexicon-sense-copy">{pillar.copy}</p>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+
+          {/* Beat 4: Guided Hand-off Cue into Scene 03 (Coining & Hotel SVN Roots) */}
           <motion.div
             className="stage-next-row"
             initial={reduce ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.45, ease: LUX_EASE }}
+            transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
           >
-            <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="ROOTS">
+            <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="COINING">
               <span className="sun-mini-orb" />
-              <span>Follow to Hotel SVN Roots ↓</span>
+              <span>Follow to Coining &amp; Hotel SVN Roots ↓</span>
             </button>
           </motion.div>
         </div>
       </section>
 
       {/* =========================================================
-          SCENE 02B — THE ROOTS: Hotel SVN Lake Palace & S·V·N Glow
+          SCENE 03 — COINING & ROOTS: Why Coined + Hotel SVN Lake Palace
          ========================================================= */}
       <section id="roots" className="chapter-section stage-act roots-stage-section">
         <div className="roots-antique-band" aria-hidden="true" />
         <div className="chapter-inner">
-          {/* Beat 1: Headline + Origin Thesis */}
+          {/* Beat 1: Headline + Coining Rationale */}
           <div className="roots-header-band">
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 20 }}
@@ -191,9 +289,9 @@ export default function NamingSection({ onNext }) {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.72, ease: LUX_EASE }}
             >
-              <ChapterCrest label="Origin · Hotel SVN Lake Palace" />
+              <ChapterCrest label="Coining & Origin · Hotel SVN Lake Palace" />
               <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 70px)' }} data-ribbon-target="">
-                Anchored in <em className="gold-word">Hotel SVN Lake Palace</em> roots.
+                Coined from scratch for <em className="gold-word">Hotel SVN Lake Palace</em>.
               </SplitLineReveal>
             </motion.div>
 
@@ -205,32 +303,52 @@ export default function NamingSection({ onNext }) {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.72, delay: 0.16, ease: LUX_EASE }}
             >
-              Rather than invent a detached label, we coined a word exclusively for{' '}
-              <b>Hotel SVN Lake Palace</b> — capturing the parent initials <b>S</b>, <b>V</b>, and <b>N</b> verbatim
-              inside Svanya so twenty years of local Vizianagaram trust live in the very name of the kitchen.
+              While the sound echoes <em>soignée</em>, the spelling was engineered exclusively for{' '}
+              <b>Hotel SVN Lake Palace</b> — carrying zero borrowed baggage while folding the parent
+              house initials <b>S</b>, <b>V</b>, and <b>N</b> verbatim inside Svanya so twenty years of
+              Vizianagaram trust live permanently in the kitchen’s name.
             </motion.p>
           </div>
 
-          <GoldHairline delay={0.22} style={{ margin: '40px 0 36px' }} />
+          <GoldHairline delay={0.2} style={{ margin: '36px 0 10px' }} />
 
-          {/* Beat 2: Full-Stage Monumental S·V·N Sequence */}
+          {/* Beat 2: Three-Column Coining Architecture Ledger */}
+          <div className="editorial-ledger-3">
+            {COINING_PILLARS.map((item, idx) => (
+              <motion.article
+                key={item.num}
+                className="ledger-col"
+                initial={reduce ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.68, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
+              >
+                <span className="eyebrow" style={{ marginBottom: 10 }}>{item.num}</span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </motion.article>
+            ))}
+          </div>
+
+          {/* Beat 3: Full-Stage Monumental S·V·N Sequence */}
           <motion.div
             className="naming-svn-open-band"
+            style={{ marginTop: 34 }}
             initial={reduce ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.78, delay: 0.26, ease: LUX_EASE }}
+            transition={{ duration: 0.78, delay: 0.22, ease: LUX_EASE }}
           >
             <SvnPulse reduce={reduce} />
           </motion.div>
 
-          {/* Beat 3: Quiet Kitchen Promise Takeaway */}
+          {/* Beat 4: Quiet Kitchen Promise Takeaway */}
           <motion.div
             className="promise-open-quote"
             initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75, delay: 0.36, ease: LUX_EASE }}
+            transition={{ duration: 0.75, delay: 0.32, ease: LUX_EASE }}
           >
             <blockquote>
               From Hotel SVN Lake Palace comes an unwritten word — made real only by a{' '}
@@ -238,14 +356,14 @@ export default function NamingSection({ onNext }) {
             </blockquote>
           </motion.div>
 
-          {/* Beat 4: Guided Hand-off Cue into Scene 03 (Purpose) */}
+          {/* Beat 5: Guided Hand-off Cue into Scene 04 (Purpose) */}
           {onNext && (
             <motion.div
               className="stage-next-row"
               initial={reduce ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, delay: 0.45, ease: LUX_EASE }}
+              transition={{ duration: 0.65, delay: 0.4, ease: LUX_EASE }}
             >
               <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
                 <span className="sun-mini-orb" />
