@@ -3,8 +3,6 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useScroll,
-  useVelocity,
   useAnimationFrame,
   useInView,
   useReducedMotion,
@@ -146,9 +144,6 @@ export function GoldHairline({ delay = 0, style = {} }) {
 
 export function ScrubbedMarquee({ items, baseVelocity = -42 }) {
   const reduce = useReducedMotion()
-  const { scrollY } = useScroll()
-  const scrollVelocity = useVelocity(scrollY)
-  const smoothVel = useSpring(scrollVelocity, { damping: 50, stiffness: 320 })
   const x = useMotionValue(0)
   const trackRef = useRef(null)
 
@@ -156,8 +151,7 @@ export function ScrubbedMarquee({ items, baseVelocity = -42 }) {
     if (reduce || !trackRef.current) return
     const chunkWidth = trackRef.current.scrollWidth / 2
     if (!chunkWidth) return
-    const velBoost = smoothVel.get() * 0.045
-    let next = x.get() + (baseVelocity - velBoost) * (delta / 1000)
+    let next = x.get() + baseVelocity * (delta / 1000)
     if (next <= -chunkWidth) next += chunkWidth
     if (next > 0) next -= chunkWidth
     x.set(next)

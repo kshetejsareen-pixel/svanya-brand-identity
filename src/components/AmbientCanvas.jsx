@@ -13,8 +13,6 @@ export default function AmbientCanvas() {
     let w = window.innerWidth
     let h = window.innerHeight
     let dpr = Math.min(2, window.devicePixelRatio || 1)
-    let scrollVel = 0
-    let lastScrollY = window.scrollY
     const pointer = { x: -999, y: -999, vx: 0, vy: 0 }
     const bursts = []
 
@@ -39,13 +37,6 @@ export default function AmbientCanvas() {
       canvas.width = w * dpr
       canvas.height = h * dpr
       particles = Array.from({ length: w < 720 ? 55 : 135 }, makeParticle)
-    }
-
-    const onScroll = () => {
-      const y = window.scrollY
-      scrollVel += (y - lastScrollY) * 0.35
-      scrollVel = Math.max(-45, Math.min(45, scrollVel))
-      lastScrollY = y
     }
 
     const onMove = (e) => {
@@ -73,7 +64,6 @@ export default function AmbientCanvas() {
 
     resize()
     window.addEventListener('resize', resize)
-    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
 
@@ -83,7 +73,6 @@ export default function AmbientCanvas() {
     const frame = (now) => {
       const dt = Math.min(48, now - prev)
       prev = now
-      scrollVel *= Math.pow(0.92, dt / 16)
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
@@ -101,7 +90,7 @@ export default function AmbientCanvas() {
       for (const p of particles) {
         if (!reduce) {
           p.x += p.vx * (dt / 16) + Math.sin(now * 0.0005 + p.phase) * 0.18
-          p.y += p.vy * (dt / 16) - scrollVel * 0.14
+          p.y += p.vy * (dt / 16)
 
           // Magnetic swirl near cursor
           const dx = pointer.x - p.x
@@ -154,7 +143,6 @@ export default function AmbientCanvas() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
-      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
     }

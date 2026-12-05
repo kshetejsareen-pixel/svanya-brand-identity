@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useSpring, useTransform } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { CHAPTERS } from './data/brandData.js'
 import AmbientCanvas from './components/AmbientCanvas.jsx'
 import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
@@ -34,8 +34,7 @@ export default function App() {
   })
 
   const { scrollYProgress } = useScroll()
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28 })
-  const navArcRotate = useTransform(smoothProgress, [0, 1], [0, 720])
+  const navArcRotate = useTransform(scrollYProgress, [0, 1], [0, 720])
 
   const showToast = (msg) => {
     setToast(msg)
@@ -153,7 +152,7 @@ export default function App() {
         </div>
 
         <div className="nav-progress-line">
-          <motion.div className="nav-progress-fill" style={{ scaleX: smoothProgress }} />
+          <motion.div className="nav-progress-fill" style={{ scaleX: scrollYProgress }} />
         </div>
       </header>
 

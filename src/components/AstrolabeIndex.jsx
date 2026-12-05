@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion'
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { CHAPTERS } from '../data/brandData.js'
 import { LUX_EASE } from './MotionPrimitives.jsx'
 
 export default function AstrolabeIndex({ activeChapter, onJump }) {
   const [dialOpen, setDialOpen] = useState(false)
   const { scrollYProgress } = useScroll()
-  const smoothP = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
-  const dialRotate = useTransform(smoothP, [0, 1], [0, 360])
+  const dialRotate = useTransform(scrollYProgress, [0, 1], [0, 360])
 
   useEffect(() => {
     if (!dialOpen) return

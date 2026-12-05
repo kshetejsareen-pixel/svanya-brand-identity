@@ -136,17 +136,7 @@ export default function FoilShaderCanvas() {
       uniforms.uRes.value.set(w, h)
     }
 
-    let lastY = window.scrollY
-    let smoothScroll = 0
-    let vel = 0
     const targetMouse = { x: 0.5, y: 0.5 }
-
-    const onScroll = () => {
-      const y = window.scrollY
-      vel += (y - lastY) * 0.0025
-      vel = Math.max(-1.2, Math.min(1.2, vel))
-      lastY = y
-    }
 
     const onMove = (e) => {
       targetMouse.x = e.clientX / Math.max(window.innerWidth, 1)
@@ -155,7 +145,6 @@ export default function FoilShaderCanvas() {
 
     resize()
     window.addEventListener('resize', resize)
-    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', onMove, { passive: true })
 
     const clock = new THREE.Clock()
@@ -164,13 +153,10 @@ export default function FoilShaderCanvas() {
     const tick = () => {
       const t = clock.getElapsedTime()
       const maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      const targetScroll = window.scrollY / maxDoc
-      smoothScroll += (targetScroll - smoothScroll) * 0.08
-      vel *= 0.92
 
       uniforms.uTime.value = reduce ? 0.5 : t
-      uniforms.uScroll.value = smoothScroll
-      uniforms.uVel.value = vel
+      uniforms.uScroll.value = window.scrollY / maxDoc
+      uniforms.uVel.value = 0
       uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.07
       uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.07
 
@@ -183,7 +169,6 @@ export default function FoilShaderCanvas() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
-      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointermove', onMove)
       quad.geometry.dispose()
       mat.dispose()

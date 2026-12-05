@@ -29,9 +29,6 @@ export default function TravellingMark() {
   useEffect(() => {
     if (hidden) return
 
-    let lastScrollY = window.scrollY
-    let scrollSpeed = 0
-
     // Pure 2D glide state
     const cur = {
       x: window.innerWidth * 0.5,
@@ -43,14 +40,6 @@ export default function TravellingMark() {
       dialAngle: 0,
     }
 
-    const onScroll = () => {
-      const y = window.scrollY
-      scrollSpeed = Math.min(24, Math.abs(y - lastScrollY) * 0.16)
-      lastScrollY = y
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-
     let raf = 0
     let prev = performance.now()
     let activeCap = ''
@@ -59,7 +48,6 @@ export default function TravellingMark() {
       const dt = Math.min(48, now - prev)
       prev = now
       const k = 1 - Math.pow(0.86, dt / 16)
-      scrollSpeed *= Math.pow(0.9, dt / 16)
 
       const vw = window.innerWidth
       const vh = window.innerHeight
@@ -124,7 +112,7 @@ export default function TravellingMark() {
       cur.opacity += (tOpacity - cur.opacity) * (k * 1.15)
       cur.wordOp += (tWordOp - cur.wordOp) * k
       cur.descOp += (tDescOp - cur.descOp) * k
-      cur.dialAngle += (0.015 + scrollSpeed * 0.025) * (dt / 16) * 16
+      cur.dialAngle += 0.24 * (dt / 16)
 
       if (rigRef.current) {
         const breath = 1 + Math.sin(now * 0.0014) * 0.012
@@ -157,7 +145,6 @@ export default function TravellingMark() {
 
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
     }
   }, [hidden])
 

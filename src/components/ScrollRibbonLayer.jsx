@@ -130,8 +130,6 @@ export default function ScrollRibbonLayer() {
     const endY = dims.waypoints.length
       ? dims.waypoints[dims.waypoints.length - 1].y
       : dims.startY + 2000
-    let smoothY = Math.max(dims.startY, Math.min(endY, window.scrollY + window.innerHeight * 0.34))
-    let smoothAlpha = 0
     let rayAngle = 0
     let raf = 0
 
@@ -140,26 +138,23 @@ export default function ScrollRibbonLayer() {
       const layer = layerRef.current
       const sy = window.scrollY
 
-      // Remain invisible at top of Hero; softly emerge behind scrolled sections at low glare
+      // Remain invisible at top of Hero; track scroll directly with zero inertia lag
       const targetAlpha = Math.max(0, Math.min(0.68, ((sy - 30) / 140) * 0.68))
-      smoothAlpha += (targetAlpha - smoothAlpha) * 0.14
       if (layer) {
-        layer.style.opacity = smoothAlpha.toFixed(3)
+        layer.style.opacity = targetAlpha.toFixed(3)
       }
 
       if (master) {
         const totalLen = master.getTotalLength()
         const focusY = sy + window.innerHeight * 0.34
         const targetY = Math.max(dims.startY, Math.min(endY, focusY))
-        smoothY += (targetY - smoothY) * 0.13
 
-        // Binary-search the monotonic spline arc distance matching smoothY so the sun stays
-        // aligned with the active viewport across dynamic section heights (including Brand World)
+        // Binary-search exact spline distance matching viewport scroll Y directly (no inertia)
         let lo = 18
         let hi = totalLen
         for (let k = 0; k < 13; k++) {
           const mid = (lo + hi) * 0.5
-          if (master.getPointAtLength(mid).y < smoothY) {
+          if (master.getPointAtLength(mid).y < targetY) {
             lo = mid
           } else {
             hi = mid
