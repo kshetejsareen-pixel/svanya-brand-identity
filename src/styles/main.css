@@ -2934,7 +2934,24 @@ a {
 /* ---------- The Name & SVN Open Editorial Flow (Zero Boxy Panels / Zero Negative Void) ---------- */
 /* ---------- Scene 02A (Dictionary Lexicon) & Scene 02B (Hotel SVN Roots) ---------- */
 .naming-lexicon-act {
-  background: radial-gradient(65% 55% at 74% 44%, rgba(212, 175, 55, 0.045), transparent 72%);
+  border-top: 1px solid rgba(212, 175, 55, 0.24);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.naming-forest-band {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 74% 42%, rgba(212, 175, 55, 0.10), transparent 54%),
+    radial-gradient(ellipse at 18% 78%, rgba(16, 68, 47, 0.34), transparent 58%),
+    linear-gradient(175deg, #061A12 0%, #0B2E20 48%, #071F15 100%);
+}
+
+.naming-lexicon-act .mark-dock-vitrine {
+  background: radial-gradient(circle, rgba(6, 20, 14, 0.72) 0%, rgba(11, 46, 32, 0.22) 72%);
+  border-color: rgba(212, 175, 55, 0.34);
 }
 
 .lexicon-headword-row {
@@ -3029,8 +3046,19 @@ a {
 }
 
 .roots-stage-section {
-  border-top: 1px solid rgba(212, 175, 55, 0.14);
-  background: radial-gradient(60% 50% at 50% 42%, rgba(212, 175, 55, 0.055), transparent 72%);
+  border-top: 1px solid rgba(212, 175, 55, 0.26);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.roots-antique-band {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(212, 175, 55, 0.14), transparent 54%),
+    radial-gradient(ellipse at 20% 22%, rgba(62, 58, 29, 0.45), transparent 60%),
+    linear-gradient(175deg, #17150A 0%, #2C2914 48%, #161309 100%);
 }
 
 .roots-header-band {

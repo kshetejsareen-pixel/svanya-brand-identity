@@ -101,6 +101,7 @@ export default function NamingSection({ onNext }) {
           SCENE 02A — THE LEXICON: Dictionary Entry & Guest-Completed Arc
          ========================================================= */}
       <section id="naming" className="chapter-section stage-act naming-lexicon-act">
+        <div className="naming-forest-band" aria-hidden="true" />
         <div className="chapter-inner">
           <div className="naming-hero-split">
             <div className="naming-lead-col">
@@ -180,6 +181,7 @@ export default function NamingSection({ onNext }) {
           SCENE 02B — THE ROOTS: Hotel SVN Lake Palace & S·V·N Glow
          ========================================================= */}
       <section id="roots" className="chapter-section stage-act roots-stage-section">
+        <div className="roots-antique-band" aria-hidden="true" />
         <div className="chapter-inner">
           {/* Beat 1: Headline + Origin Thesis */}
           <div className="roots-header-band">
