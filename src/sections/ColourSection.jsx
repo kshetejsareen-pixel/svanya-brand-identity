@@ -236,9 +236,9 @@ export default function ColourSection({ onCopy }) {
               Lustre is light on metal — never a flat background yellow.
             </h3>
             <p className="lead-copy" style={{ fontSize: 14.5, maxWidth: '42em' }}>
-              Keep background surfaces pure flat matte (`#000000`, `#0B2E20`, `#390517`) so only physical brass, hot
-              foil stamping, and hairline borders wake up when light sweeps the room. Choose a craft medium and scrub
-              the grazing angle below.
+              Keep background surfaces pure flat matte (<b>#000000</b>, <b>#0B2E20</b>, <b>#390517</b>) so only
+              physical brass, hot foil stamping, and hairline borders wake up when light sweeps the room. Choose a craft
+              medium and scrub the grazing angle below.
             </p>
 
             <div className="chip-tabs" style={{ marginTop: 22 }}>

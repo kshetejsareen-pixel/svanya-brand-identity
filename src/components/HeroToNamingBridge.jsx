@@ -40,13 +40,14 @@ export default function HeroToNamingBridge() {
   useEffect(() => {
     let baseW = 0
 
-    const placeBridge = (cx, cy, size, opacity) => {
+    const placeBridge = (cx, cy, size, opacity, z = '12') => {
       const bridge = bridgeRef.current
       if (!bridge) return
       const ratio = 1007 / 1020
       const targetH = size * ratio
       const scale = size / Math.max(1, baseW)
       bridge.style.visibility = 'visible'
+      bridge.style.zIndex = z
       bridge.style.opacity = opacity.toFixed(3)
       bridge.style.transform = `translate3d(${(cx - size * 0.5).toFixed(2)}px, ${(cy - targetH * 0.5).toFixed(2)}px, 0) scale(${scale.toFixed(5)})`
     }
@@ -148,7 +149,7 @@ export default function HeroToNamingBridge() {
         } else {
           targetArr = docCenter - vh * 0.52
         }
-        const safeArr = Math.max(prevDep + 220, targetArr)
+        const safeArr = Math.max(prevDep + 220, targetArr - 6)
         arrY.push(safeArr)
 
         if (i < resolved.length - 1) {
@@ -265,7 +266,9 @@ export default function HeroToNamingBridge() {
             if (auraRef.current) auraRef.current.style.opacity = dialOp.toFixed(3)
           }
 
-          placeBridge(cx, cy, size, baseOp)
+          // Step behind foreground prose (z=6) mid-flight, then step onto foreground (z=12) at dock takeoff & landing
+          const z = s <= 0.15 || s >= 0.65 ? '12' : '6'
+          placeBridge(cx, cy, size, baseOp, z)
           return
         }
       }
@@ -314,7 +317,7 @@ export default function HeroToNamingBridge() {
         if (dialRef.current) dialRef.current.style.opacity = clamp01(1 - s * 1.15).toFixed(3)
         if (auraRef.current) auraRef.current.style.opacity = clamp01(1 - s).toFixed(3)
 
-        placeBridge(cx, cy, size, op)
+        placeBridge(cx, cy, size, op, s <= 0.15 || s >= 0.65 ? '12' : '6')
         return
       }
 
