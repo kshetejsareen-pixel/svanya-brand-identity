@@ -15,9 +15,9 @@ const DOCK_STOPS = [
   { key: 'hero', dockId: 'hero-stage-mark', markId: 'hero-stage-art', sectionId: 'opening', mode: 'full', isHero: true },
   { key: 'naming', dockId: 'naming-stage-dock', markId: 'naming-docked-mark', sectionId: 'naming', mode: 'word', alignTop: true },
   { key: 'purpose', dockId: 'purpose-stage-dock', markId: 'purpose-docked-mark', sectionId: 'purpose', mode: 'arc', alignTop: true, steerRight: true },
-  { key: 'positioning', dockId: 'positioning-stage-dock', markId: 'positioning-docked-mark', sectionId: 'positioning', mode: 'full', sticky: true },
-  { key: 'context', dockId: 'context-stage-dock', markId: 'context-docked-mark', sectionId: 'context', mode: 'arc', sticky: true, quietMid: true },
-  { key: 'colour', dockId: 'colour-stage-dock', markId: 'colour-docked-mark', sectionId: 'colour', mode: 'full', sticky: true },
+  { key: 'positioning', dockId: 'positioning-stage-dock', markId: 'positioning-docked-mark', sectionId: 'positioning', mode: 'full', sticky: true, alignTop: true },
+  { key: 'context', dockId: 'context-stage-dock', markId: 'context-docked-mark', sectionId: 'context', mode: 'arc', sticky: true, alignTop: true, quietMid: true },
+  { key: 'colour', dockId: 'colour-stage-dock', markId: 'colour-docked-mark', sectionId: 'colour', mode: 'full', sticky: true, alignTop: true },
   { key: 'typography', dockId: 'typography-stage-dock', markId: 'typography-docked-mark', sectionId: 'typography', mode: 'word' },
   { key: 'collateral', dockId: 'collateral-stage-dock', markId: 'collateral-docked-mark', sectionId: 'collateral', mode: 'arc' },
   { key: 'uniforms', dockId: 'uniforms-stage-dock', markId: 'uniforms-docked-mark', sectionId: 'uniforms', mode: 'full' },
@@ -120,11 +120,11 @@ export default function HeroToNamingBridge() {
 
         const prevDep = depY[i - 1]
         let targetArr
-        if (st.sticky && st.stickyParent) {
+        if (st.alignTop && st.sec) {
+          targetArr = st.sec.getBoundingClientRect().top + sy
+        } else if (st.sticky && st.stickyParent) {
           const spR = st.stickyParent.getBoundingClientRect()
           targetArr = spR.top + sy - vh * 0.28
-        } else if (st.alignTop && st.sec) {
-          targetArr = st.sec.getBoundingClientRect().top + sy
         } else {
           targetArr = docCenter - vh * 0.54
         }
