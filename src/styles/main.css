@@ -2735,12 +2735,12 @@ a {
 
 .astrolabe-chap-btn {
   position: relative;
-  padding: 6.5px 9px;
+  padding: 6.5px 7.5px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -2751,8 +2751,8 @@ a {
 
 @media (max-width: 1260px) {
   .astrolabe-chap-btn {
-    font-size: 10.5px;
-    padding: 6px 6px;
+    font-size: 10.2px;
+    padding: 6px 5px;
     letter-spacing: 0.01em;
   }
 }
@@ -2924,6 +2924,111 @@ a {
 }
 
 /* ---------- The Name & SVN Open Editorial Flow (Zero Boxy Panels / Zero Negative Void) ---------- */
+/* ---------- Scene 02A (Dictionary Lexicon) & Scene 02B (Hotel SVN Roots) ---------- */
+.naming-lexicon-act {
+  background: radial-gradient(65% 55% at 74% 44%, rgba(212, 175, 55, 0.045), transparent 72%);
+}
+
+.lexicon-headword-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 22px;
+  margin-top: 12px;
+}
+
+.lexicon-headword {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(58px, 7.6vw, 108px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--bone);
+}
+
+.lexicon-pos {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(16px, 1.5vw, 21px);
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+.lexicon-phonetic-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 22px;
+  margin-top: 16px;
+}
+
+.lexicon-ipa {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.3vw, 30px);
+  color: var(--gold-pale);
+  letter-spacing: 0.04em;
+}
+
+.lexicon-pron-note {
+  font-size: 14.5px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+.lexicon-senses-list {
+  display: grid;
+  gap: 24px;
+}
+
+.lexicon-sense-item {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(236, 229, 216, 0.1);
+}
+
+.lexicon-sense-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.lexicon-sense-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.lexicon-sense-lead {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.15;
+  color: var(--bone);
+}
+
+.lexicon-sense-copy {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--mute);
+  max-width: 44em;
+}
+
+.roots-stage-section {
+  border-top: 1px solid rgba(212, 175, 55, 0.14);
+  background: radial-gradient(60% 50% at 50% 42%, rgba(212, 175, 55, 0.055), transparent 72%);
+}
+
+.roots-header-band {
+  max-width: 960px;
+}
+
 .naming-hero-split {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) 310px;

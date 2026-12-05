@@ -44,6 +44,7 @@ export default function ScrollRibbonLayer() {
 
       const sectionSpecs = [
         { id: 'naming', sweepX: 0.28 },
+        { id: 'roots', sweepX: 0.48 },
         { id: 'purpose', sweepX: 0.46 },
         { id: 'positioning', sweepX: 0.30 },
         { id: 'mark', sweepX: 0.74 },
