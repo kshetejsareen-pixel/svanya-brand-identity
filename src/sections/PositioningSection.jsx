@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { RevealCard, SplitLineReveal, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { HERO_QUESTIONS, PERSONALITY_TRAITS } from '../data/brandData.js'
 
@@ -35,14 +36,9 @@ export default function PositioningSection({ onNext }) {
         {/* Open Hairline-Ruled Room Coordinates Strip + Floating Ebony Dock (Zero Boxy Cards) */}
         <div className="pos-top-runway">
           <div className="sticky-dock-col" style={{ height: 300 }}>
-            <div
-              className="mark-dock"
-              data-mark-dock="positioning"
-              data-dock-mode="full"
-              data-dock-theme="light"
-              data-dock-caption="The Room Position"
-            >
+            <div className="mark-dock">
               <div className="mark-dock-vitrine" />
+              <DockedMark mode="full" theme="light" caption="The Room Position" />
             </div>
           </div>
 

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import PaintArc, { STROKE_DURATION } from '../components/PaintArc.jsx'
 
 const HERO_EASE = [0.32, 0.72, 0, 1]
@@ -11,21 +11,10 @@ const SCRIPT_CYCLE = [
 ]
 
 export default function HeroSection({ onEnter }) {
-  const sectionRef = useRef(null)
   const reduce = useReducedMotion()
   const [replayKey, setReplayKey] = useState(0)
   const [beatIndex, setBeatIndex] = useState(0)
   const [wordStageReady, setWordStageReady] = useState(false)
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  })
-
-  const ringScale = useTransform(scrollYProgress, [0, 1], [1, 0.84])
-  const ringY = useTransform(scrollYProgress, [0, 1], [0, -60])
-  const latticeY = useTransform(scrollYProgress, [0, 1], [0, -44])
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.82], [1, 0.14])
 
   const D = 0.25
   const END = D + STROKE_DURATION // 2.65s: brush stroke finishes smoothly first
@@ -59,11 +48,10 @@ export default function HeroSection({ onEnter }) {
   const activeBeat = SCRIPT_CYCLE[beatIndex]
 
   return (
-    <section id="opening" ref={sectionRef} className="hero-section stage-act">
-      {/* Upright Architectural Fretwork Lattice with Ambient 3000K Parallax & Sheen (no rotation) */}
-      <motion.div
+    <section id="opening" className="hero-section stage-act">
+      {/* Upright Architectural Fretwork Lattice with Ambient 3000K Sheen (no rotation) */}
+      <div
         className="hero-lattice-bg"
-        style={{ y: reduce ? 0 : latticeY }}
         aria-hidden="true"
       >
         <svg width="100%" height="115%">
@@ -79,17 +67,13 @@ export default function HeroSection({ onEnter }) {
           <rect width="100%" height="100%" fill="url(#hero-p01)" />
         </svg>
         <div className="hero-lattice-sheen" />
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="hero-stage"
-        style={{ opacity: reduce ? 1 : heroOpacity }}
-      >
-        <motion.div
+      <div className="hero-stage">
+        <div
           className="hero-arc-box"
           data-mark-dock="hero"
           data-dock-mode="handoff"
-          style={{ scale: reduce ? 1 : ringScale, y: reduce ? 0 : ringY }}
         >
           {/* Subtle rotating circular house watermark */}
           {!reduce && (
@@ -160,7 +144,7 @@ export default function HeroSection({ onEnter }) {
           >
             <div className="mask-el m-desc lus-surface" />
           </motion.div>
-        </motion.div>
+        </div>
 
         {/* Act I.4 — Title, concise craft line & primary enter cue */}
         <motion.div
@@ -214,7 +198,7 @@ export default function HeroSection({ onEnter }) {
           </div>
           <div className="scroll-cue-line" />
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }

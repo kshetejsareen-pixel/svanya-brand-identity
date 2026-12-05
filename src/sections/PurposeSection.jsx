@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { RevealCard, SplitLineReveal, GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 
@@ -25,14 +26,9 @@ export default function PurposeSection({ onNext }) {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <div
-              className="mark-dock"
-              style={{ width: 220, height: 220 }}
-              data-mark-dock="purpose"
-              data-dock-mode="arc"
-              data-dock-caption="The House North Star"
-            >
+            <div className="mark-dock" style={{ width: 220, height: 220 }}>
               <div className="mark-dock-vitrine" />
+              <DockedMark mode="arc" caption="The House North Star" />
             </div>
           </div>
         </div>

@@ -5,7 +5,6 @@ import AmbientCanvas from './components/AmbientCanvas.jsx'
 import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
 import MagneticCursor from './components/MagneticCursor.jsx'
 import ScrollRibbonLayer from './components/ScrollRibbonLayer.jsx'
-import TravellingMark from './components/TravellingMark.jsx'
 import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
 import HeroSection from './sections/HeroSection.jsx'
@@ -101,7 +100,6 @@ export default function App() {
     <>
       <FoilShaderCanvas />
       <AmbientCanvas />
-      <TravellingMark />
       <div className="vignette-layer" aria-hidden="true" />
       <MagneticCursor />
 

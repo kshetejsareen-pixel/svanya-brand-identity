@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { COLOUR_PROPORTIONS, SECONDARY_COLOURS } from '../data/brandData.js'
 import { AnimatedCounter, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
@@ -85,13 +86,9 @@ export default function ColourSection({ onCopy }) {
         {/* Sticky Split: Travelling Mark Dock + Swatch Deck */}
         <div className="sticky-split" style={{ marginTop: 44 }}>
           <div className="sticky-dock-col">
-            <div
-              className="mark-dock"
-              data-mark-dock="colour"
-              data-dock-mode="full"
-              data-dock-caption="70% Black · 15% Bone · 10% Gold"
-            >
+            <div className="mark-dock">
               <div className="mark-dock-vitrine" />
+              <DockedMark mode="full" caption="70% Black · 15% Bone · 10% Gold" />
             </div>
           </div>
 

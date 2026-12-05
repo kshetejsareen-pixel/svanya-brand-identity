@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { MENU_SHOWCASE, UNIFORM_ROLES } from '../data/brandData.js'
 import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
@@ -143,7 +144,7 @@ export default function UniformsMenuSection({ onZoom }) {
 
         {/* Menu Design Showcase */}
         <div style={{ marginTop: 68, paddingTop: 52, borderTop: '1px solid var(--line)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: 28, alignItems: 'center' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: 28, alignItems: 'center', marginBottom: 42 }}>
             <div>
               <span className="eyebrow">Menu Design &amp; Direction Studies</span>
               <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3.2vw, 46px)' }}>
@@ -154,16 +155,10 @@ export default function UniformsMenuSection({ onZoom }) {
                 resolution.
               </p>
             </div>
-            <div style={{ display: 'grid', placeItems: 'center', height: 185 }}>
-              <div
-                className="mark-dock"
-                style={{ width: 175, height: 175 }}
-                data-mark-dock="uniforms"
-                data-dock-mode="full"
-                data-dock-opacity="0.9"
-                data-dock-caption="Crest across collar & cover"
-              >
+            <div style={{ display: 'grid', placeItems: 'center', height: 225, paddingBottom: 24 }}>
+              <div className="mark-dock" style={{ width: 175, height: 175 }}>
                 <div className="mark-dock-vitrine" />
+                <DockedMark mode="full" opacity={0.9} caption="Crest across collar & cover" />
               </div>
             </div>
           </div>

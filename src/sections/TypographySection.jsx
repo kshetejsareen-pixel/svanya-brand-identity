@@ -1,19 +1,11 @@
-import { useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { TYPE_ROLES } from '../data/brandData.js'
 import { LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 export default function TypographySection() {
-  const secRef = useRef(null)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: secRef,
-    offset: ['start end', 'end start'],
-  })
-  const driftLeft = useTransform(scrollYProgress, [0, 1], [-22, 18])
-  const driftRight = useTransform(scrollYProgress, [0, 1], [22, -18])
-
   const [sampleText, setSampleText] = useState('Welcome to Svanya')
   const [fontSize, setFontSize] = useState(64)
   const [tracking, setTracking] = useState(-1)
@@ -21,7 +13,7 @@ export default function TypographySection() {
   const [foilMode, setFoilMode] = useState(true)
 
   return (
-    <section id="typography" ref={secRef} className="chapter-section">
+    <section id="typography" className="chapter-section">
       <div className="chapter-inner">
         <div className="section-header-grid">
           <div>
@@ -51,9 +43,8 @@ export default function TypographySection() {
         >
           <motion.div whileHover={{ y: -3 }}>
             <span className="eyebrow">Display Face · The Seasons</span>
-            <motion.div
+            <div
               style={{
-                x: reduce ? 0 : driftLeft,
                 fontFamily: 'var(--serif)',
                 fontWeight: 300,
                 fontSize: 'clamp(56px, 7vw, 108px)',
@@ -62,7 +53,7 @@ export default function TypographySection() {
               }}
             >
               Aa Ss <span className="lus-text" style={{ fontStyle: 'italic' }}>Italic</span>
-            </motion.div>
+            </div>
             <p className="lead-copy" style={{ fontSize: 13.5 }}>
               A high-contrast serif echoing the hand-loaded brush arc. Light for headings; Light Italic once per surface.
             </p>
@@ -76,9 +67,8 @@ export default function TypographySection() {
             style={{ borderLeft: '1px solid var(--line)', paddingLeft: 32 }}
           >
             <span className="eyebrow">Utility Face · Hanken Grotesk</span>
-            <motion.div
+            <div
               style={{
-                x: reduce ? 0 : driftRight,
                 fontFamily: 'var(--sans)',
                 fontWeight: 400,
                 fontSize: 'clamp(52px, 6.2vw, 94px)',
@@ -88,7 +78,7 @@ export default function TypographySection() {
               }}
             >
               Aa Gg <span style={{ color: 'var(--gold-light)', fontWeight: 500 }}>₹780</span>
-            </motion.div>
+            </div>
             <p className="lead-copy" style={{ fontSize: 13.5 }}>
               Open counters and tabular figures engineered to remain crisp at 9–11 pt under candlelight.
             </p>
@@ -191,15 +181,9 @@ export default function TypographySection() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 32, height: 180 }}>
-              <div
-                className="mark-dock"
-                style={{ width: 170, height: 170 }}
-                data-mark-dock="typography"
-                data-dock-mode="word"
-                data-dock-opacity="0.9"
-                data-dock-caption="The Seasons Light · hand-kerned"
-              >
+              <div className="mark-dock" style={{ width: 170, height: 170 }}>
                 <div className="mark-dock-vitrine" />
+                <DockedMark mode="word" opacity={0.9} caption="The Seasons Light · hand-kerned" />
               </div>
             </div>
           </div>

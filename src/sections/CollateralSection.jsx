@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { COLLATERAL_PIECES } from '../data/brandData.js'
 import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
@@ -188,7 +189,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
 
         {/* Interactive 7-Piece Collateral Selector + Travelling Cropped Arc Dock */}
         <div style={{ paddingTop: 48, borderTop: '1px solid var(--line)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 28, alignItems: 'center', marginBottom: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 28, alignItems: 'center', marginBottom: 42 }}>
             <div>
               <span className="eyebrow">The Seven Pieces · Interactive A / B / C Decision Board</span>
               <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3.2vw, 46px)' }}>
@@ -201,17 +202,10 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                 Selected: {pickedCount} / {COLLATERAL_PIECES.length} pieces
               </div>
             </div>
-            <div style={{ display: 'grid', placeItems: 'center', height: 210 }}>
-              <div
-                className="mark-dock"
-                style={{ width: 200, height: 200 }}
-                data-mark-dock="collateral"
-                data-dock-mode="arc"
-                data-dock-rot="-16"
-                data-dock-opacity="0.88"
-                data-dock-caption="The arc travels alone"
-              >
+            <div style={{ display: 'grid', placeItems: 'center', height: 240, paddingBottom: 22 }}>
+              <div className="mark-dock" style={{ width: 200, height: 200 }}>
                 <div className="mark-dock-vitrine" />
+                <DockedMark mode="arc" opacity={0.88} caption="The arc travels alone" />
               </div>
             </div>
           </div>

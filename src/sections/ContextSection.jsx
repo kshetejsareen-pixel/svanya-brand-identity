@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { ROOM_SURFACES } from '../data/brandData.js'
 import { CurtainImage, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
@@ -77,13 +78,9 @@ export default function ContextSection() {
           </div>
 
           <div className="sticky-dock-col">
-            <div
-              className="mark-dock"
-              data-mark-dock="context"
-              data-dock-mode="arc"
-              data-dock-caption="The arc sampled from the room"
-            >
+            <div className="mark-dock">
               <div className="mark-dock-vitrine" />
+              <DockedMark mode="arc" caption="The arc sampled from the room" />
             </div>
           </div>
         </div>

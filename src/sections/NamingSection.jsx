@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
+import DockedMark from '../components/DockedMark.jsx'
 import { RevealCard, SplitLineReveal, GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 
 const LETTERS = [
@@ -108,14 +109,9 @@ export default function NamingSection({ onNext }) {
           </div>
 
           <div className="naming-dock-col">
-            <div
-              className="mark-dock"
-              style={{ width: 270, height: 270 }}
-              data-mark-dock="naming"
-              data-dock-mode="word"
-              data-dock-caption="Svanya · svahn·yah"
-            >
+            <div className="mark-dock" style={{ width: 270, height: 270 }}>
               <div className="mark-dock-vitrine" />
+              <DockedMark mode="word" caption="Svanya · svahn·yah" />
             </div>
           </div>
         </div>
