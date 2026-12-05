@@ -122,7 +122,7 @@ export default function TypographySection() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 22 }}>
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--mute)', marginBottom: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--mute)', marginBottom: 6 }}>
                   <span>Size</span>
                   <span>{fontSize} px</span>
                 </div>
@@ -137,7 +137,7 @@ export default function TypographySection() {
               </div>
 
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--mute)', marginBottom: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--mute)', marginBottom: 6 }}>
                   <span>Tracking</span>
                   <span>{tracking}%</span>
                 </div>

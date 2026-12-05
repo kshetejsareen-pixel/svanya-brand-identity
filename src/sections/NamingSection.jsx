@@ -109,9 +109,9 @@ export default function NamingSection({ onNext }) {
           </div>
 
           <div className="naming-dock-col">
-            <div className="mark-dock" style={{ width: 270, height: 270 }}>
+            <div id="naming-stage-dock" className="mark-dock" style={{ width: 270, height: 270 }}>
               <div className="mark-dock-vitrine" />
-              <DockedMark mode="word" caption="Svanya · svahn·yah" />
+              <DockedMark id="naming-docked-mark" mode="word" caption="Svanya · svahn·yah" />
             </div>
           </div>
         </div>

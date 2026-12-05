@@ -63,7 +63,7 @@ export default function CloseSection({ onTop }) {
                 <div style={{ fontFamily: 'var(--serif)', fontSize: 54, fontWeight: 300, color: 'var(--gold-pale)', lineHeight: 1 }}>
                   {pct}%
                 </div>
-                <div style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--mute)', marginTop: 4 }}>
+                <div style={{ fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--mute)', marginTop: 4 }}>
                   Coherence Score
                 </div>
               </div>
@@ -110,7 +110,7 @@ export default function CloseSection({ onTop }) {
                   >
                     {on ? '✓' : ''}
                   </span>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--gold-light)' }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--gold-light)' }}>
                     {item.area}
                   </span>
                   <span style={{ fontSize: 13.5, color: on ? 'var(--bone)' : 'var(--mute)' }}>{item.check}</span>

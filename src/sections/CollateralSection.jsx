@@ -70,7 +70,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: 'var(--mute)' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--mute)' }}>
                 <span>Density</span>
                 <input
                   className="range-gold"
@@ -84,7 +84,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                 />
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 11.5, color: 'var(--mute)' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--mute)' }}>
                 <span>Stroke</span>
                 <input
                   className="range-gold"
@@ -175,7 +175,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <div>
-                    <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.16em', color: 'var(--gold)', marginRight: 10 }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.12em', color: 'var(--gold)', marginRight: 10 }}>
                       {pat.code}
                     </span>
                     <span style={{ fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--bone)' }}>{pat.name}</span>
@@ -229,7 +229,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
                         borderRadius: 999,
                         background: 'var(--gold)',
                         color: '#0B0B0B',
-                        fontSize: 10,
+                        fontSize: 11.5,
                         fontWeight: 700,
                       }}
                     >
@@ -308,7 +308,7 @@ export default function CollateralSection({ picks, onPick, onZoom }) {
               alignItems: 'center',
             }}
           >
-            <span className="eyebrow" style={{ fontSize: 10 }}>Your Suite Configuration</span>
+            <span className="eyebrow" style={{ fontSize: 12.5 }}>Your Suite Configuration</span>
             {COLLATERAL_PIECES.map((p) => (
               <button
                 key={p.id}

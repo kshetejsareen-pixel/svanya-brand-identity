@@ -109,7 +109,7 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
                 <circle cx="350" cy="350" r="326" fill="none" stroke="rgba(201,162,39,0.22)" strokeWidth="1" strokeDasharray="2 8" />
                 <circle cx="350" cy="350" r="245" fill="none" stroke="rgba(201,162,39,0.18)" strokeWidth="1" />
                 <circle cx="350" cy="350" r="145" fill="none" stroke="rgba(227,196,106,0.35)" strokeWidth="1" />
-                <text fill="rgba(227,196,106,0.52)" fontSize="10.5" letterSpacing="6">
+                <text fill="rgba(227,196,106,0.58)" fontSize="12" letterSpacing="4.6">
                   <textPath href="#modal-orbit-txt">
                     SVANYA BRAND IDENTITY INDEX · MODERN INDIAN KITCHEN · HOTEL SVN LAKE PALACE · VIZIANAGARAM ·
                   </textPath>

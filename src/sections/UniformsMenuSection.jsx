@@ -85,7 +85,7 @@ export default function UniformsMenuSection({ onZoom }) {
               >
                 <CurtainImage src={current.groupImg} alt={current.label} />
                 <div style={{ paddingTop: 14 }}>
-                  <span className="eyebrow" style={{ fontSize: 10 }}>{current.label}</span>
+                  <span className="eyebrow" style={{ fontSize: 12.5 }}>{current.label}</span>
                   <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', borderTop: '1px solid var(--line)' }}>
                     {current.rules.map((r, idx) => (
                       <li
@@ -173,13 +173,13 @@ export default function UniformsMenuSection({ onZoom }) {
               >
                 <CurtainImage src={m.img} alt={m.title} delay={idx * 0.06} />
                 <div style={{ paddingTop: 12 }}>
-                  <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)' }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)' }}>
                     {m.kind}
                   </span>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 21, color: 'var(--bone)', marginTop: 3 }}>
                     {m.title}
                   </div>
-                  <p style={{ fontSize: 12, color: 'var(--mute)', margin: '4px 0 0' }}>{m.note}</p>
+                  <p style={{ fontSize: 13, color: 'var(--mute)', margin: '4px 0 0' }}>{m.note}</p>
                 </div>
               </TiltCard>
             ))}

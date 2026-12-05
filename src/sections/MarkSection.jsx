@@ -65,7 +65,7 @@ export default function MarkSection() {
                     borderLeft: idx > 0 ? '1px solid var(--line)' : 'none',
                   }}
                 >
-                  <div style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)' }}>
+                  <div style={{ fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)' }}>
                     {s.k}
                   </div>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--bone)', marginTop: 4 }}>
@@ -273,9 +273,9 @@ export default function MarkSection() {
                 <div style={{ padding: '18px 22px' }}>
                   <div
                     style={{
-                      fontSize: 10.5,
+                      fontSize: 12,
                       fontWeight: 600,
-                      letterSpacing: '0.16em',
+                      letterSpacing: '0.12em',
                       textTransform: 'uppercase',
                       color: surface.id === 'bone' ? '#8A5327' : 'var(--gold)',
                     }}

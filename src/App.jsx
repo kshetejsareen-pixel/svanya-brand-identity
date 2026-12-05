@@ -5,6 +5,7 @@ import AmbientCanvas from './components/AmbientCanvas.jsx'
 import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
 import MagneticCursor from './components/MagneticCursor.jsx'
 import ScrollRibbonLayer from './components/ScrollRibbonLayer.jsx'
+import HeroToNamingBridge from './components/HeroToNamingBridge.jsx'
 import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
 import HeroSection from './sections/HeroSection.jsx'
@@ -157,6 +158,7 @@ export default function App() {
       {/* Main Full-Scroll Editorial Flow with Base-Layer Solar Brush Canvas Behind Content */}
       <div className="scroll-stage-root" style={{ position: 'relative' }}>
         <ScrollRibbonLayer />
+        <HeroToNamingBridge />
         <main className="page-shell">
           <HeroSection onEnter={() => scrollTo('naming')} />
           <NamingSection onNext={() => scrollTo('purpose')} />

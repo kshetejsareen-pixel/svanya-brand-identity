@@ -74,10 +74,10 @@ export default function ColourSection({ onCopy }) {
                 <div className="prop-num">
                   <AnimatedCounter to={c.pct} suffix="%" />
                 </div>
-                <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', marginTop: 8 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.11em', textTransform: 'uppercase', marginTop: 8 }}>
                   {c.name}
                 </div>
-                <div style={{ fontSize: 11.5, opacity: 0.78, marginTop: 3 }}>{c.role}</div>
+                <div style={{ fontSize: 12.5, opacity: 0.78, marginTop: 3 }}>{c.role}</div>
               </motion.div>
             )
           })}
@@ -108,13 +108,13 @@ export default function ColourSection({ onCopy }) {
                   }}
                 />
                 <div style={{ padding: '18px 20px' }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.7 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.11em', textTransform: 'uppercase', opacity: 0.7 }}>
                     {c.pantone}
                   </div>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, lineHeight: 1.1, margin: '4px 0 10px' }}>
                     {c.name}
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '3px 10px', fontSize: 11.5 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '3px 10px', fontSize: 12.5 }}>
                     <strong>HEX</strong><span>{c.hex}</span>
                     <strong>RGB</strong><span>{c.rgb}</span>
                     <strong>CMYK</strong><span>{c.cmyk}</span>
@@ -137,13 +137,13 @@ export default function ColourSection({ onCopy }) {
                   </div>
                 </div>
                 <div style={{ padding: '18px 20px' }}>
-                  <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.7 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.11em', textTransform: 'uppercase', opacity: 0.7 }}>
                     {s.pantone}
                   </div>
                   <div style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, lineHeight: 1.1, margin: '4px 0 10px' }}>
                     {s.name}
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '3px 10px', fontSize: 11.5 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '3px 10px', fontSize: 12.5 }}>
                     <strong>HEX</strong><span>{s.hex}</span>
                     <strong>RGB</strong><span>{s.rgb}</span>
                     <strong>CMYK</strong><span>{s.cmyk}</span>
@@ -204,7 +204,7 @@ export default function ColourSection({ onCopy }) {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 10, letterSpacing: '0.2em', textTransform: 'uppercase', color: preset.accent }}>
+              <span style={{ fontSize: 12.5, letterSpacing: '0.13em', textTransform: 'uppercase', color: preset.accent }}>
                 {preset.tag}
               </span>
               <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 18, color: preset.accent }}>

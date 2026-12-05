@@ -7,6 +7,7 @@ import { useId } from 'react'
  * cross-viewport floating or scroll-inertia chase.
  */
 export default function DockedMark({
+  id,
   mode = 'full',
   caption = '',
   theme = 'dark',
@@ -17,7 +18,7 @@ export default function DockedMark({
   const showDesc = mode === 'full'
 
   return (
-    <div className="docked-mark-inner" style={{ opacity }} aria-hidden="true">
+    <div id={id} className="docked-mark-inner" style={{ opacity }} aria-hidden="true">
       <div className="travelling-aura" />
 
       <svg viewBox="0 0 240 240" className="travelling-dial docked-dial-cw">
@@ -36,7 +37,7 @@ export default function DockedMark({
           strokeWidth="0.7"
           strokeDasharray="1.5 6"
         />
-        <text fill="rgba(227, 196, 106, 0.48)" fontSize="6.5" letterSpacing="3.4">
+        <text fill="rgba(227, 196, 106, 0.56)" fontSize="8.2" letterSpacing="2.8">
           <textPath href={`#${orbitId}`}>
             SVANYA · MODERN INDIAN KITCHEN · THE KITCHEN KEEPS ITS WORD ·
           </textPath>

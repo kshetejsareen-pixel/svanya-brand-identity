@@ -70,90 +70,87 @@ export default function HeroSection({ onEnter }) {
       </div>
 
       <div className="hero-stage">
-        <div
-          className="hero-arc-box"
-          data-mark-dock="hero"
-          data-dock-mode="handoff"
-        >
-          {/* Subtle rotating circular house watermark */}
-          {!reduce && (
-            <motion.svg
-              viewBox="0 0 400 400"
-              style={{
-                position: 'absolute',
-                inset: '-16%',
-                width: '132%',
-                height: '132%',
-                pointerEvents: 'none',
-                opacity: 0.36,
-              }}
-              animate={{ rotate: 360 }}
-              transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
-              aria-hidden="true"
-            >
-              <defs>
-                <path id="hero-astro-txt" d="M 200,200 m -176,0 a 176,176 0 1,1 352,0 a 176,176 0 1,1 -352,0" />
-              </defs>
-              <circle cx="200" cy="200" r="192" fill="none" stroke="rgba(201,162,39,0.22)" strokeWidth="0.8" strokeDasharray="1.5 7" />
-              <circle cx="200" cy="200" r="164" fill="none" stroke="rgba(227,196,106,0.14)" strokeWidth="0.7" />
-              <text fill="rgba(227,196,106,0.52)" fontSize="8" letterSpacing="4.5">
-                <textPath href="#hero-astro-txt">
-                  SVANYA · MODERN INDIAN KITCHEN · HOTEL SVN LAKE PALACE · EST. 2007 · VIZIANAGARAM ·
-                </textPath>
-              </text>
-            </motion.svg>
-          )}
-
-          {/* Act I.1 — Smooth 2.4s PaintArc brushstroke */}
-          <PaintArc delay={D} replayKey={replayKey} />
-
-          {/* Act I.2 — Balanced multilingual wordmark crossfade (zero language labels, true 900x887 nested proportions) */}
-          {wordStageReady && (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeBeat.id}
-                className="pa-layer"
-                style={{ pointerEvents: 'none' }}
-                initial={reduce ? false : { opacity: 0, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, filter: 'blur(8px)' }}
-                transition={{ duration: 1.45, ease: HERO_EASE }}
+        <div className="hero-emblem-wrap">
+          <div
+            id="hero-stage-mark"
+            className="hero-arc-box"
+            data-mark-dock="hero"
+            data-dock-mode="handoff"
+          >
+            {/* Subtle rotating circular house watermark cleanly bounded inside orbital margin */}
+            {!reduce && (
+              <motion.svg
+                viewBox="0 0 400 400"
+                className="hero-orbit-ring-svg"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
                 aria-hidden="true"
               >
-                {activeBeat.word ? (
-                  <p className={`hero-script-word lus-text ${activeBeat.cls}`} lang={activeBeat.lang}>
-                    {activeBeat.word}
-                  </p>
-                ) : (
-                  <div className="pa-inner-fit">
-                    <div className="mask-el m-wname lus-surface" />
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          )}
+                <defs>
+                  <path id="hero-astro-txt" d="M 200,200 m -174,0 a 174,174 0 1,1 348,0 a 174,174 0 1,1 -348,0" />
+                </defs>
+                <circle cx="200" cy="200" r="192" fill="none" stroke="rgba(201,162,39,0.22)" strokeWidth="0.8" strokeDasharray="1.5 7" />
+                <circle cx="200" cy="200" r="162" fill="none" stroke="rgba(227,196,106,0.14)" strokeWidth="0.7" />
+                <text fill="rgba(227,196,106,0.58)" fontSize="9.8" letterSpacing="3.4">
+                  <textPath href="#hero-astro-txt">
+                    SVANYA · MODERN INDIAN KITCHEN · HOTEL SVN LAKE PALACE · EST. 2007 · VIZIANAGARAM ·
+                  </textPath>
+                </text>
+              </motion.svg>
+            )}
 
-          {/* Act I.3 — Modern Indian Kitchen sits properly scaled inside 900x887 inner bounds after stroke completes */}
-          <motion.div
-            key={`desc-${replayKey}`}
-            className="pa-inner-fit"
-            aria-hidden="true"
-            initial={reduce ? false : { opacity: 0, filter: 'blur(7px)' }}
-            animate={{ opacity: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 1.4, ease: HERO_EASE, delay: reduce ? 0 : END + 0.65 }}
-          >
-            <div className="mask-el m-desc lus-surface" />
-          </motion.div>
+            {/* Act I.1 — Smooth 2.4s PaintArc brushstroke */}
+            <PaintArc delay={D} replayKey={replayKey} />
+
+            {/* Act I.2 — Balanced multilingual wordmark cross-dissolve (zero language labels, no dark gap) */}
+            {wordStageReady && (
+              <AnimatePresence mode="sync">
+                <motion.div
+                  key={activeBeat.id}
+                  className="pa-layer"
+                  style={{ pointerEvents: 'none' }}
+                  initial={reduce ? false : { opacity: 0, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, filter: 'blur(6px)' }}
+                  transition={{ duration: 1.15, ease: HERO_EASE }}
+                  aria-hidden="true"
+                >
+                  {activeBeat.word ? (
+                    <p className={`hero-script-word lus-text ${activeBeat.cls}`} lang={activeBeat.lang}>
+                      {activeBeat.word}
+                    </p>
+                  ) : (
+                    <div className="pa-inner-fit">
+                      <div className="mask-el m-wname lus-surface" />
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            )}
+
+            {/* Act I.3 — Modern Indian Kitchen sits properly scaled inside 900x887 inner bounds after stroke completes */}
+            <motion.div
+              key={`desc-${replayKey}`}
+              className="pa-inner-fit"
+              aria-hidden="true"
+              initial={reduce ? false : { opacity: 0, filter: 'blur(7px)' }}
+              animate={{ opacity: 1, filter: 'blur(0px)' }}
+              transition={{ duration: 1.4, ease: HERO_EASE, delay: reduce ? 0 : END + 0.65 }}
+            >
+              <div className="mask-el m-desc lus-surface" />
+            </motion.div>
+          </div>
         </div>
 
-        {/* Act I.4 — Title, concise craft line & primary enter cue */}
+        {/* Act I.4 — Title, concise craft line & primary enter cue with clear gap below circular orbit */}
         <motion.div
           key={`copy-${replayKey}`}
+          className="hero-copy-block"
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.0, ease: HERO_EASE, delay: reduce ? 0 : END + 1.15 }}
         >
-          <span className="eyebrow" style={{ marginTop: 14 }}>
+          <span className="eyebrow hero-eyebrow">
             Hotel SVN Lake Palace · Vizianagaram
           </span>
           <h1 className="display-h1" style={{ fontSize: 'clamp(34px, 4.4vw, 56px)', marginTop: 12 }}>
@@ -182,7 +179,7 @@ export default function HeroSection({ onEnter }) {
               data-cursor="REPLAY"
               onClick={() => setReplayKey((k) => k + 1)}
             >
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
                 <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9L2.5 5.7M2.5 2.5v3.2h3.2" />
               </svg>
               <span>Replay Brush Reveal</span>

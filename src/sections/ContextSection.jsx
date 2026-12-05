@@ -59,11 +59,11 @@ export default function ContextSection() {
                             display: 'inline-block',
                           }}
                         />
-                        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold-light)' }}>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold-light)' }}>
                           {s.tone}
                         </span>
                       </div>
-                      <span style={{ fontSize: 11, color: 'var(--mute)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: 12.5, color: 'var(--mute)', fontVariantNumeric: 'tabular-nums' }}>
                         {s.hex}
                       </span>
                     </div>
@@ -210,7 +210,7 @@ export default function ContextSection() {
             </p>
             <div style={{ marginTop: 22 }}>
               <CurtainImage src="./img/arc-sculpture.jpg" alt="Lit brass sculpture inside Svanya" delay={0.15} />
-              <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 10 }}>
+              <div style={{ fontSize: 12.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)', marginTop: 10 }}>
                 Interior Focal · Lit Brass Sculpture
               </div>
             </div>
