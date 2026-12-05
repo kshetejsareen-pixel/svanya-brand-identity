@@ -26,9 +26,9 @@ export default function PurposeSection({ onNext }) {
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <div className="mark-dock" style={{ width: 220, height: 220 }}>
+            <div id="purpose-stage-dock" className="mark-dock" style={{ width: 220, height: 220 }}>
               <div className="mark-dock-vitrine" />
-              <DockedMark mode="arc" caption="The House North Star" />
+              <DockedMark id="purpose-docked-mark" mode="arc" caption="The House North Star" />
             </div>
           </div>
         </div>

@@ -527,16 +527,24 @@ a {
 .docked-mark-inner {
   position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1020 / 1007;
   pointer-events: none;
+}
+
+.docked-mark-art-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .docked-dial-cw {
   animation: slow-sun-spin 72s linear infinite;
+  animation-delay: var(--foil-sync, 0ms);
 }
 
 .docked-dial-ccw {
   animation: slow-sun-spin 110s linear infinite reverse;
+  animation-delay: var(--foil-sync, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {

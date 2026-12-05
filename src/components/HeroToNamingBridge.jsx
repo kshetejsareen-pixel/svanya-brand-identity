@@ -2,11 +2,15 @@ import { useEffect, useId, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { useFoilSync } from './foilSync.js'
 
+const quintic = (t) => t * t * t * (t * (t * 6 - 15) + 10)
+
 /**
- * Hero-to-Naming Mark Bridge (1:1 Synchronous Scroll Handoff):
- * Moves the Hero mark smoothly from centered #opening into #naming's right vitrine
- * strictly proportional to scrollY with zero exponential inertia or overshoot.
- * Hides silently once settled inside #naming or below.
+ * Hero -> Naming -> Purpose Choreographed Mark Carrier (Zero-Inertia 1:1 Sync):
+ * - Leg 1 (Scene 1 -> Scene 2): glides the Hero lockup smoothly along a quintic curve into #naming-stage-dock,
+ *   crossfading any active Indic script to the English wordmark and softening the descriptor out on landing.
+ * - Dwell (Scene 2): hands off silently to phase-locked #naming-docked-mark with 0px jump.
+ * - Leg 2 (Scene 2 -> Scene 3): lifts off cleanly when leaving #naming, gently arcs inward, fades out the
+ *   wordmark, and lands seamlessly as the open gold brushstroke arc in #purpose-stage-dock.
  */
 export default function HeroToNamingBridge() {
   const reduce = useReducedMotion()
@@ -22,24 +26,61 @@ export default function HeroToNamingBridge() {
 
   useEffect(() => {
     let baseW = 0
+
+    const placeBridge = (cx, cy, size, opacity) => {
+      const bridge = bridgeRef.current
+      if (!bridge) return
+      const ratio = 1007 / 1020
+      const targetH = size * ratio
+      const scale = size / Math.max(1, baseW)
+      bridge.style.visibility = 'visible'
+      bridge.style.opacity = opacity.toFixed(3)
+      bridge.style.transform = `translate3d(${(cx - size * 0.5).toFixed(2)}px, ${(cy - targetH * 0.5).toFixed(2)}px, 0) scale(${scale.toFixed(5)})`
+    }
+
+    const hideBridge = () => {
+      const bridge = bridgeRef.current
+      if (!bridge) return
+      bridge.style.visibility = 'hidden'
+      bridge.style.opacity = '0'
+    }
+
+    const ensureBaseWidth = (rA, rB, rC) => {
+      const bridge = bridgeRef.current
+      if (!bridge) return
+      const base = Math.round(Math.max(rA.width, rB.width, rC ? rC.width : 0))
+      if (base !== baseW && base > 0) {
+        baseW = base
+        bridge.style.width = `${base}px`
+        bridge.style.height = `${(base * (1007 / 1020)).toFixed(2)}px`
+      }
+    }
+
     const sync = () => {
       const bridge = bridgeRef.current
       const heroEl = document.getElementById('hero-stage-mark')
-      // Only the mark art hands over; the orbit ring stays home and dims with scroll.
       const heroArt = document.getElementById('hero-stage-art') || heroEl
       const heroRing = document.getElementById('hero-orbit-fade')
+      const namingSec = document.getElementById('naming')
       const namingDock = document.getElementById('naming-stage-dock')
       const namingMark = document.getElementById('naming-docked-mark')
+      const namingCap = document.getElementById('naming-docked-mark-caption')
+      const purposeSec = document.getElementById('purpose')
+      const purposeDock = document.getElementById('purpose-stage-dock')
+      const purposeMark = document.getElementById('purpose-docked-mark')
+      const purposeCap = document.getElementById('purpose-docked-mark-caption')
 
       if (!bridge || !heroEl || !namingDock || !namingMark) return
 
       const desktop = window.innerWidth >= 960 && !reduce
       if (!desktop) {
-        bridge.style.visibility = 'hidden'
-        bridge.style.opacity = '0'
+        hideBridge()
         heroArt.style.opacity = '1'
         if (heroRing) heroRing.style.opacity = '1'
         namingMark.style.opacity = '0.94'
+        if (namingCap) namingCap.style.opacity = '1'
+        if (purposeMark) purposeMark.style.opacity = '0.94'
+        if (purposeCap) purposeCap.style.opacity = '1'
         return
       }
 
@@ -47,81 +88,125 @@ export default function HeroToNamingBridge() {
       const vh = window.innerHeight
       const rH = heroEl.getBoundingClientRect()
       const rN = namingDock.getBoundingClientRect()
+      const rP = purposeDock ? purposeDock.getBoundingClientRect() : null
 
       if (rH.width === 0 || rN.width === 0) return
 
-      // Document Y coordinate where the Naming vitrine settles at comfortable reading height
-      const namingDocCenterY = rN.top + sy + rN.height * 0.5
-      const handoffScrollY = Math.max(260, namingDocCenterY - vh * 0.42)
+      ensureBaseWidth(rH, rN, rP)
 
-      // 1) Resting on Hero before scroll begins
-      if (sy <= 8) {
-        bridge.style.visibility = 'hidden'
-        bridge.style.opacity = '0'
+      const namingDocCenterY = rN.top + sy + rN.height * 0.5
+      const leg1Start = 8
+      const leg1End = namingSec
+        ? Math.max(260, namingSec.getBoundingClientRect().top + sy)
+        : Math.max(260, namingDocCenterY - vh * 0.46)
+
+      const hasScene3 = !!(purposeDock && purposeMark && rP && rP.width > 0)
+      const purposeDocCenterY = hasScene3 ? rP.top + sy + rP.height * 0.5 : Infinity
+      const leg2Start = Math.max(leg1End + 80, namingDocCenterY - vh * 0.34)
+      const leg2End = hasScene3
+        ? Math.max(leg2Start + 240, purposeSec ? purposeSec.getBoundingClientRect().top + sy : purposeDocCenterY - vh * 0.24)
+        : Infinity
+
+      // 1) Resting at Home (#opening)
+      if (sy <= leg1Start) {
+        hideBridge()
         heroArt.style.opacity = '1'
         if (heroRing) heroRing.style.opacity = '1'
         namingMark.style.opacity = '0'
+        if (namingCap) namingCap.style.opacity = '0'
+        if (purposeMark) purposeMark.style.opacity = '0'
+        if (purposeCap) purposeCap.style.opacity = '0'
         return
       }
 
-      const t = Math.max(0, Math.min(1, (sy - 8) / Math.max(120, handoffScrollY - 8)))
+      // 2) Leg 1: Hero (#opening) -> Scene 2 (#naming)
+      if (sy < leg1End) {
+        const t = Math.max(0, Math.min(1, (sy - leg1Start) / Math.max(120, leg1End - leg1Start)))
+        const s = quintic(t)
 
-      // 2) Settled inside Naming (& everything below Naming down to Close)
-      if (t >= 1) {
-        bridge.style.visibility = 'hidden'
-        bridge.style.opacity = '0'
+        const cx0 = rH.left + rH.width * 0.5
+        const cy0 = rH.top + rH.height * 0.5
+        const cx1 = rN.left + rN.width * 0.5
+        const cy1 = rN.top + rN.height * 0.5
+
+        const cx = cx0 + (cx1 - cx0) * s
+        const cy = cy0 + (cy1 - cy0) * s - Math.sin(s * Math.PI) * 16
+        const size = rH.width + (rN.width - rH.width) * s
+        const op = 1 - 0.06 * s
+
+        heroArt.style.opacity = '0'
+        if (heroRing) heroRing.style.opacity = Math.max(0, 1 - s * 1.6).toFixed(3)
+        namingMark.style.opacity = '0'
+        if (namingCap) namingCap.style.opacity = Math.max(0, Math.min(1, (s - 0.65) / 0.35)).toFixed(3)
+        if (purposeMark) purposeMark.style.opacity = '0'
+        if (purposeCap) purposeCap.style.opacity = '0'
+
+        const beat = heroEl.dataset.beat || 'en'
+        const scriptOn = beat === 'en' ? 0 : Math.max(0, 1 - s * 1.45)
+        if (wnameRef.current) wnameRef.current.style.opacity = (1 - scriptOn).toFixed(3)
+        if (hiRef.current) hiRef.current.style.opacity = beat === 'hi' ? scriptOn.toFixed(3) : '0'
+        if (teRef.current) teRef.current.style.opacity = beat === 'te' ? scriptOn.toFixed(3) : '0'
+        if (descRef.current) descRef.current.style.opacity = Math.max(0, 1 - s * 1.5).toFixed(3)
+        if (dialRef.current) dialRef.current.style.opacity = Math.min(1, s * 1.35).toFixed(3)
+        if (auraRef.current) auraRef.current.style.opacity = s.toFixed(3)
+
+        placeBridge(cx, cy, size, op)
+        return
+      }
+
+      // 3) Dwell cleanly inside Scene 2 (#naming)
+      if (!hasScene3 || sy <= leg2Start) {
+        hideBridge()
         heroArt.style.opacity = '0'
         if (heroRing) heroRing.style.opacity = '0'
         namingMark.style.opacity = '0.94'
+        if (namingCap) namingCap.style.opacity = '1'
+        if (purposeMark) purposeMark.style.opacity = '0'
+        if (purposeCap) purposeCap.style.opacity = '0'
         return
       }
 
-      // 3) Synchronized 1:1 flight from Hero center into Naming's vitrine (zero inertia lag)
-      const s = t * t * (3 - 2 * t)
-      const cx0 = rH.left + rH.width * 0.5
-      const cy0 = rH.top + rH.height * 0.5
-      const cx1 = rN.left + rN.width * 0.5
-      const cy1 = rN.top + rN.height * 0.5
+      // 4) Leg 2: Scene 2 (#naming) -> Scene 3 (#purpose)
+      if (sy < leg2End) {
+        const t2 = Math.max(0, Math.min(1, (sy - leg2Start) / Math.max(120, leg2End - leg2Start)))
+        const s2 = quintic(t2)
 
-      const cx = cx0 + (cx1 - cx0) * s
-      const cy = cy0 + (cy1 - cy0) * s - Math.sin(s * Math.PI) * 18
-      const size = rH.width + (rN.width - rH.width) * s
+        const cx2 = rN.left + rN.width * 0.5
+        const cy2 = rN.top + rN.height * 0.5
+        const cx3 = rP.left + rP.width * 0.5
+        const cy3 = rP.top + rP.height * 0.5
 
+        // Gentle inward arc toward center stage while descending to Scene 3's upper-right dock
+        const cx = cx2 + (cx3 - cx2) * s2 - Math.sin(s2 * Math.PI) * 42
+        const cy = cy2 + (cy3 - cy2) * s2
+        const size = rN.width + (rP.width - rN.width) * s2
+
+        heroArt.style.opacity = '0'
+        if (heroRing) heroRing.style.opacity = '0'
+        namingMark.style.opacity = '0'
+        if (namingCap) namingCap.style.opacity = Math.max(0, 1 - s2 * 4).toFixed(3)
+        purposeMark.style.opacity = '0'
+        if (purposeCap) purposeCap.style.opacity = Math.max(0, Math.min(1, (s2 - 0.65) / 0.35)).toFixed(3)
+
+        if (wnameRef.current) wnameRef.current.style.opacity = Math.max(0, 1 - s2 * 1.45).toFixed(3)
+        if (hiRef.current) hiRef.current.style.opacity = '0'
+        if (teRef.current) teRef.current.style.opacity = '0'
+        if (descRef.current) descRef.current.style.opacity = '0'
+        if (dialRef.current) dialRef.current.style.opacity = '1'
+        if (auraRef.current) auraRef.current.style.opacity = '1'
+
+        placeBridge(cx, cy, size, 0.94)
+        return
+      }
+
+      // 5) Settled inside Scene 3 (#purpose) and below
+      hideBridge()
       heroArt.style.opacity = '0'
-      if (heroRing) heroRing.style.opacity = Math.max(0, 1 - s * 1.6).toFixed(3)
+      if (heroRing) heroRing.style.opacity = '0'
       namingMark.style.opacity = '0'
-
-      // Carry whichever script the hero was showing, easing to the wordmark by landing.
-      const beat = heroEl.dataset.beat || 'en'
-      const scriptOn = beat === 'en' ? 0 : Math.max(0, 1 - s * 1.4)
-      if (wnameRef.current) wnameRef.current.style.opacity = (1 - scriptOn).toFixed(3)
-      if (hiRef.current) hiRef.current.style.opacity = beat === 'hi' ? scriptOn.toFixed(3) : '0'
-      if (teRef.current) teRef.current.style.opacity = beat === 'te' ? scriptOn.toFixed(3) : '0'
-
-      // Transform-only flight: the bridge is laid out ONCE at the larger of the two
-      // sizes and only scaled down, so a scroll frame never re-lays-out, re-masks or
-      // re-blurs anything — it just moves a composited layer (no sub-pixel snapping).
-      const base = Math.round(Math.max(rH.width, rN.width))
-      if (base !== baseW) {
-        baseW = base
-        bridge.style.width = `${base}px`
-        bridge.style.height = `${(base * (1007 / 1020)).toFixed(2)}px`
-      }
-      const k = size / baseW
-      bridge.style.visibility = 'visible'
-      bridge.style.opacity = '1'
-      bridge.style.transform = `translate3d(${(cx - size * 0.5).toFixed(2)}px, ${(cy - size * (1007 / 1020) * 0.5).toFixed(2)}px, 0) scale(${k.toFixed(5)})`
-
-      if (descRef.current) {
-        descRef.current.style.opacity = Math.max(0, 1 - s * 1.45).toFixed(3)
-      }
-      if (dialRef.current) {
-        dialRef.current.style.opacity = Math.min(1, s * 1.35).toFixed(3)
-      }
-      if (auraRef.current) {
-        // starts from nothing, so the hand-over from the hero shows no halo pop
-        auraRef.current.style.opacity = s.toFixed(3)
-      }
+      if (namingCap) namingCap.style.opacity = '0'
+      purposeMark.style.opacity = '0.94'
+      if (purposeCap) purposeCap.style.opacity = '1'
     }
 
     let raf = 0
@@ -149,7 +234,7 @@ export default function HeroToNamingBridge() {
   }, [reduce])
 
   return (
-    <div ref={bridgeRef} className="hero-naming-bridge" aria-hidden="true">
+    <div ref={bridgeRef} className="hero-naming-bridge" style={foilSync} aria-hidden="true">
       <div ref={auraRef} className="travelling-aura" style={{ opacity: 0 }} />
 
       <div ref={dialRef} className="pa-layer" style={{ opacity: 0, pointerEvents: 'none' }}>
