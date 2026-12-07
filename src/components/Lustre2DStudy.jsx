@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { LUX_EASE } from './MotionPrimitives.jsx'
 import PaintArc from './PaintArc.jsx'
 
 const VARIANTS = [
@@ -9,10 +10,16 @@ const VARIANTS = [
 ]
 
 export default function Lustre2DStudy() {
+  const reduce = useReducedMotion()
   const [variant, setVariant] = useState('lockup')
   const [light, setLight] = useState('candle')
   const [replayKey, setReplayKey] = useState(0)
+  const [strokeArmed, setStrokeArmed] = useState(false)
   const [sheen, setSheen] = useState({ x: 52, y: 38 })
+
+  useEffect(() => {
+    setStrokeArmed(false)
+  }, [variant])
 
   const handleMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -22,7 +29,7 @@ export default function Lustre2DStudy() {
   }
 
   return (
-    <div className="lustre-2d-shell" onPointerMove={handleMove} data-cursor="SHEEN 2D">
+    <div className="lustre-2d-shell" onPointerMove={handleMove} data-cursor="Sheen 2D">
       {/* Flat 2D specularity sheen layer following cursor */}
       <div
         className="lustre-2d-raking-light"
@@ -42,6 +49,8 @@ export default function Lustre2DStudy() {
             <button
               key={v.id}
               type="button"
+              role="tab"
+              aria-selected={variant === v.id}
               className={`chip-tab ${variant === v.id ? 'on' : ''}`}
               onClick={() => setVariant(v.id)}
             >
@@ -62,14 +71,19 @@ export default function Lustre2DStudy() {
           <button
             type="button"
             className="pill-btn"
-            onClick={() => setReplayKey((k) => k + 1)}
+            disabled={variant === 'word'}
+            style={variant === 'word' ? { opacity: 0.42, cursor: 'not-allowed' } : undefined}
+            onClick={() => {
+              setStrokeArmed(true)
+              setReplayKey((k) => k + 1)
+            }}
           >
-            Replay Stroke
+            Preview Stroke
           </button>
         </div>
       </div>
 
-      {/* Pure 2D Centered Mark Artwork — Dock target for Scene 05 -> Scene 06 merge */}
+      {/* Pure 2D Centered Mark Artwork — Dock target for Scene 06 -> Scene 07 merge */}
       <div className="lustre-2d-canvas">
         <div
           id="mark-stage-dock"
@@ -82,32 +96,43 @@ export default function Lustre2DStudy() {
           }}
         >
           <div id="mark-docked-mark" className="pa-layer" style={{ transition: 'opacity 0.2s ease' }}>
-            {variant === 'lockup' && (
-              <>
-                <PaintArc delay={0.1} replayKey={replayKey} />
-                <div className="pa-inner-fit">
-                  <div className="mask-el m-wname lus-surface" />
-                </div>
-                <div className="pa-inner-fit">
-                  <div className="mask-el m-desc lus-surface" />
-                </div>
-              </>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={variant}
+                className="pa-layer"
+                initial={reduce ? false : { opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduce ? undefined : { opacity: 0, scale: 0.985 }}
+                transition={{ duration: 0.34, ease: LUX_EASE }}
+              >
+                {variant === 'lockup' && (
+                  <>
+                    <PaintArc delay={0.1} replayKey={replayKey} still={!strokeArmed} foilStatic />
+                    <div className="pa-inner-fit">
+                      <div className="mask-el m-wname lus-surface foil-static" />
+                    </div>
+                    <div className="pa-inner-fit">
+                      <div className="mask-el m-desc lus-surface foil-static" />
+                    </div>
+                  </>
+                )}
 
-            {variant === 'arc' && <PaintArc delay={0.1} replayKey={replayKey} />}
+                {variant === 'arc' && <PaintArc delay={0.1} replayKey={replayKey} still={!strokeArmed} foilStatic />}
 
-            {variant === 'word' && (
-              <div className="pa-layer" style={{ display: 'grid', placeItems: 'center' }}>
-                <div className="mask-el m-word lus-surface" style={{ width: '92%', height: '92%' }} />
-              </div>
-            )}
+                {variant === 'word' && (
+                  <div className="pa-layer" style={{ display: 'grid', placeItems: 'center' }}>
+                    <div className="mask-el m-word lus-surface foil-static" style={{ width: '92%', height: '92%' }} />
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>
 
       <div className="lustre-2d-footer">
-        <span>2D Foil &amp; Brushstroke Study</span>
-        <span>Move cursor across plane to preview grazing light</span>
+        <span>2D Foil &amp; Geometry Study</span>
+        <span>Calm inspection · move cursor across plane to preview grazing light</span>
       </div>
     </div>
   )

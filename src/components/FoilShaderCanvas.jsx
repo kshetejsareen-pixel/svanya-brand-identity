@@ -54,7 +54,7 @@ const FRAG = /* glsl */ `
 
     float t = uTime * 0.14 + uScroll * 1.8;
     float distMouse = length(p - m);
-    float mouseRipple = exp(-distMouse * 3.2) * 0.35;
+    float mouseRipple = exp(-distMouse * 2.15) * 0.30 * smoothstep(0.75, 0.0, distMouse);
 
     vec2 q = vec2(
       fbm(p * 1.9 + vec2(t * 0.4, -t * 0.25)),
@@ -72,14 +72,15 @@ const FRAG = /* glsl */ `
     vec3 brightGold = vec3(0.89, 0.76, 0.41);
 
     vec3 col = obsidian;
+
     // Subtle oxblood undertone shifting with scroll chapter
     float oxWave = smoothstep(0.35, 0.75, sin(uScroll * 6.283 + p.y * 2.2) * 0.5 + 0.5);
-    col = mix(col, oxblood, oxWave * 0.22 * (1.0 - ridge));
+    col = mix(col, oxblood, oxWave * 0.16 * (1.0 - ridge));
 
-    // Gold caustic silk
-    col = mix(col, antiqueGold, ridge * 0.19);
-    col += brightGold * fineSheen * 0.09;
-    col += brightGold * mouseRipple * 0.14;
+    // Unified A4 + Dust caustic silk & wide feathered pointer ripple
+    col = mix(col, antiqueGold, ridge * 0.135);
+    col += brightGold * fineSheen * 0.055;
+    col += brightGold * mouseRipple * 0.095;
 
     // Gentle edge vignette
     float vig = smoothstep(1.25, 0.28, length(p));
@@ -104,7 +105,7 @@ export default function FoilShaderCanvas() {
       return
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35))
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -132,20 +133,20 @@ export default function FoilShaderCanvas() {
     const resize = () => {
       const w = window.innerWidth
       const h = window.innerHeight
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35))
       renderer.setSize(w, h, false)
       uniforms.uRes.value.set(w, h)
+      if (reduce) renderStatic()
     }
 
     const targetMouse = { x: 0.5, y: 0.5 }
+    let simTime = 0
+    let prevScrollY = window.scrollY
 
     const onMove = (e) => {
       targetMouse.x = e.clientX / Math.max(window.innerWidth, 1)
       targetMouse.y = 1 - e.clientY / Math.max(window.innerHeight, 1)
     }
-
-    resize()
-    window.addEventListener('resize', resize)
-    window.addEventListener('pointermove', onMove, { passive: true })
 
     // Document height is cached (read on resize only): reading scrollHeight inside the
     // frame loop forced a synchronous layout on every frame the page had pending changes.
@@ -157,29 +158,70 @@ export default function FoilShaderCanvas() {
     const docRO = new ResizeObserver(measureDoc)
     docRO.observe(document.body)
 
-    const clock = new THREE.Clock()
-    let raf = 0
-
-    const tick = () => {
-      const t = clock.getElapsedTime()
-
-      uniforms.uTime.value = reduce ? 0.5 : t
+    const renderStatic = () => {
+      uniforms.uTime.value = 0.5
       uniforms.uScroll.value = window.scrollY / maxDoc
       uniforms.uVel.value = 0
+      renderer.render(scene, camera)
+    }
+
+    let raf = 0
+    let lastTime = performance.now()
+
+    const tick = (now) => {
+      raf = 0
+      if (document.hidden) return
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      lastTime = now
+      simTime += dt
+
+      const sy = window.scrollY
+      const velTarget = Math.max(-1.4, Math.min(1.4, ((sy - prevScrollY) / (dt * 1000)) * 0.55))
+      prevScrollY = sy
+
+      uniforms.uTime.value = reduce ? 0.5 : simTime
+      uniforms.uScroll.value = sy / maxDoc
+      uniforms.uVel.value += (velTarget - uniforms.uVel.value) * 0.12
       uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.07
       uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.07
 
       renderer.render(scene, camera)
-      if (!reduce) raf = requestAnimationFrame(tick)
+      if (!reduce && !document.hidden) {
+        raf = requestAnimationFrame(tick)
+      }
     }
 
-    tick()
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (raf) {
+          cancelAnimationFrame(raf)
+          raf = 0
+        }
+      } else if (!reduce && !raf) {
+        lastTime = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.addEventListener('visibilitychange', onVisibility)
+
+    if (reduce) {
+      renderStatic()
+    } else if (!document.hidden) {
+      lastTime = performance.now()
+      raf = requestAnimationFrame(tick)
+    }
 
     return () => {
       cancelAnimationFrame(raf)
       docRO.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('visibilitychange', onVisibility)
       quad.geometry.dispose()
       mat.dispose()
       renderer.dispose()

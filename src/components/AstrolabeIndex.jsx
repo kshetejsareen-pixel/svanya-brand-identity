@@ -1,12 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { CHAPTERS } from '../data/brandData.js'
 import { LUX_EASE } from './MotionPrimitives.jsx'
+import { useOrbitSync } from './foilSync.js'
 
 export default function AstrolabeIndex({ activeChapter, onJump }) {
   const [dialOpen, setDialOpen] = useState(false)
+  const stripRef = useRef(null)
+  const modalOrbitRef = useRef(null)
   const { scrollYProgress } = useScroll()
   const dialRotate = useTransform(scrollYProgress, [0, 1], [0, 360])
+
+  useEffect(() => {
+    const strip = stripRef.current
+    if (!strip) return
+    const activeEl = strip.querySelector(`[data-chap="${activeChapter}"]`)
+    if (activeEl && strip.scrollWidth > strip.clientWidth) {
+      activeEl.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+    }
+  }, [activeChapter])
 
   useEffect(() => {
     if (!dialOpen) return
@@ -18,6 +30,7 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
   }, [dialOpen])
 
   const reduce = useReducedMotion()
+  useOrbitSync(modalOrbitRef, !reduce && dialOpen, dialOpen)
 
   const handleSelect = (id) => {
     setDialOpen(false)
@@ -32,7 +45,7 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
           type="button"
           className={`astrolabe-trigger ${dialOpen ? 'open' : ''}`}
           onClick={() => setDialOpen((v) => !v)}
-          data-cursor="ASTROLABE"
+          data-cursor="Astrolabe"
           title="Open the index"
           aria-label="Open the index"
         >
@@ -49,13 +62,14 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
 
         <div className="astrolabe-rail-divider" />
 
-        <div className="astrolabe-chapters-strip">
+        <div ref={stripRef} className="astrolabe-chapters-strip">
           {CHAPTERS.map((ch) => {
             const isOn = activeChapter === ch.id
             return (
               <button
                 key={ch.id}
                 type="button"
+                data-chap={ch.id}
                 className={`astrolabe-chap-btn ${isOn ? 'on' : ''}`}
                 onClick={() => handleSelect(ch.id)}
               >
@@ -115,24 +129,30 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
                 })}
               </svg>
 
-              {/* The orbit ring turns continuously, exactly like the hero's (one turn every 110s) */}
-              <motion.svg
+              {/* The orbit ring turns continuously, phase-locked across the site */}
+              <svg
+                ref={modalOrbitRef}
                 viewBox="0 0 700 700"
-                className="astrolabe-modal-svg"
+                className="astrolabe-modal-svg docked-dial-cw"
                 aria-hidden="true"
-                animate={reduce ? undefined : { rotate: 360 }}
-                transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
               >
                 <defs>
-                  <path id="modal-orbit-txt" d="M 350,350 m -240,0 a 240,240 0 1,1 480,0 a 240,240 0 1,1 -480,0" />
+                  <path id="modal-orbit-txt" d="M 588.69 324.91 A 240 240 0 1 1 491.07 155.84" />
                 </defs>
-                <circle cx="350" cy="350" r="262" fill="none" stroke="rgba(212, 175, 55,0.26)" strokeWidth="1" strokeDasharray="2 8" />
-                <text fill="rgba(227,196,106,0.58)" fontSize="12" letterSpacing="4.6">
-                  <textPath href="#modal-orbit-txt">
-                    SVANYA BRAND IDENTITY INDEX · MODERN INDIAN KITCHEN · HOTEL SVN LAKE PALACE · VIZIANAGARAM ·
+                <path
+                  d="M 610.56 322.61 A 262 262 0 1 1 504.00 138.04"
+                  fill="none"
+                  stroke="rgba(212, 175, 55, 0.26)"
+                  strokeWidth="1"
+                  strokeDasharray="2 8"
+                  strokeLinecap="round"
+                />
+                <text fill="rgba(227,196,106,0.58)" fontSize="13.5" letterSpacing="4.0">
+                  <textPath href="#modal-orbit-txt" startOffset="50%" textAnchor="middle">
+                    Svanya Brand Identity Index · Modern Indian Kitchen · Hotel SVN Lake Palace · Vizianagaram
                   </textPath>
                 </text>
-              </motion.svg>
+              </svg>
 
               {/* Center Open Mark + Active Chapter */}
               <div className="astrolabe-modal-center">

@@ -2,34 +2,40 @@ export const CHAPTERS = [
   { id: 'opening', label: 'Home', full: 'The Opening' },
   { id: 'naming', label: 'The Name', full: 'Pronunciation & Philosophy' },
   { id: 'roots', label: 'The Roots', full: 'Coining · Hotel SVN Lake Palace' },
+  { id: 'context', label: 'Design Ethos', full: 'Design Philosophy · Physical to Digital' },
   { id: 'purpose', label: 'Purpose', full: 'Purpose, Mission & Vision' },
   { id: 'positioning', label: 'Positioning', full: 'Market Position' },
   { id: 'mark', label: 'The Mark', full: 'The Open Mark' },
-  { id: 'context', label: 'The Room', full: 'Materials & Entrance' },
   { id: 'colour', label: 'Colour', full: 'Colour System' },
   { id: 'typography', label: 'Type', full: 'Typography' },
-  { id: 'collateral', label: 'Collateral', full: 'Patterns & Collateral' },
-  { id: 'uniforms', label: 'Uniforms', full: 'Uniforms & Menus' },
-  { id: 'brand-world', label: 'Brand World', full: 'The Svanya Brand World' },
-  { id: 'close', label: 'Stewardship', full: 'The Drift Test' },
+  { id: 'brand-world', label: 'Brand World', full: 'The Living Brand World' },
+  { id: 'close', label: 'Finale', full: 'Stewardship & Opening Night' },
 ];
 
 export const STRATEGY_PILLARS = [
   {
     key: 'purpose',
-    word: 'PURPOSE',
+    word: 'Purpose',
     movement: 'Movement I · Adagio',
     eyebrow: 'Purpose — Why We Exist',
+    questionLabel: 'First Principle · Purpose',
+    question: 'Why does this house need to exist?',
+    questionFraming: 'Before a menu could be written, the town needed a reason to stay at home rather than travel away for ambitious food.',
+    answerLabel: 'Answer · Why We Exist',
     headline: 'Serve Vizianagaram dishes it has never tasted before — and lead the city’s shift.',
-    lead: 'Grounded in twenty years of Hotel SVN Lake Palace trust (est. 2007), Svanya exists to introduce flavours, fire methods, and plates never before served in Vizianagaram — shifting what a hometown table can aspire to.',
+    lead: 'Grounded in twenty years of Hotel SVN Lake Palace trust, Svanya exists to introduce flavours, fire methods, and plates never before served in Vizianagaram — shifting what a hometown table can aspire to.',
     elaboration: 'For decades, guests saved ambitious dining for trips out of town. Svanya opens its doors as the city’s culinary vanguard: familiar warmth in hospitality paired with inventive modern Indian plates, smoke reductions, and ingredient pairings being plated in Vizianagaram for the very first time.',
-    measures: ['First-In-City Dishes', '20-Year SVN Trust (Est. 2007)', 'Leading Cultural Shift'],
+    measures: ['First-In-City Dishes', '20-Year SVN House Trust', 'Leading Cultural Shift'],
   },
   {
     key: 'mission',
-    word: 'MISSION',
+    word: 'Mission',
     movement: 'Movement II · Andante',
     eyebrow: 'Mission — How We Serve Daily',
+    questionLabel: 'First Principle · Mission',
+    question: 'How do we earn trust at every table, every night?',
+    questionFraming: 'Pioneering dishes only belong in a city when the dining room makes unfamiliar flavours feel welcoming, paced, and steady.',
+    answerLabel: 'Answer · Daily Discipline',
     headline: 'Fire unfamiliar flavours cleanly. Pace every table with care. Finish unforgettable.',
     lead: 'Calibrated intentionally to eighty-four covers around an open-fire kitchen, house botanical pours, and a dedicated dessert room built to make unfamiliar plates feel welcoming from bite one.',
     elaboration: 'Pioneering food succeeds only when guests trust the room serving it. By firing dishes transparently inside an unhurried eighty-four-cover floor, every course arrives cleanly explained, evenly paced, and anchored by a closing dessert course worthy of a return trip alone.',
@@ -37,9 +43,13 @@ export const STRATEGY_PILLARS = [
   },
   {
     key: 'vision',
-    word: 'VISION',
+    word: 'Vision',
     movement: 'Movement III · Crescendo',
     eyebrow: 'Vision — Where It Travels',
+    questionLabel: 'First Principle · Vision',
+    question: 'Where does Vizianagaram’s table travel next?',
+    questionFraming: 'Once a hometown experiences what craft tastes like at home, expectations shift permanently for every city room that follows.',
+    answerLabel: 'Answer · Long Horizon',
     headline: 'Turn one city’s culinary first into coastal Andhra’s benchmark table.',
     lead: 'Codified from day one — in brass gauges, band-collar cuts, and service rituals — to scale effortlessly from Vizianagaram into Kakinada, Srikakulam, and beyond without diluting our pioneer spirit.',
     elaboration: 'When a city experiences food it never thought possible at home, standards rise permanently. Locking every physical specification in this identity system ensures each future Svanya kitchen steps onto stage leading its city from evening one.',
@@ -52,46 +62,72 @@ export const HERO_QUESTIONS = [
     id: 'A',
     tag: 'Primary · Everyday Choice',
     question: '“Where can we eat really well tonight?”',
-    note: 'Owns the city’s default answer for a proper meal out — even without a special occasion.',
+    note: 'Owns the city’s default answer for a proper meal out — even on a Tuesday with no milestone to celebrate.',
+    detail: 'For years, Vizianagaram saved ambitious Indian cooking for weddings or out-of-town trips. Svanya reclaims the ordinary weeknight dinner: an intimate eighty-four-cover room where coastal warmth meets live-hearth depth, calibrated so guests return out of habit rather than occasion.',
+    proofs: ['82–84 Calibrated Covers', 'Weeknight & Celebration Range', 'Consistent House Craft'],
   },
   {
     id: 'B',
     tag: 'Theatre · The Open Kitchen',
     question: '“Where can we watch food being fired live?”',
-    note: 'Foregrounds open-fire cooking and honest kitchen transparency inside the dining room.',
+    note: 'Places open-fire cooking, tandoor embers, and tawa finishing directly inside the room’s visual gravity.',
+    detail: 'Rather than hiding craft behind swinging kitchen doors, guests watch flatbreads blister, spices temper in browned ghee, and smoke reductions finish to order. Every course carries the aroma, cadence, and reassurance of a brigade working in plain sight at 3000K candlelight.',
+    proofs: ['Visible Open-Fire Hearth', 'Made-To-Order Finishing', 'Direct Chef-To-Table Pace'],
   },
   {
     id: 'C',
     tag: 'Finale · Dedicated Last Course',
     question: '“Where do we go for dessert?”',
-    note: 'Captures clear city whitespace — turning the final course into a destination habit.',
+    note: 'Captures untouched city whitespace — turning the final course into a standalone late-evening ritual.',
+    detail: 'Most dining rooms treat sweets as an afterthought at the bottom of the bill. Svanya builds a dedicated dessert room and finishing repertoire plated to order, giving the city a poised post-dinner destination worth crossing town for even after eating elsewhere.',
+    proofs: ['Dedicated Dessert Room', 'Plated-To-Order Finishes', 'Late-Evening Habit'],
   },
 ];
 
 export const PERSONALITY_TRAITS = [
   {
-    title: 'Assured',
-    anti: 'Never showy',
-    desc: 'Two decades of kitchen confidence without raising our voice.',
-    rule: 'Say it once. Drop every spare word.',
+    title: 'Confident',
+    anti: 'Never loud',
+    desc: 'Speak calmly and simply. Good food does not need big claims or exclamation marks.',
+    rule: 'Rule · Use short, plain sentences with zero exclamation marks.',
+    examples: [
+      { context: 'Menu line', line: '“24-hour black dal, slow-cooked over charcoal with white butter.”' },
+      { context: 'Table booking', line: '“Your table is booked for 8:00 pm. Call us anytime if your plans change.”' },
+      { context: 'Door sign', line: '“Doors open at 6:00 pm. Live grill starts at 7:00 pm.”' },
+    ],
   },
   {
     title: 'Warm',
-    anti: 'Never over-familiar',
-    desc: 'Low light, steady hospitality, genuine welcome at every table.',
-    rule: 'Name the ingredient, fire, or craft.',
+    anti: 'Never stiff',
+    desc: 'Make every guest feel looked after like family, while keeping a respectful tone.',
+    rule: 'Rule · Greet guests warmly and guide them gently through the room.',
+    examples: [
+      { context: 'At the door', line: '“Good evening, welcome to Svanya. Would you like a table near the live kitchen or a quieter corner?”' },
+      { context: 'Helping a guest order', line: '“The malai broccoli is roasted in our clay tandoor and topped with toasted almonds.”' },
+      { context: 'Dessert invite', line: '“Whenever you are ready, we make warm jaggery tarts fresh to order.”' },
+    ],
   },
   {
     title: 'Generous',
-    anti: 'Never excessive',
-    desc: 'Abundance on the table without theatrics or waste.',
-    rule: 'Speak as hosts: “we” and “you”.',
+    anti: 'Never wasteful',
+    desc: 'Give guests comfort and care at the table without pushing extra dishes.',
+    rule: 'Rule · Speak like a caring host using “we” and “you”.',
+    examples: [
+      { context: 'Bread service', line: '“We will send hot butter kulchas fresh from the tandoor as your curries arrive.”' },
+      { context: 'Helping a group', line: '“For four people, two starters and two mains are plenty — and leave a little space for dessert.”' },
+      { context: 'Takeaway note', line: '“Packed carefully so your breads stay crisp. Best eaten within the hour.”' },
+    ],
   },
   {
-    title: 'Exact',
-    anti: 'Never fussy',
-    desc: 'Same dish, same standard, every single service.',
-    rule: 'Zero exclamation marks or promotional noise.',
+    title: 'Clear',
+    anti: 'Never vague',
+    desc: 'Give honest timings, ingredients, and prices so guests never have to guess.',
+    rule: 'Rule · Share exact times, spice notes, and clear bill details upfront.',
+    examples: [
+      { context: 'Allergy check', line: '“This cashew gravy has no dairy. We can also roast your rotis in olive oil instead of ghee.”' },
+      { context: 'Cooking time', line: '“The dum biryani takes twenty-two minutes to cook fresh. Should we start it for you now?”' },
+      { context: 'Bill folder', line: '“Four guests · Table 12 · All taxes and service shown clearly.”' },
+    ],
   },
 ];
 
@@ -102,7 +138,7 @@ export const MARK_PARTS = [
     title: 'The Arc',
     subtitle: 'One brush pass',
     maskFilter: [1, 0.14, 0.14],
-    pin: { x: 18, y: 80, dir: 'r', label: 'One loaded brush pass' },
+    pin: { x: 24, y: 89, dir: 'br', label: 'One loaded brush pass' },
     copy: 'Heavy where the bristle lands, dry and feathered where it lifts — real hand pressure built into the mark.',
     rules: [
       'Always place the supplied artwork file.',
@@ -155,12 +191,79 @@ export const MARK_PARTS = [
 ];
 
 export const ROOM_SURFACES = [
-  { img: './img/r-lobby.jpg', tone: 'Black', hex: '#0B0B0B', room: 'Fluted Timber', note: 'Charcoal-black screens and shadow reveals.' },
+  { img: './img/r-lobby.jpg', zoom: 2.35, focus: '8% 18%', tone: 'Black', hex: '#0B0B0B', room: 'Fluted Wall Panelling', note: 'Charcoal timber fluting & brass framing the billing station.' },
   { img: './img/r-sculpt.jpg', tone: 'Gold', hex: '#C9A227', room: 'Patinated Brass', note: 'Sculptural light-catching centerpiece.' },
   { img: './img/r-hall.jpg', tone: 'Bone', hex: '#ECE5D8', room: 'Limestone & Linen', note: 'Warm plaster surfaces and table napery.' },
   { img: './img/r-pdr.jpg', tone: 'Oxblood', hex: '#470204', room: 'Private Dining', note: 'Deep wine-red lacquered enclosure.' },
   { img: './img/r-brass.jpg', tone: 'Brass', hex: '#A8845A', room: 'Fretwork Screens', note: 'Warm bronze-brass dividers and bases.' },
   { img: './img/r-seat2.jpg', tone: 'Cognac', hex: '#8A5327', room: 'Saddle Leather', note: 'Cognac stitched banquettes.' },
+];
+
+export const DESIGN_PHILOSOPHY_PILLARS = [
+  {
+    num: '01 · The Client Brief',
+    title: 'Ready interior architecture',
+    body: 'Svanya came to us with completed dining room layouts and 3D interior renders — the room already had its fluted timber, brushed brass, warm limestone, and leather.',
+  },
+  {
+    num: '02 · Studio Ideology',
+    title: 'Physical to digital handshake',
+    body: 'We believe the physical room and the digital screen must shake hands cleanly — sharing one tone, weight, and restraint rather than behaving like two separate brands.',
+  },
+  {
+    num: '03 · Touchpoint Continuity',
+    title: 'One house everywhere',
+    body: 'From backlit doorway flutes and stitched banquettes to menu typography, brigade collars, and screens, the guest experiences the same Svanya at every point of contact.',
+  },
+];
+
+export const HANDSHAKE_BRIDGES = [
+  {
+    id: 'timber',
+    label: 'Fluted Panelling',
+    tones: ['Black'],
+    img: './img/r-lobby.jpg',
+    thumbZoom: 2.35,
+    thumbFocus: '8% 18%',
+    surface: 'Billing Counter Panelling',
+    hex: '#0B0B0B',
+    physical: 'Vertical charcoal-black timber fluting and brushed-brass inlays framing the billing counter and interior screens.',
+    tactile: '50% Jet Black menu boards, PU leather table mats, heavyweight black linen napkins, and crisp matte bill jackets.',
+    digital: 'True matte jet-black ground (#000000) with subtle architectural grain, low-glare reading contrast, and zero grey wash.',
+  },
+  {
+    id: 'brass',
+    label: '3000K Brass & Foil',
+    tones: ['Gold', 'Brass'],
+    img: './img/r-sculpt.jpg',
+    surface: 'Brushed Brass & Fretwork',
+    hex: '#C9A227',
+    physical: 'Halo-lit 3000K entrance signage, patinated centerpiece sculpture, and pierced bronze-brass fretwork screens.',
+    tactile: 'Hot-stamped Champagne Gold foil lockups, engraved brigade collar bars, pierced coaster medallions, and hairline dividers.',
+    digital: 'Interactive specular foil shimmer, cusped diamond hairlines, and P01 fretwork light sweeps across every surface.',
+  },
+  {
+    id: 'limestone',
+    label: 'Limestone & Linen',
+    tones: ['Bone'],
+    img: './img/r-hall.jpg',
+    surface: 'Warm Plaster & Napery',
+    hex: '#ECE5D8',
+    physical: 'Hand-trowelled warm limestone plaster across the main dining hall paired with soft candlelight table napery.',
+    tactile: 'Raw cotton menu leaves, blind-debossed paper stock, and high-legibility Cormorant & Hanken ink set for candlelight.',
+    digital: 'Warm Bone (#ECE5D8) primary reading ink calibrated to stay calm on black grounds without harsh pure-white glare.',
+  },
+  {
+    id: 'lacquer',
+    label: 'Oxblood & Cognac',
+    tones: ['Oxblood', 'Cognac'],
+    img: './img/r-pdr.jpg',
+    surface: 'Private Dining & Leather',
+    hex: '#470204',
+    physical: 'Deep wine-red lacquered enclosure in the private dining alcove paired with hand-stitched cognac saddle-leather banquettes.',
+    tactile: 'Reserve cocktail list covers, wax and ribbon seals, leather napkin rings, and stitched bill-jacket spines.',
+    digital: 'Scarce 10% Burgundy (#390517) and warm umber chapter atmospheres reserved strictly for bar, reserve, and private dining accents.',
+  },
 ];
 
 // Colour Management System — five approved brand tones ordered strictly highest usage first.
@@ -178,140 +281,10 @@ export const TYPE_ON_DARK = { name: 'Warm White', hex: '#ECE5D8' };
 export const TYPE_ROLES = [
   { num: 'A', role: 'Headline', size: '48–120 pt', spec: 'The Seasons Light · −10', sample: 'Welcome to Svanya', cls: 'headline' },
   { num: 'B', role: 'Subhead', size: '28–36 pt', spec: 'The Seasons Light · 0', sample: 'The Dining Room', cls: 'subhead' },
-  { num: 'C', role: 'Label', size: '8–10 pt', spec: 'Hanken Medium · +120', sample: 'RESERVATIONS · PRIVATE DINING', cls: 'label' },
+  { num: 'C', role: 'Label', size: '8–10 pt', spec: 'Hanken Medium · +120', sample: 'Reservations · Private Dining', cls: 'label' },
   { num: 'D', role: 'Voice Line', size: '20–28 pt', spec: 'The Seasons Italic · 1 max', sample: 'The kitchen keeps its promise.', cls: 'voice' },
   { num: 'E', role: 'Body', size: '9–11 pt', spec: 'Hanken Regular · 160%', sample: 'Set for effortless candlelight reading across menus and table notes.', cls: 'body-sample' },
   { num: 'F', role: 'Detail', size: '9–10 pt', spec: 'Hanken Medium · tabular', sample: 'Table 12 · 4 Guests · ₹2,650', cls: 'detail' },
-];
-
-export const COLLATERAL_PIECES = [
-  {
-    id: 'table-mats',
-    num: 'Table',
-    name: 'Table Mats',
-    spec: '450 × 300 mm · PU leather',
-    note: 'First surface beneath the guest charger.',
-    options: [
-      { code: 'A', title: 'Halo Ring', desc: 'Centred ring framing the plate.', img: './img/c-mat-a.jpg' },
-      { code: 'B', title: 'Gilt Border', desc: 'Fine inset gold rule.', img: './img/c-mat-b.jpg' },
-      { code: 'C', title: 'Partial Arc', desc: 'Cropped arc across one corner.', img: './img/c-mat-c.jpg' },
-    ],
-  },
-  {
-    id: 'napkins',
-    num: 'Linen',
-    name: 'Napkins',
-    spec: 'Black linen · bespoke ring',
-    note: 'Heavyweight black linen with brass or leather ring.',
-    options: [
-      { code: 'A', title: 'Arc Corner', desc: 'Embroidered arc; polished brass ring.', img: './img/c-nap-a.jpg' },
-      { code: 'B', title: 'Fretwork Border', desc: 'P01 border; leather ring.', img: './img/c-nap-b.jpg' },
-      { code: 'C', title: 'Lattice Ring', desc: 'Plain linen; pierced lattice ring.', img: './img/c-nap-c.jpg' },
-    ],
-  },
-  {
-    id: 'coasters',
-    num: 'Bar',
-    name: 'Coasters',
-    spec: 'Ø 100 mm / 100 mm square',
-    note: 'Weighted bar coasters.',
-    options: [
-      { code: 'A', title: 'Arc Edge', desc: 'Arc tracing the rim.', img: './img/c-coa-a.jpg' },
-      { code: 'B', title: 'Fretwork Square', desc: 'P01 repeat in gold foil.', img: './img/c-coa-b.jpg' },
-      { code: 'C', title: 'Lattice Medallion', desc: 'Brushed brass medallion.', img: './img/c-coa-c.jpg' },
-    ],
-  },
-  {
-    id: 'butter-paper',
-    num: 'Bread',
-    name: 'Butter Paper',
-    spec: '350 × 350 mm · greaseproof',
-    note: 'Liners for tandoor breads and small plates.',
-    options: [
-      { code: 'A', title: 'Fretwork All-Over', desc: 'P01 Black 6 C repeat.', img: './img/c-bp-1.jpg' },
-      { code: 'B', title: 'Gold Circle Lattice', desc: 'P02 Metallic 871 C.', img: './img/c-bp-2.jpg' },
-      { code: 'C', title: 'Framed Liner', desc: 'Plain centre with 50 mm band.', img: './img/c-bp-3.jpg' },
-    ],
-  },
-  {
-    id: 'bill-jackets',
-    num: 'Close',
-    name: 'Bill Jackets',
-    spec: '120 × 250 mm closed',
-    note: 'The final object placed on the table.',
-    options: [
-      { code: 'A', title: 'Arc Sweep', desc: 'Foil arc across the cover.', img: './img/c-bill-a.jpg' },
-      { code: 'B', title: 'Fretwork Spine', desc: '24 mm P01 spine band.', img: './img/c-bill-b.jpg' },
-      { code: 'C', title: 'Blind Lattice', desc: 'Uninked debossed lattice.', img: './img/c-bill-c.jpg' },
-    ],
-  },
-  {
-    id: 'name-tags',
-    num: 'Team',
-    name: 'Name Tags',
-    spec: '75 × 25 mm · magnetic',
-    note: 'Worn cleanly on the left chest.',
-    options: [
-      { code: 'A', title: 'Arc Sweep', desc: 'Black anodised aluminium, gold foil.', img: './img/c-tag-a.jpg' },
-      { code: 'B', title: 'Brass Engraved', desc: 'Solid brushed brass.', img: './img/c-tag-b.jpg' },
-      { code: 'C', title: 'Lattice End', desc: 'Black tag, 19 mm lattice edge.', img: './img/c-tag-c.jpg' },
-    ],
-  },
-  {
-    id: 'takeaway',
-    num: 'Carry',
-    name: 'Takeaway',
-    spec: 'Dyed black bag · gold foil',
-    note: 'Carrying Svanya into the city.',
-    options: [
-      { code: 'A', title: 'Partial Arc', desc: 'Arc cropped across front face.', img: './img/c-pk-a.jpg' },
-      { code: 'B', title: 'Side Gussets', desc: 'Quiet front; patterned gussets.', img: './img/c-pk-b.jpg' },
-      { code: 'C', title: 'Front & Back', desc: 'Centred primary mark both sides.', img: './img/c-pk-c.jpg' },
-    ],
-  },
-];
-
-export const UNIFORM_ROLES = {
-  foh: {
-    groupImg: './img/u-foh.jpg',
-    label: 'Front of House',
-    rules: [
-      'One band collar across every role.',
-      'Gold appears strictly at the mark and buttons.',
-      'Gold piping belongs exclusively to the Server.',
-      'Cognac bar-cut apron marks the Bartender.',
-    ],
-    roles: [
-      { name: "Maître d'", detail: 'Band collar jacket', men: './img/u-foh01.jpg', women: './img/u-w-foh01.jpg' },
-      { name: 'Floor Manager', detail: 'Band collar jacket', men: './img/u-foh02.jpg', women: './img/u-w-foh02.jpg' },
-      { name: 'Server', detail: 'Gold piping · waist apron', men: './img/u-foh06.jpg', women: './img/u-w-foh06.jpg' },
-      { name: 'Bartender', detail: 'Cognac bar bib apron', men: './img/u-foh05.jpg', women: './img/u-w-foh05.jpg' },
-    ],
-  },
-  boh: {
-    groupImg: './img/u-boh.jpg',
-    label: 'Back of House',
-    rules: [
-      'Unified band collar across kitchen & dining room.',
-      'Double-breasted black coats for Executive & Sous Chefs.',
-      'Black bib aprons for Commis and Kitchen Stewards.',
-    ],
-    roles: [
-      { name: 'Executive Chef', detail: "Band collar chef's jacket", men: './img/u-boh01.jpg', women: './img/u-w-boh01.jpg' },
-      { name: 'Sous Chef', detail: "Band collar chef's jacket", men: './img/u-boh02.jpg', women: './img/u-w-boh02.jpg' },
-      { name: 'Commis', detail: 'Black bar bib apron', men: './img/u-boh06.jpg', women: './img/u-w-boh06.jpg' },
-      { name: 'Kitchen Steward', detail: 'Black bar bib apron', men: './img/u-boh07.jpg', women: './img/u-w-boh07.jpg' },
-    ],
-  },
-};
-
-export const MENU_SHOWCASE = [
-  { id: 'food-01', kind: 'Food Book', title: 'Cover & Opening', img: './menu/Food---01.png', note: 'Food menu cover.' },
-  { id: 'food-02', kind: 'Food Book', title: 'Plates & Live Grill', img: './menu/Food---02.png', note: 'Hanken prices + The Seasons heads.' },
-  { id: 'bar-01', kind: 'Beverage Book', title: 'Bar Cover', img: './menu/Bar---01.png', note: 'Obsidian ground for bar lighting.' },
-  { id: 'bar-02', kind: 'Beverage Book', title: 'Cocktails & Spirits', img: './menu/Bar---02.png', note: 'Structured beverage ledger.' },
-  { id: 'dir-story', kind: 'Study', title: 'Story Spread', img: './img/m-d1-story.jpg', note: 'Narrative spread.' },
-  { id: 'dir-dum', kind: 'Study', title: 'Dum & Craft', img: './img/m-d4-dum.jpg', note: 'Textural dish framing.' },
 ];
 
 export const DRIFT_TEST_ITEMS = [

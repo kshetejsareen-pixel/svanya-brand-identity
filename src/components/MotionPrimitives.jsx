@@ -7,6 +7,7 @@ import {
   useInView,
   useReducedMotion,
 } from 'framer-motion'
+import { CUSPED_DIAMOND_D, JaliGlareOverlay } from './PatternSystem.jsx'
 
 export const LUX_EASE = [0.22, 1, 0.36, 1]
 export const HERO_EASE = [0.32, 0.72, 0, 1]
@@ -46,7 +47,7 @@ export function Cue({
   )
 }
 
-export function TiltCard({ children, className = '', style = {}, cursor = '', onClick, maxTilt = 7 }) {
+export function TiltCard({ children, className = '', style = {}, cursor = '', onClick, maxTilt = 7, jaliGlare = false }) {
   const cardRef = useRef(null)
   const reduce = useReducedMotion()
   const rx = useMotionValue(0)
@@ -78,6 +79,8 @@ export function TiltCard({ children, className = '', style = {}, cursor = '', on
         perspective: 900,
         rotateX: reduce ? 0 : srx,
         rotateY: reduce ? 0 : sry,
+        '--mx': `${glare.x}%`,
+        '--my': `${glare.y}%`,
         ...style,
       }}
       data-cursor={cursor || undefined}
@@ -91,12 +94,13 @@ export function TiltCard({ children, className = '', style = {}, cursor = '', on
           background: `radial-gradient(320px circle at ${glare.x}% ${glare.y}%, rgba(255, 243, 196, 0.16), transparent 65%)`,
         }}
       />
+      {jaliGlare && <JaliGlareOverlay />}
       {children}
     </motion.div>
   )
 }
 
-export function CurtainImage({ src, alt, className = '', delay = 0 }) {
+export function CurtainImage({ src, alt, className = '', delay = 0, zoom = 1, focus = '50% 50%' }) {
   const reduce = useReducedMotion()
   return (
     <motion.div
@@ -111,8 +115,9 @@ export function CurtainImage({ src, alt, className = '', delay = 0 }) {
         alt={alt}
         loading="lazy"
         decoding="async"
-        initial={reduce ? false : { scale: 1.1 }}
-        whileInView={{ scale: 1 }}
+        style={{ transformOrigin: focus }}
+        initial={reduce ? false : { scale: zoom * 1.08 }}
+        whileInView={{ scale: zoom }}
         viewport={{ once: true, amount: 0.04 }}
         transition={{ duration: 0.95, delay: Math.min(delay, 0.25), ease: LUX_EASE }}
       />
@@ -158,8 +163,29 @@ export function RevealCard({ children, className = '', style = {}, delay = 0, ..
   )
 }
 
-export function GoldHairline({ delay = 0, style = {} }) {
+export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = false }) {
   const reduce = useReducedMotion()
+  if (ornament) {
+    return (
+      <motion.div
+        className="gold-hairline-ornate"
+        initial={reduce ? false : { scaleX: 0, opacity: 0 }}
+        whileInView={{ scaleX: 1, opacity: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.9, delay, ease: LUX_EASE }}
+        style={style}
+        aria-hidden="true"
+      >
+        <span className="gold-hairline-wing is-left" />
+        <svg className="gold-hairline-diamond" width="18" height="18" viewBox="0 0 100 100">
+          <path d={CUSPED_DIAMOND_D} fill="rgba(11, 11, 11, 0.92)" stroke="#D4AF37" strokeWidth="4.8" />
+          <circle cx="50" cy="50" r="6" fill="#E3C46A" />
+        </svg>
+        <span className="gold-hairline-wing is-right" />
+      </motion.div>
+    )
+  }
+
   return (
     <motion.div
       initial={reduce ? false : { scaleX: 0, opacity: 0 }}
@@ -170,7 +196,9 @@ export function GoldHairline({ delay = 0, style = {} }) {
         height: 1,
         width: '100%',
         transformOrigin: 'left center',
-        background: 'linear-gradient(90deg, rgba(227,196,106,0.52), rgba(212, 175, 55,0.18), transparent)',
+        background: flush
+          ? 'linear-gradient(90deg, rgba(227, 196, 106, 0.7), rgba(212, 175, 55, 0.25) 48%, transparent 92%)'
+          : 'linear-gradient(90deg, rgba(227,196,106,0.52), rgba(212, 175, 55,0.18), transparent)',
         ...style,
       }}
       aria-hidden="true"
@@ -178,14 +206,14 @@ export function GoldHairline({ delay = 0, style = {} }) {
   )
 }
 
-export function ScrubbedMarquee({ items, baseVelocity = -42 }) {
+export function ScrubbedMarquee({ items, baseVelocity = -42, className = '' }) {
   const reduce = useReducedMotion()
   const x = useMotionValue(0)
   const trackRef = useRef(null)
 
   useAnimationFrame((_, delta) => {
     if (reduce || !trackRef.current) return
-    const chunkWidth = trackRef.current.scrollWidth / 2
+    const chunkWidth = trackRef.current.scrollWidth / 3
     if (!chunkWidth) return
     let next = x.get() + baseVelocity * (delta / 1000)
     if (next <= -chunkWidth) next += chunkWidth
@@ -194,10 +222,10 @@ export function ScrubbedMarquee({ items, baseVelocity = -42 }) {
   })
 
   return (
-    <div className="marquee-band">
+    <div className={`marquee-band ${className}`.trim()}>
       <motion.div ref={trackRef} className="marquee-track" style={{ x }}>
-        {[0, 1].map((dup) => (
-          <div key={dup} className="marquee-chunk" aria-hidden={dup === 1}>
+        {[0, 1, 2].map((dup) => (
+          <div key={dup} className="marquee-chunk" aria-hidden={dup > 0}>
             {items.map((text, idx) => (
               <span key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: 32 }}>
                 <span>{text}</span>
@@ -211,11 +239,12 @@ export function ScrubbedMarquee({ items, baseVelocity = -42 }) {
   )
 }
 
-export function AnimatedCounter({ to, suffix = '', duration = 1.4 }) {
+export function AnimatedCounter({ to, suffix = '', duration = 0.45 }) {
   const ref = useRef(null)
-  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const inView = useInView(ref, { once: true, amount: 0.05 })
   const reduce = useReducedMotion()
-  const [val, setVal] = useState(reduce ? to : 0)
+  const seed = Math.round(to * 0.85)
+  const [val, setVal] = useState(reduce ? to : seed)
 
   useEffect(() => {
     if (!inView || reduce) {
@@ -227,13 +256,17 @@ export function AnimatedCounter({ to, suffix = '', duration = 1.4 }) {
     const step = (ts) => {
       if (!start) start = ts
       const p = Math.min(1, (ts - start) / (duration * 1000))
-      const eased = 1 - Math.pow(1 - p, 4)
-      setVal(Math.round(to * eased))
-      if (p < 1) raf = requestAnimationFrame(step)
+      if (p >= 0.92) {
+        setVal(to)
+        return
+      }
+      const eased = 1 - Math.pow(1 - p / 0.92, 4)
+      setVal(Math.round(seed + (to - seed) * eased))
+      raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [inView, to, duration, reduce])
+  }, [inView, to, seed, duration, reduce])
 
   return (
     <span ref={ref}>

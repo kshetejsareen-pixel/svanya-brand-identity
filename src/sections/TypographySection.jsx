@@ -33,20 +33,7 @@ export default function TypographySection() {
         </div>
 
         {/* Big Animated Specimen Pair */}
-        <Cue
-          delay={0.12}
-          y={20}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: 36,
-            marginBottom: 46,
-            paddingTop: 28,
-            borderTop: '1px solid var(--line)',
-            borderBottom: '1px solid var(--line)',
-            paddingBottom: 32,
-          }}
-        >
+        <Cue delay={0.12} y={20} className="type-specimen-pair">
           <motion.div whileHover={{ y: -3 }}>
             <span className="eyebrow">Display Face · The Seasons</span>
             <div
@@ -68,10 +55,7 @@ export default function TypographySection() {
             </a>
           </motion.div>
 
-          <motion.div
-            whileHover={{ y: -3 }}
-            style={{ borderLeft: '1px solid var(--line)', paddingLeft: 32 }}
-          >
+          <motion.div whileHover={{ y: -3 }} className="type-specimen-col-alt">
             <span className="eyebrow">Utility Face · Hanken Grotesk</span>
             <div
               style={{
@@ -97,9 +81,9 @@ export default function TypographySection() {
         {/* Live Interactive Type Tester + 6-Role Hierarchy */}
         <Cue delay={0.14} y={20} className="type-lab-grid">
           <div className="type-tester">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div className="type-tester-head">
               <span className="eyebrow">Live Specimen Studio — Type Anything</span>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 <button type="button" className="pill-btn" onClick={() => setItalic((v) => !v)}>
                   {italic ? 'Italic: ON' : 'Italic: OFF'}
                 </button>
@@ -115,7 +99,7 @@ export default function TypographySection() {
               onChange={(e) => setSampleText(e.target.value)}
               className="type-editable"
               style={{
-                fontSize: `${fontSize}px`,
+                '--spec-size': `${fontSize}px`,
                 letterSpacing: `${tracking * 0.01}em`,
                 fontStyle: italic ? 'italic' : 'normal',
                 fontWeight: 300,
@@ -126,7 +110,7 @@ export default function TypographySection() {
               aria-label="Live typography tester"
             />
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 22 }}>
+            <div className="type-sliders-grid">
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--mute)', marginBottom: 6 }}>
                   <span>Size</span>
@@ -164,29 +148,21 @@ export default function TypographySection() {
               {TYPE_ROLES.map((r, i) => (
                 <motion.div
                   key={r.role}
+                  className="type-role-row"
                   initial={{ opacity: 0, x: 18 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.55, delay: i * 0.06, ease: LUX_EASE }}
                   whileHover={{ x: 6 }}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '104px 86px 1fr',
-                    gap: 12,
-                    alignItems: 'baseline',
-                    padding: '14px 0',
-                    borderBottom: '1px solid var(--line)',
-                    fontSize: 12.5,
-                  }}
                 >
                   <span style={{ color: 'var(--bone)', fontWeight: 500 }}>{r.role}</span>
                   <span style={{ color: 'var(--gold-light)', fontVariantNumeric: 'tabular-nums' }}>{r.size}</span>
-                  <span style={{ color: 'var(--mute)' }}>{r.spec}</span>
+                  <span className="type-role-spec" style={{ color: 'var(--mute)' }}>{r.spec}</span>
                 </motion.div>
               ))}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 32, height: 180 }}>
+            <div className="type-dock-wrap">
               <div id="typography-stage-dock" className="mark-dock" style={{ width: 170, height: 170 }}>
                 <div className="mark-dock-vitrine" />
                 <DockedMark id="typography-docked-mark" mode="word" opacity={0.9} caption="The Seasons Light · hand-kerned" />

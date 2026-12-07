@@ -2,32 +2,33 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
+import { CornerJaliAura } from '../components/PatternSystem.jsx'
 import { GoldHairline, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 const LETTERS = [
-  { char: 'S', svn: true, svnIndex: 0 },
-  { char: 'v', svn: true, svnIndex: 1 },
+  { char: 'S', label: 'S', svn: true, svnIndex: 0 },
+  { char: 'v', label: 'V', svn: true, svnIndex: 1 },
   { char: 'a', svn: false },
-  { char: 'n', svn: true, svnIndex: 2 },
+  { char: 'n', label: 'N', svn: true, svnIndex: 2 },
   { char: 'y', svn: false },
   { char: 'a', svn: false },
 ]
 
 const PRONUNCIATION_NOTES = [
   {
-    label: 'Syllabication & Stress',
-    key: 'SVAHN · yah',
-    note: 'Two calm syllables (svan·ya). Primary stress settles gently on the first syllable, dropping smoothly into an unclipped, open final vowel.',
+    label: 'Easy Two-Beat Flow',
+    key: 'Svaan · ya',
+    note: 'Spoken smoothly in two relaxed beats — a gentle emphasis on “Svaan” followed by an open, unhurried “ya”.',
   },
   {
-    label: 'Consonant & Vowel Weight',
-    key: '/ˈsvɑːn.jə/',
-    note: 'Sounded in one seamless breath: a crisp initial “sv-” glide opening into a broad, warm “ah” (as in calm), never rushed or nasalized.',
+    label: 'Soft “Ah” Vowel',
+    key: 'Like calm, never rushed',
+    note: 'Sounded in one seamless breath: a crisp initial “sv-” glide opening into a broad, warm “ah” (as in calm), never sharp or nasal.',
   },
   {
-    label: 'Acoustic Kinship · Fr. Soignée',
-    key: '≈ soignée /swa.ɲe/',
-    note: 'Shaped after the English culinary cadence of the French “soignée” — carrying the hush, grace, and polished warmth of the word before a dish arrives.',
+    label: 'Rooted in “Soignée”',
+    key: 'French for graceful care',
+    note: 'Shaped after the warm dining-room cadence of the French “soignée” — carrying the hush, grace, and polished warmth of the house before a dish arrives.',
   },
 ]
 
@@ -53,7 +54,7 @@ const COINING_PILLARS = [
   {
     num: '02 · Parent House Spine',
     title: 'Initials S, V & N carried verbatim',
-    body: 'Coined exclusively for Hotel SVN Lake Palace (Est. 2007), the letters S, V, and N sit unbroken inside “Svanya” — locking twenty years of Vizianagaram trust into the spine of the name.',
+    body: 'Coined exclusively for Hotel SVN Lake Palace, the letters S, V, and N sit unbroken inside “Svanya” — locking twenty years of Vizianagaram trust into the spine of the name.',
   },
   {
     num: '03 · Earned Every Evening',
@@ -62,35 +63,41 @@ const COINING_PILLARS = [
   },
 ]
 
-// Sequentially illuminates S -> V -> N verbatim inside Svanya while in viewport
 function SvnPulse({ reduce }) {
-  const ref = useRef(null)
   const [pulsePhase, setPulsePhase] = useState(0)
+  const [inView, setInView] = useState(false)
+  const wrapRef = useRef(null)
 
   useEffect(() => {
-    if (reduce || !ref.current) return undefined
-    let timer = 0
-    const io = new IntersectionObserver(([entry]) => {
-      clearInterval(timer)
-      timer = 0
-      if (entry.isIntersecting) {
-        timer = setInterval(() => setPulsePhase((p) => (p + 1) % 4), 950)
-      }
-    })
-    io.observe(ref.current)
-    return () => {
-      io.disconnect()
-      clearInterval(timer)
-    }
-  }, [reduce])
+    const target = document.getElementById('roots') || wrapRef.current
+    if (!target) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting)
+        setInView(visible)
+        if (visible) setPulsePhase(0)
+      },
+      { threshold: 0.2 }
+    )
+    io.observe(target)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (reduce || !inView) return undefined
+    const id = window.setInterval(() => {
+      setPulsePhase((p) => (p + 1) % 4)
+    }, 900)
+    return () => window.clearInterval(id)
+  }, [reduce, inView])
 
   return (
-    <div ref={ref} className="svn-pulse">
+    <div ref={wrapRef} className="svn-pulse">
       <div className="svn-open-head">
-        <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace (Est. 2007)</span>
+        <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace</span>
         <div className="svn-legend-row">
           {['S', 'V', 'N'].map((ltr, idx) => {
-            const active = reduce || pulsePhase === 3 || pulsePhase === idx
+            const active = reduce || pulsePhase === idx
             return (
               <span key={ltr} className={`svn-dot-pill ${active ? 'on' : ''}`}>
                 {ltr}
@@ -103,15 +110,24 @@ function SvnPulse({ reduce }) {
         </div>
       </div>
 
-      <div className="svn-word-stage" aria-label="Svanya highlighting S V N initials">
+      <div className="svn-word-stage" aria-label="Svanya carrying S, V, and N verbatim">
         {LETTERS.map((item, idx) => {
-          const isLit =
-            item.svn && (reduce || pulsePhase === 3 || pulsePhase === item.svnIndex)
+          const isLit = item.svn && (reduce || pulsePhase === item.svnIndex)
+          if (!item.svn) {
+            return (
+              <span key={`${item.char}-${idx}`} className="svn-glyph is-soft">
+                {item.char}
+              </span>
+            )
+          }
           return (
             <motion.span
               key={`${item.char}-${idx}`}
-              className={`svn-glyph ${item.svn ? 'is-svn' : 'is-soft'} ${isLit ? 'lit' : ''}`}
-              animate={isLit && !reduce ? { y: -6, scale: 1.04 } : { y: 0, scale: 1 }}
+              className={`svn-glyph is-svn ${isLit ? 'lit' : ''}`}
+              animate={{
+                y: isLit && !reduce ? -6 : 0,
+                scale: isLit && !reduce ? 1.05 : 1,
+              }}
               transition={{ duration: 0.42, ease: LUX_EASE }}
             >
               {item.char}
@@ -175,24 +191,20 @@ export default function NamingSection({ onNext }) {
               </h2>
             </div>
 
-            <div className="lexicon-phonetic-ledger" aria-label="Dictionary pronunciation guide">
+            <div className="lexicon-phonetic-ledger" aria-label="Hospitality pronunciation guide">
               <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">IPA</span>
-                <span className="lexicon-ipa">/ˈsvɑːn.jə/</span>
+                <span className="lexicon-phon-tag">Say It Like</span>
+                <span className="lexicon-respell">Svaan · ya</span>
               </div>
               <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">Pronounced</span>
-                <span className="lexicon-respell">SVAHN · yah</span>
-              </div>
-              <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">Part of Speech</span>
-                <span className="lexicon-pos-inline">noun (house philosophy)</span>
-              </div>
-              <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">Phonetic Root</span>
+                <span className="lexicon-phon-tag">Inspired By</span>
                 <span className="lexicon-origin-inline">
-                  after French <em>soignée</em> (/swa.ɲe/)
+                  French “Soignée” — tended with quiet care
                 </span>
+              </div>
+              <div className="lexicon-phon-item">
+                <span className="lexicon-phon-tag">House Meaning</span>
+                <span className="lexicon-pos-inline">Effortless hospitality at every table</span>
               </div>
             </div>
 
@@ -215,7 +227,7 @@ export default function NamingSection({ onNext }) {
             </div>
           </motion.div>
 
-          <GoldHairline delay={0.18} style={{ margin: '44px 0 40px' }} />
+          <GoldHairline ornament delay={0.18} style={{ margin: '44px 0 40px' }} />
 
           {/* Beat 3: Svanya's Philosophy — Derived from French Soignee & Tied to Hospitality */}
           <div className="philosophy-act">
@@ -267,7 +279,7 @@ export default function NamingSection({ onNext }) {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
           >
-            <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="COINING">
+            <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="Coining">
               <span className="stage-cue-pin" />
               <span>Follow to Coining &amp; Hotel SVN Roots ↓</span>
             </button>
@@ -280,6 +292,7 @@ export default function NamingSection({ onNext }) {
          ========================================================= */}
       <section id="roots" className="chapter-section stage-act roots-stage-section">
         <div className="roots-antique-band" aria-hidden="true" />
+        <CornerJaliAura pattern="p01" corner="tr" />
         <div className="chapter-inner">
           {/* Beat 1: Headline + Coining Rationale */}
           <div className="roots-header-band">
@@ -310,7 +323,7 @@ export default function NamingSection({ onNext }) {
             </motion.p>
           </div>
 
-          <GoldHairline delay={0.2} style={{ margin: '36px 0 10px' }} />
+          <GoldHairline ornament delay={0.2} style={{ margin: '36px 0 10px' }} />
 
           {/* Beat 2: Three-Column Coining Architecture Ledger */}
           <div className="editorial-ledger-3">
@@ -356,7 +369,7 @@ export default function NamingSection({ onNext }) {
             </blockquote>
           </motion.div>
 
-          {/* Beat 5: Guided Hand-off Cue into Scene 04 (Purpose) */}
+          {/* Beat 5: Guided Hand-off Cue into Scene 04 (Design Philosophy & Space) */}
           {onNext && (
             <motion.div
               className="stage-next-row"
@@ -365,9 +378,9 @@ export default function NamingSection({ onNext }) {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.65, delay: 0.4, ease: LUX_EASE }}
             >
-              <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
+              <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
                 <span className="stage-cue-pin" />
-                <span>Follow to Purpose &amp; Vision ↓</span>
+                <span>Follow to Design Philosophy &amp; Space ↓</span>
               </button>
             </motion.div>
           )}

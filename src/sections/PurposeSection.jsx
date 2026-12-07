@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
+import { CornerJaliAura, CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
 import { Cue, GoldHairline, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 
 /**
- * Symphony in Motion (Scene 04 — Purpose, Mission & Vision):
+ * Symphony in Motion (Scene 05 — Purpose, Mission & Vision):
  * - Header triad ("PURPOSE · MISSION · VISION") animates in synchronization with the left-to-right score.
  * - Positions Svanya as first-to-market in Vizianagaram, introducing dishes never plated in the city before.
  */
@@ -33,6 +34,7 @@ export default function PurposeSection({ onNext }) {
   return (
     <section id="purpose" className="chapter-section purpose-threshold-section">
       <div className="purpose-ambient-band" aria-hidden="true" />
+      <CornerJaliAura pattern="p02" corner="bl" />
       <div className="chapter-inner" ref={scoreRef}>
         {/* Act Cue 1: Crest, Kinetic Header Triad (PURPOSE · MISSION · VISION), & Docked Open Arc */}
         <div className="section-header-grid">
@@ -83,7 +85,7 @@ export default function PurposeSection({ onNext }) {
             </Cue>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div className="purpose-dock-wrap">
             <div id="purpose-stage-dock" className="mark-dock" style={{ width: 220, height: 220 }}>
               <div className="mark-dock-vitrine" />
               <DockedMark id="purpose-docked-mark" mode="arc" caption="The House North Star" />
@@ -97,51 +99,102 @@ export default function PurposeSection({ onNext }) {
             <span className="symphony-eq" aria-hidden="true">
               <i /><i /><i /><i />
             </span>
-            <span>Three Movements · Score</span>
+            <span>Three Movements · Question &amp; Answer</span>
           </div>
-          <div className="symphony-score-legend">
-            {STRATEGY_PILLARS[activeMovement]?.movement} · {STRATEGY_PILLARS[activeMovement]?.word}
+          <div className="symphony-conductor-right">
+            <div className="symphony-score-legend">
+              {STRATEGY_PILLARS[activeMovement]?.movement} · {STRATEGY_PILLARS[activeMovement]?.word}
+            </div>
+            {userLocked && (
+              <button
+                type="button"
+                className="pill-btn symphony-resume-btn"
+                onClick={() => setUserLocked(false)}
+              >
+                Resume Score
+              </button>
+            )}
           </div>
         </Cue>
 
         <GoldHairline delay={0.3} style={{ margin: '14px 0 8px' }} />
 
-        {/* Act Cue 3: Three Elaborated Orchestral Movements */}
-        <div className="purpose-monuments">
+        {/* Act Cue 3: Two-Chamber Inquiry & Answer Dialogue */}
+        <div className="purpose-dialogue-list">
           {STRATEGY_PILLARS.map((pillar, idx) => {
             const isConducted = activeMovement === idx
             return (
               <motion.article
                 key={pillar.key}
-                className={`purpose-monument-row symphony-row ${isConducted ? 'is-conducted' : ''}`}
+                className={`purpose-dialogue-row symphony-row ${isConducted ? 'is-conducted' : ''}`}
                 initial={reduce ? false : { opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{ duration: 0.78, ease: LUX_EASE, delay: 0.14 + idx * 0.12 }}
                 onClick={() => selectMovement(idx)}
               >
-                {/* Left Tempo Stave */}
-                <div className="purpose-monument-meta">
-                  <span className="symphony-tempo-label">{pillar.movement}</span>
-                  <span className="eyebrow" style={{ marginTop: 6 }}>{pillar.eyebrow}</span>
+                {/* Left Chamber: Monumental Question */}
+                <div className="purpose-inquiry-chamber">
+                  <div className="purpose-inquiry-head">
+                    <span className="symphony-tempo-label">{pillar.movement}</span>
+                    <span className="purpose-pillar-badge">
+                      0{idx + 1} · {pillar.word}
+                    </span>
+                  </div>
+
+                  <span className="purpose-chamber-kicker">{pillar.questionLabel}</span>
+                  <h3 className="purpose-question-heading">{pillar.question}</h3>
+
                   <div className="symphony-stave-line" aria-hidden="true">
                     <motion.span
                       className="symphony-stave-fill"
-                      animate={{ scaleX: isConducted ? 1 : 0.28, opacity: isConducted ? 1 : 0.4 }}
+                      animate={{ scaleX: isConducted ? 1 : 0.32, opacity: isConducted ? 1 : 0.45 }}
                       transition={{ duration: 0.85, ease: LUX_EASE }}
                     />
                   </div>
+
+                  <p className="purpose-question-framing">{pillar.questionFraming}</p>
                 </div>
 
-                {/* Right Elaborated Score Narrative */}
-                <div className="purpose-monument-content">
-                  <motion.h3
-                    className="purpose-dominant-heading"
-                    animate={reduce ? undefined : { x: isConducted ? 6 : 0 }}
+                {/* Center Axis: Brass Diamond Fulcrum */}
+                <div className="purpose-brass-axis" aria-hidden="true">
+                  <span className="purpose-axis-line" />
+                  <motion.svg
+                    className="purpose-axis-diamond"
+                    viewBox="0 0 100 100"
+                    width="24"
+                    height="24"
+                    animate={
+                      reduce
+                        ? undefined
+                        : {
+                            rotate: isConducted ? 45 : 0,
+                            scale: isConducted ? 1.08 : 0.94,
+                            opacity: isConducted ? 1 : 0.5,
+                          }
+                    }
+                    transition={{ duration: 0.7, ease: LUX_EASE }}
+                  >
+                    <path
+                      d={CUSPED_DIAMOND_D}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4.2"
+                    />
+                  </motion.svg>
+                  <span className="purpose-axis-line" />
+                </div>
+
+                {/* Right Chamber: Answer & Discipline */}
+                <div className="purpose-answer-chamber">
+                  <span className="purpose-chamber-kicker is-answer">{pillar.answerLabel}</span>
+                  <motion.h4
+                    className="purpose-answer-heading"
+                    animate={reduce ? undefined : { x: isConducted ? 4 : 0 }}
                     transition={{ duration: 0.6, ease: LUX_EASE }}
                   >
                     {pillar.headline}
-                  </motion.h3>
+                  </motion.h4>
                   <p className="purpose-lead-note">{pillar.lead}</p>
                   <p className="purpose-elaborated-body">{pillar.elaboration}</p>
 
@@ -166,7 +219,7 @@ export default function PurposeSection({ onNext }) {
 
         {onNext && (
           <Cue className="stage-next-row" delay={0.42} y={12}>
-            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="NEXT ACT">
+            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
               <span>Step Into Market Position ↓</span>
             </button>

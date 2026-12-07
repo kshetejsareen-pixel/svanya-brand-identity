@@ -24,7 +24,7 @@ export default function MagneticCursor() {
       setVisible(true)
     }
     const onOver = (e) => {
-      const target = e.target.closest('[data-cursor], button, a, input, [role="button"]')
+      const target = e.target.closest('[data-cursor]')
       if (target) {
         setActive(true)
         setLabel(target.getAttribute('data-cursor') || '')
@@ -33,13 +33,19 @@ export default function MagneticCursor() {
         setLabel('')
       }
     }
+    const onScroll = () => {
+      setActive(false)
+      setLabel('')
+    }
     const onLeave = () => setVisible(false)
 
     window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('pointerover', onOver)
     document.addEventListener('pointerleave', onLeave)
     return () => {
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
       document.removeEventListener('pointerover', onOver)
       document.removeEventListener('pointerleave', onLeave)
     }

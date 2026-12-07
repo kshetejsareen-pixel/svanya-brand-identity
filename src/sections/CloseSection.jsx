@@ -2,15 +2,20 @@ import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
+import { CircleLatticeHalo, PatternFrieze } from '../components/PatternSystem.jsx'
 import { DRIFT_TEST_ITEMS } from '../data/brandData.js'
 import { Cue, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
-export default function CloseSection({ onTop }) {
-  const [checked, setChecked] = useState({ 'dt-1': true, 'dt-2': true })
+const ALL_VERIFIED = Object.fromEntries(DRIFT_TEST_ITEMS.map((item) => [item.id, true]))
+
+export default function CloseSection({ onTop, onExploreWorld }) {
+  const [checked, setChecked] = useState(ALL_VERIFIED)
   const finaleRef = useRef(null)
   const finaleInView = useInView(finaleRef, { once: true, amount: 0.08 })
 
   const toggle = (id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))
+  const verifyAll = () => setChecked(ALL_VERIFIED)
+  const resetAll = () => setChecked({})
   const count = DRIFT_TEST_ITEMS.filter((i) => checked[i.id]).length
   const pct = Math.round((count / DRIFT_TEST_ITEMS.length) * 100)
 
@@ -42,7 +47,7 @@ export default function CloseSection({ onTop }) {
             gridTemplateColumns: '300px 1fr',
             gap: 44,
             alignItems: 'center',
-            padding: '40px 0 36px',
+            padding: '28px 0 26px',
             borderTop: '1px solid rgba(212, 175, 55, 0.25)',
             borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
           }}
@@ -69,73 +74,98 @@ export default function CloseSection({ onTop }) {
                 <div style={{ fontFamily: 'var(--serif)', fontSize: 54, fontWeight: 300, color: 'var(--gold-pale)', lineHeight: 1 }}>
                   {pct}%
                 </div>
-                <div style={{ fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--mute)', marginTop: 4 }}>
+                <div style={{ fontSize: 13.5, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--mute)', marginTop: 4 }}>
                   Coherence Score
                 </div>
               </div>
             </div>
           </div>
 
-          <div style={{ borderTop: '1px solid var(--line)' }}>
+          <div>
+            <div className="drift-controls-bar">
+              <span className="drift-controls-status">
+                {count} / {DRIFT_TEST_ITEMS.length} {count === DRIFT_TEST_ITEMS.length ? '· House Standard' : '· Criteria Active'}
+              </span>
+              <div className="drift-controls-actions">
+                <button
+                  type="button"
+                  className="drift-ctrl-btn"
+                  onClick={verifyAll}
+                  disabled={count === DRIFT_TEST_ITEMS.length}
+                >
+                  Verify All
+                </button>
+                <span className="drift-ctrl-sep" aria-hidden="true">/</span>
+                <button
+                  type="button"
+                  className="drift-ctrl-btn"
+                  onClick={resetAll}
+                  disabled={count === 0}
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div style={{ borderTop: '1px solid var(--line)' }}>
             {DRIFT_TEST_ITEMS.map((item) => {
               const on = !!checked[item.id]
               return (
                 <motion.button
                   key={item.id}
                   type="button"
+                  className={`drift-row ${on ? 'is-checked' : ''}`}
                   onClick={() => toggle(item.id)}
                   whileTap={{ scale: 0.99 }}
-                  data-cursor={on ? 'CHECKED' : 'VERIFY'}
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    display: 'grid',
-                    gridTemplateColumns: '24px 150px 1fr',
-                    gap: 14,
-                    alignItems: 'center',
-                    padding: '15px 6px',
-                    borderBottom: '1px solid var(--line)',
-                    borderLeft: on ? '2px solid var(--gold-pale)' : '2px solid transparent',
-                    background: on ? 'rgba(212, 175, 55, 0.04)' : 'transparent',
-                    transition: 'border-color 0.3s, background 0.3s',
-                  }}
+                  data-cursor={on ? 'Checked' : 'Verify'}
                 >
                   <span
+                    className="drift-check-circle"
                     style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: '50%',
                       border: `1px solid ${on ? 'var(--gold-pale)' : 'var(--mute)'}`,
                       background: on ? 'var(--gold)' : 'transparent',
-                      display: 'grid',
-                      placeItems: 'center',
-                      color: '#0B0B0B',
-                      fontSize: 12,
-                      fontWeight: 700,
                     }}
                   >
                     {on ? '✓' : ''}
                   </span>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--gold-light)' }}>
+                  <span className="drift-area">
                     {item.area}
                   </span>
-                  <span style={{ fontSize: 13.5, color: on ? 'var(--bone)' : 'var(--mute)' }}>{item.check}</span>
+                  <span className="drift-desc" style={{ color: on ? 'var(--bone)' : 'var(--mute)' }}>{item.check}</span>
                 </motion.button>
               )
             })}
+            </div>
           </div>
         </Cue>
 
         {/* Closing Finale */}
         <div
           ref={finaleRef}
-          style={{ marginTop: 88, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+          className="close-finale-wrap"
+          style={{ marginTop: 56, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: '42%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 'min(540px, 90vw)',
+              height: 420,
+              background: 'radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.04) 44%, transparent 72%)',
+              filter: 'blur(26px)',
+              pointerEvents: 'none',
+            }}
+          />
+
           <div
             data-mark-dock="close"
             data-dock-mode="handoff"
             style={{ position: 'relative', width: 'min(290px, 58vw)', aspectRatio: '1020/1007' }}
           >
+            <CircleLatticeHalo />
             {finaleInView && <PaintArc delay={0.1} replayKey={100} />}
             <motion.div
               className="pa-inner-fit"
@@ -143,7 +173,7 @@ export default function CloseSection({ onTop }) {
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.2, delay: 1.85, ease: [0.32, 0.72, 0, 1] }}
             >
-              <div className="mask-el m-wname lus-surface" />
+              <div className="mask-el m-wname lus-surface lus-surface-crisp" />
             </motion.div>
             <motion.div
               className="pa-inner-fit"
@@ -151,35 +181,34 @@ export default function CloseSection({ onTop }) {
               animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.2, delay: 2.2, ease: [0.32, 0.72, 0, 1] }}
             >
-              <div className="mask-el m-desc lus-surface" />
+              <div className="mask-el m-desc lus-surface lus-surface-crisp" />
             </motion.div>
           </div>
 
-          <span className="eyebrow" style={{ marginTop: 24 }}>End of Brand Identity System</span>
-          <p
-            style={{
-              fontFamily: 'var(--serif)',
-              fontStyle: 'italic',
-              fontWeight: 300,
-              fontSize: 'clamp(24px, 2.8vw, 36px)',
-              color: 'var(--bone)',
-              margin: '12px 0 6px',
-            }}
-          >
-            Start from the supplied files, and leave the arc open.
+          <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram · Opening Night Awaits</span>
+          <SplitLineReveal as="h3" className="close-finale-headline" delay={0.12}>
+            The fire is lit. <em className="gold-word">The arc stays open.</em>
+          </SplitLineReveal>
+          <p className="close-finale-whisper">
+            Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
           </p>
-          <p style={{ fontSize: 13, color: 'var(--mute)', margin: 0 }}>
-            Prepared for Hotel SVN Lake Palace, Vizianagaram · Svanya Modern Indian Kitchen
-          </p>
+          <div className="close-finale-meta">
+            84 Covers · 3000K Brass &amp; Charcoal · Prepared for Hotel SVN Lake Palace
+          </div>
 
-          <button type="button" className="cta-gold" style={{ marginTop: 28 }} data-cursor="TOP" onClick={onTop}>
-            <span>Return to Opening</span>
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
-              <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
-            </svg>
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>
+            <button type="button" className="cta-gold" data-cursor="Top" onClick={onTop}>
+              <span>Return to Opening ↑</span>
+            </button>
+            {onExploreWorld && (
+              <button type="button" className="pill-btn" data-cursor="World" onClick={onExploreWorld}>
+                Revisit the Brand World ↑
+              </button>
+            )}
+          </div>
         </div>
       </div>
+      <PatternFrieze pattern="p02" className="pattern-frieze-close-footer" />
     </section>
   )
 }

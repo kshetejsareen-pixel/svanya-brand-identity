@@ -1,22 +1,21 @@
-import { memo, useCallback, useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { CHAPTERS } from './data/brandData.js'
 import AmbientCanvas from './components/AmbientCanvas.jsx'
 import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
 import MagneticCursor from './components/MagneticCursor.jsx'
 import HeroToNamingBridge from './components/HeroToNamingBridge.jsx'
+import DesignerInterlude from './components/DesignerInterlude.jsx'
 import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
 import HeroSection from './sections/HeroSection.jsx'
 import NamingSection from './sections/NamingSection.jsx'
+import ContextSection from './sections/ContextSection.jsx'
 import PurposeSection from './sections/PurposeSection.jsx'
 import PositioningSection from './sections/PositioningSection.jsx'
 import MarkSection from './sections/MarkSection.jsx'
-import ContextSection from './sections/ContextSection.jsx'
 import ColourSection from './sections/ColourSection.jsx'
 import TypographySection from './sections/TypographySection.jsx'
-import CollateralSection from './sections/CollateralSection.jsx'
-import UniformsMenuSection from './sections/UniformsMenuSection.jsx'
 import BrandWorldSection from './sections/BrandWorldSection.jsx'
 import CloseSection from './sections/CloseSection.jsx'
 
@@ -40,31 +39,142 @@ const Backdrop = memo(function Backdrop() {
   )
 })
 
-const PageContent = memo(function PageContent({ picks, onPick, onToast, onZoom }) {
+const PageContent = memo(function PageContent({ onToast, onZoom }) {
   return (
     <div className="scroll-stage-root" style={{ position: 'relative' }}>
       <HeroToNamingBridge />
       <main className="page-shell">
         <HeroSection onEnter={goNaming} />
-        <NamingSection onNext={goPurpose} />
-        <PurposeSection onNext={goPositioning} />
+        <NamingSection onNext={goInterludeHandshake} />
+        <DesignerInterlude
+          id="interlude-handshake"
+          indexLabel="Studio Ideology · Physical to Digital"
+          headline={
+            <>
+              Svanya arrived with finished dining room layouts and{' '}
+              <span className="gold-word is-upright">3D interior renders already in hand.</span>
+            </>
+          }
+          body={
+            <>
+              Our studio ideology begins there: physical architecture and digital screens must
+              shake hands cleanly — so every colour, pattern, and detail flows straight from the
+              space and guests meet one cohesive brand at every point of contact.
+            </>
+          }
+          axioms={[
+            {
+              num: '01 · Material First',
+              copy: 'Colour, texture, and pattern come from physical renders — never invented for a slide deck.',
+            },
+            {
+              num: '02 · One Threshold',
+              copy: 'The glow behind a steel entrance flute obeys the same restraint as the glow on a screen.',
+            },
+            {
+              num: '03 · Zero Translation Loss',
+              copy: 'From signage to coasters, table mats, uniforms, and pixels, every surface speaks one dialect.',
+            },
+          ]}
+          pullQuote="The guest never notices where architecture ends and graphics begin."
+          nextLabel="Enter the Room & Materials ↓"
+          onNext={goContext}
+          tone="obsidian"
+          frieze="p01"
+        />
+        <ContextSection onNext={goPurpose} />
+        <PurposeSection onNext={goInterludeVanguard} />
+        <DesignerInterlude
+          id="interlude-vanguard"
+          indexLabel="Studio Note II · Vanguard Positioning"
+          headline={
+            <>
+              To lead a city for the first time requires{' '}
+              <em className="gold-word">restraint, not noise.</em>
+            </>
+          }
+          body={
+            <>
+              Backed by two decades of Hotel SVN Lake Palace hospitality in Vizianagaram, Svanya did
+              not need loud spectacle to announce itself. Positioning an 84-cover pioneer dining
+              room meant choosing composure, generous quiet space, and assurance over category
+              cliché.
+            </>
+          }
+          axioms={[
+            {
+              num: '01 · Pioneer Calm',
+              copy: 'Confidence comes from introducing unfamiliar flavour cleanly rather than raising volume.',
+            },
+            {
+              num: '02 · Subtraction Over Ornament',
+              copy: 'What stays empty on dark velvet or matte card gives weight to every gold stroke.',
+            },
+            {
+              num: '03 · Earned Authority',
+              copy: 'Twenty years of parent-house trust compressed into quiet architectural proportion.',
+            },
+          ]}
+          pullQuote="Luxury in an emerging market is never louder — only surer."
+          nextLabel="Step Into Market Position ↓"
+          onNext={goPositioning}
+          tone="burgundy"
+          frieze="p02"
+        />
         <PositioningSection onNext={goMark} />
         <MarkSection />
-        <ContextSection />
         <ColourSection onCopy={onToast} />
         <TypographySection />
-        <CollateralSection picks={picks} onPick={onPick} onZoom={onZoom} />
-        <UniformsMenuSection onZoom={onZoom} />
+        <DesignerInterlude
+          id="interlude-system"
+          indexLabel="Studio Note III · One Cohesive System"
+          headline={
+            <>
+              One geometry from <em className="gold-word">brass screen to browser.</em>
+            </>
+          }
+          body={
+            <>
+              Every touchpoint in the Brand World ahead — table objects, band-collared brigade
+              wardrobe, Food &amp; Beverage books, foil stationery, takeaway packaging, gifting
+              displays, social directions, and P01/P02 pattern weaves — draws from one shared
+              system: 50% Jet Black matte ground, 20% Forest Green, and open-at-2-o’clock gold foil.
+            </>
+          }
+          axioms={[
+            {
+              num: '01 · Colour Discipline',
+              copy: 'Black leads cleanly; foil remains metal and light rather than flat paint.',
+            },
+            {
+              num: '02 · Lattice Lineage',
+              copy: 'P01 fretwork and P02 rosette geometry stitch architecture directly into stationery.',
+            },
+            {
+              num: '03 · Living Stewardship',
+              copy: 'Specifications written tight enough to scale city after city without dilution.',
+            },
+          ]}
+          pullQuote="System is simply care sustained across every surface a guest touches."
+          nextLabel="Enter the Brand World ↓"
+          onNext={goBrandWorld}
+          tone="obsidian"
+          frieze="p01"
+        />
         <BrandWorldSection onZoom={onZoom} />
-        <CloseSection onTop={goOpening} />
+        <CloseSection onTop={goOpening} onExploreWorld={goBrandWorld} />
       </main>
     </div>
   )
 })
 const goNaming = () => scrollTo('naming')
+const goInterludeHandshake = () => scrollTo('interlude-handshake')
+const goContext = () => scrollTo('context')
 const goPurpose = () => scrollTo('purpose')
+const goInterludeVanguard = () => scrollTo('interlude-vanguard')
 const goPositioning = () => scrollTo('positioning')
 const goMark = () => scrollTo('mark')
+const goBrandWorld = () => scrollTo('brand-world')
 const goOpening = () => scrollTo('opening')
 
 export default function App() {
@@ -72,12 +182,6 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false)
   const [toast, setToast] = useState('')
   const [zoomItem, setZoomItem] = useState(null)
-  const [picks, setPicks] = useState({
-    'table-mats': 'C',
-    napkins: 'A',
-    coasters: 'A',
-    'bill-jackets': 'A',
-  })
 
   const { scrollYProgress } = useScroll()
   const navArcRotate = useTransform(scrollYProgress, [0, 1], [0, 720])
@@ -102,7 +206,7 @@ export default function App() {
         const el = document.getElementById(c.id)
         if (!el) continue
         const r = el.getBoundingClientRect()
-        if (r.top <= probeY && r.bottom > probeY * 0.5) {
+        if (r.top <= probeY) {
           current = c.id
         }
       }
@@ -128,11 +232,6 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  const handlePick = useCallback((pieceId, code) => {
-    setPicks((prev) => ({ ...prev, [pieceId]: code }))
-    setToast(`Saved choice: Option ${code}`)
   }, [])
 
   const activeObj = CHAPTERS.find((c) => c.id === activeChapter) || CHAPTERS[0]
@@ -163,8 +262,9 @@ export default function App() {
               strokeLinecap="round"
             />
           </motion.svg>
-          <div className="nav-wordmark-box">
-            <div className="mask-el m-word lus-surface" />
+          <div className="nav-wordmark-typo">
+            <span className="nav-brand-name lus-text">Svanya</span>
+            <span className="nav-brand-sub">Modern Indian Kitchen</span>
           </div>
         </button>
 
@@ -195,7 +295,7 @@ export default function App() {
       </header>
 
       {/* Main Full-Scroll Editorial Flow with Base-Layer Solar Brush Canvas Behind Content */}
-      <PageContent picks={picks} onPick={handlePick} onToast={showToast} onZoom={setZoomItem} />
+      <PageContent onToast={showToast} onZoom={setZoomItem} />
 
       {/* Clear Defined Index + Expandable Astrolabe Dial */}
       <AstrolabeIndex activeChapter={activeChapter} onJump={scrollTo} />
@@ -234,7 +334,12 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ maxHeight: '72vh', overflow: 'hidden', background: '#050505', display: 'grid', placeItems: 'center' }}>
-                {zoomItem.videoSrc ? (
+                {zoomItem.pair ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, width: '100%', maxHeight: '72vh', padding: 16 }}>
+                    <img src={zoomItem.pair.men} alt={`${zoomItem.title} — Men's Cut`} style={{ maxHeight: '68vh', width: '100%', objectFit: 'contain', objectPosition: '50% 15%' }} />
+                    <img src={zoomItem.pair.women} alt={`${zoomItem.title} — Women's Cut`} style={{ maxHeight: '68vh', width: '100%', objectFit: 'contain', objectPosition: '50% 15%' }} />
+                  </div>
+                ) : zoomItem.videoSrc ? (
                   <video
                     src={zoomItem.videoSrc}
                     poster={zoomItem.img}

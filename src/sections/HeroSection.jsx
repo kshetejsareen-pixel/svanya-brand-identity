@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import PaintArc, { STROKE_DURATION } from '../components/PaintArc.jsx'
-import { useFoilSync } from '../components/foilSync.js'
+import { useFoilSync, useOrbitSync } from '../components/foilSync.js'
 
 const HERO_EASE = [0.32, 0.72, 0, 1]
 
@@ -14,15 +14,14 @@ const SCRIPT_CYCLE = [
 // Scene 01 — The Opening. Every element enters like an actor:
 //   0.2s  lattice glow fades up (diagonal wave starts at 1s)
 //   0.4s  the brush paints the mark, alone
-//   2.75s wordmark, 3.3s descriptor, 3.5s orbit ring
-//   4.4s  header and index arrive
-//   4.6s  eyebrow, 4.8s title, 5.0s line, 5.3s buttons
-//   5.8s  side captions
-//   6.4s  credit rules draw, 6.6s designer credit, 7.0s studio + website: the credits arrive last
+//   2.7s  header, index, and orbit ring arrive
+//   2.8s  eyebrow, 3.0s title, 3.2s line, 3.5s buttons
+//   3.9s  side captions
+//   4.3s  credit rules draw, 4.5s designer credit, 4.8s studio + website: the credits arrive last
 const D = 0.4
 const END = D + STROKE_DURATION
-const NAV_ARRIVAL = 4400
-const SETTLED = 8800
+const NAV_ARRIVAL = 2700
+const SETTLED = 5800
 
 const at = (s) => ({ '--d': `${s}s` })
 
@@ -106,7 +105,9 @@ export default function HeroSection({ onEnter }) {
   const [beatIndex, setBeatIndex] = useState(0)
   const [wordStageReady, setWordStageReady] = useState(false)
   const glowRef = useRef(null)
+  const orbitSvgRef = useRef(null)
   const holes = useGlowHoles(glowRef, replayKey)
+  useOrbitSync(orbitSvgRef, !reduce, replayKey)
 
   // Load the Hindi and Telugu faces up front, so the first script change never stalls a frame.
   useEffect(() => {
@@ -208,10 +209,10 @@ export default function HeroSection({ onEnter }) {
       </div>
 
 
-      <p key={`capl-${replayKey}`} className="hero-side-caption is-left h-fade" style={at(5.8)} data-glow-hole="text" aria-hidden="true">
-        Vizianagaram · Est. 2007
+      <p key={`capl-${replayKey}`} className="hero-side-caption is-left h-fade" style={at(3.9)} data-glow-hole="text" aria-hidden="true">
+        Svanya · Est. 2026
       </p>
-      <p key={`capr-${replayKey}`} className="hero-side-caption is-right h-fade" style={at(5.8)} data-glow-hole="text" aria-hidden="true">
+      <p key={`capr-${replayKey}`} className="hero-side-caption is-right h-fade" style={at(3.9)} data-glow-hole="text" aria-hidden="true">
         Vol. 01 · November 2026
       </p>
 
@@ -229,24 +230,30 @@ export default function HeroSection({ onEnter }) {
             {/* The ring stays home and dims with scroll while the mark travels */}
             <div id="hero-orbit-fade" className="pa-layer" style={{ pointerEvents: 'none' }}>
             {!reduce && (
-              <div key={`ring-${replayKey}`} className="hero-orbit-ring h-ring" style={at(3.5)}>
-                <motion.svg
+              <div key={`ring-${replayKey}`} className="hero-orbit-ring h-ring" style={at(2.7)}>
+                <svg
+                  ref={orbitSvgRef}
                   viewBox="0 0 400 400"
-                  className="hero-orbit-ring-svg"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
+                  className="hero-orbit-ring-svg docked-dial-cw"
                   aria-hidden="true"
                 >
                   <defs>
-                    <path id="hero-astro-txt" d="M 200,200 m -183,0 a 183,183 0 1,1 366,0 a 183,183 0 1,1 -366,0" />
+                    <path id="hero-astro-txt" d="M 382.00 180.87 A 183 183 0 1 1 307.56 51.95" />
                   </defs>
-                  <circle cx="200" cy="200" r="196" fill="none" stroke="rgba(212, 175, 55,0.3)" strokeWidth="0.7" strokeDasharray="1.5 7" />
-                  <text fill="rgba(227,196,106,0.72)" fontSize="8.6" letterSpacing="3.2">
-                    <textPath href="#hero-astro-txt">
-                      HOTEL SVN LAKE PALACE · VIZIANAGARAM · EST. 2007 · K&amp;A STUDIOS PRESENTS · CREATIVE DIRECTION &amp; DESIGN BY KSHETEJ SAREEN ·
+                  <path
+                    d="M 394.93 179.51 A 196 196 0 1 1 315.21 41.43"
+                    fill="none"
+                    stroke="rgba(212, 175, 55, 0.3)"
+                    strokeWidth="0.7"
+                    strokeDasharray="1.5 7"
+                    strokeLinecap="round"
+                  />
+                  <text fill="rgba(227, 196, 106, 0.72)" fontSize="9.8" letterSpacing="2.5">
+                    <textPath href="#hero-astro-txt" startOffset="50%" textAnchor="middle">
+                      Svanya · Vizianagaram · Est. 2026 · K&amp;A Studios Presents · Creative Direction &amp; Design by Kshetej Sareen
                     </textPath>
                   </text>
-                </motion.svg>
+                </svg>
               </div>
             )}
             </div>
@@ -296,18 +303,18 @@ export default function HeroSection({ onEnter }) {
         </div>
 
         <div key={`copy-${replayKey}`} className="hero-copy-block" data-glow-hole="text">
-          <span className="eyebrow hero-eyebrow h-rise" style={at(4.6)}>
+          <span className="eyebrow hero-eyebrow h-rise" style={at(2.8)}>
             Hotel SVN Lake Palace · Vizianagaram
           </span>
-          <h1 className="display-h1 hero-title h-rise" style={at(4.8)}>
+          <h1 className="display-h1 hero-title h-rise" style={at(3.0)}>
             Brand Identity <em>System</em>
           </h1>
-          <p className="hero-subtitle h-rise" style={at(5.0)}>
+          <p className="hero-subtitle h-rise" style={at(3.2)}>
             A quiet unfolding, in scenes: the name, the mark, the colour, and the table it was made for.
           </p>
 
-          <div className="hero-actions h-rise" style={at(5.3)}>
-            <button type="button" className="cta-gold" data-cursor="ENTER" onClick={onEnter}>
+          <div className="hero-actions h-rise" style={at(3.5)}>
+            <button type="button" className="cta-gold" data-cursor="Enter" onClick={onEnter}>
               <span>Begin the Journey</span>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
                 <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
@@ -317,7 +324,7 @@ export default function HeroSection({ onEnter }) {
             <button
               type="button"
               className="pill-btn hero-replay"
-              data-cursor="REPLAY"
+              data-cursor="Replay"
               aria-label="Replay the opening scene"
               onClick={() => setReplayKey((k) => k + 1)}
             >
@@ -331,17 +338,17 @@ export default function HeroSection({ onEnter }) {
 
       {/* Signature credits: present, quiet, the last to arrive */}
       <div key={`cred-${replayKey}`} className="hero-credits" data-glow-hole="text">
-        <div className="hero-credit h-fade" style={at(7.0)}>
+        <div className="hero-credit h-fade" style={at(4.8)}>
           <p className="hero-credit-label">Presented by</p>
           <p className="hero-credit-value">K<span className="hero-amp">&amp;</span>A Studios</p>
         </div>
-        <span className="hero-credit-rule h-vline" style={at(6.4)} aria-hidden="true" />
-        <div className="hero-credit is-lead h-fade" style={at(6.6)}>
+        <span className="hero-credit-rule h-vline" style={at(4.3)} aria-hidden="true" />
+        <div className="hero-credit is-lead h-fade" style={at(4.5)}>
           <p className="hero-credit-label">Creative direction &amp; design</p>
           <p className="hero-credit-value">Kshetej Sareen</p>
         </div>
-        <span className="hero-credit-rule h-vline" style={at(6.4)} aria-hidden="true" />
-        <div className="hero-credit h-fade" style={at(7.0)}>
+        <span className="hero-credit-rule h-vline" style={at(4.3)} aria-hidden="true" />
+        <div className="hero-credit h-fade" style={at(4.8)}>
           <p className="hero-credit-label">Visit the studio</p>
           <a className="hero-credit-value is-link" href="https://kshetejsareen.com" target="_blank" rel="noopener noreferrer">
             kshetejsareen.com

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
+import { JaliGlareOverlay, PatternFrieze } from '../components/PatternSystem.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
 import { AnimatedCounter, Cue, GoldHairline, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
@@ -47,6 +48,14 @@ const LUSTRE_CRAFT_MODES = [
 export default function ColourSection({ onCopy }) {
   const [craftMode, setCraftMode] = useState(LUSTRE_CRAFT_MODES[0])
   const [lightAngle, setLightAngle] = useState(124)
+  const [specimenPos, setSpecimenPos] = useState({ x: 50, y: 50 })
+
+  const handleSpecimenMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * 100)
+    const y = Math.round(((e.clientY - r.top) / Math.max(1, r.height)) * 100)
+    setSpecimenPos({ x, y })
+  }
 
   const primaryBlack = COLOUR_PROPORTIONS[0] // 50% Jet Black (#000000)
   const secondaryColours = COLOUR_PROPORTIONS.slice(1) // 20% Forest, 15% Champagne, 10% Burgundy, 5% Antique
@@ -60,6 +69,7 @@ export default function ColourSection({ onCopy }) {
 
   return (
     <section id="colour" className="chapter-section" style={{ paddingTop: 0 }}>
+      <PatternFrieze pattern="p02" className="pattern-frieze-bleed" />
       <ScrubbedMarquee
         baseVelocity={36}
         items={[
@@ -103,11 +113,11 @@ export default function ColourSection({ onCopy }) {
               className={`ratio-seg ${c.cls}`}
               style={{ flex: c.pct }}
               onClick={() => copyHex(c.name, c.hex)}
-              data-cursor="COPY HEX"
+              data-cursor="Copy Hex"
               title={`${c.name} (${c.pct}%) — Click to copy ${c.hex}`}
             >
               <span className="ratio-seg-pct">{c.pct}%</span>
-              <span className="ratio-seg-name">{c.short}</span>
+              {c.pct >= 10 && <span className="ratio-seg-name">{c.short}</span>}
             </button>
           ))}
         </Cue>
@@ -115,7 +125,7 @@ export default function ColourSection({ onCopy }) {
         {/* Rank 01 · 50% Jet Black Anchor Stage — Travelling Emblem Lands Directly on #000000 */}
         <Cue delay={0.16} y={22} className="colour-black-hero">
           <div className="colour-black-stage-dock">
-            <div id="colour-stage-dock" className="mark-dock" style={{ width: 240, height: 240 }}>
+            <div id="colour-stage-dock" className="mark-dock" style={{ width: 204, height: 204 }}>
               <div className="mark-dock-vitrine" />
               <DockedMark id="colour-docked-mark" mode="full" caption="Emblem lands cleanly on Jet Black" />
             </div>
@@ -128,7 +138,7 @@ export default function ColourSection({ onCopy }) {
                 type="button"
                 className="pill-btn"
                 onClick={() => copyHex(primaryBlack.name, primaryBlack.hex)}
-                data-cursor="COPY #000000"
+                data-cursor="Copy #000000"
               >
                 Copy {primaryBlack.hex}
               </button>
@@ -162,12 +172,13 @@ export default function ColourSection({ onCopy }) {
 
         <div className="colour-matrix-grid">
           {secondaryColours.map((c, idx) => {
-            const onGold = c.inkOnTop === 'obsidian'
+            const isFoilOnly = c.id === 'champagne'
             return (
               <TiltCard
                 key={c.id}
                 className="colour-system-card"
-                cursor="COPY HEX"
+                cursor="Copy Hex"
+                jaliGlare
                 onClick={() => copyHex(c.name, c.hex)}
                 style={{ transitionDelay: `${idx * 40}ms` }}
               >
@@ -187,16 +198,20 @@ export default function ColourSection({ onCopy }) {
                   />
                 </div>
 
-                {/* Live Logo-on-Colour Specimen Stage (Flat True Surface — No Muddy Fake Lustre Over Paint) */}
-                <div className="cs-logo-stage" style={{ background: c.hex }}>
+                {/* Live Logo-on-Colour Specimen Stage — Logo is Always Metal */}
+                <div
+                  className={`cs-logo-stage ${isFoilOnly ? 'is-foil-only' : ''}`}
+                  style={{ background: isFoilOnly ? '#000000' : c.hex }}
+                >
+                  {isFoilOnly && <span className="cs-foil-badge">Foil Hardware Only</span>}
                   <div className="cs-logo-box">
                     <div
-                      className={`mask-el m-mark ${onGold ? 'matte-obsidian-mark' : 'lus-surface'}`}
+                      className="mask-el m-mark lus-surface"
                       role="img"
-                      aria-label={`Svanya emblem on ${c.name}`}
+                      aria-label={isFoilOnly ? `Svanya metallic foil emblem in ${c.name} on Jet Black` : `Svanya emblem on ${c.name}`}
                     />
                   </div>
-                  <span className={`cs-hex-chip ${onGold ? 'on-light' : ''}`}>{c.hex}</span>
+                  <span className="cs-hex-chip">{c.hex}</span>
                 </div>
 
                 {/* Designer Management Spec Body */}
@@ -216,7 +231,7 @@ export default function ColourSection({ onCopy }) {
 
         {/* Typography Ink Only Guardrail Banner */}
         <Cue delay={0.14} y={14} className="colour-ink-guardrail">
-          <div className="ink-swatch-pill" onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)} data-cursor="COPY #ECE5D8">
+          <div className="ink-swatch-pill" onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)} data-cursor="Copy #ECE5D8">
             <span className="ink-aa">Aa</span>
             <div>
               <strong>{TYPE_ON_DARK.name} · {TYPE_ON_DARK.hex}</strong>
@@ -226,7 +241,7 @@ export default function ColourSection({ onCopy }) {
           <span className="ink-hint">Click to copy Warm White text token</span>
         </Cue>
 
-        <GoldHairline delay={0.18} style={{ margin: '48px 0 42px' }} />
+        <GoldHairline ornament delay={0.18} style={{ margin: '48px 0 42px' }} />
 
         {/* Creative Lustre Atelier — Interactive Light Angle & Physical Foil Craft Studio */}
         <Cue delay={0.14} y={20} className="lustre-atelier">
@@ -256,7 +271,7 @@ export default function ColourSection({ onCopy }) {
             </div>
 
             <div className="atelier-angle-control">
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold-light)', marginBottom: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--label-stone)', marginBottom: 8 }}>
                 <span>3000K Light Grazing Angle</span>
                 <span>{lightAngle}°</span>
               </div>
@@ -278,9 +293,12 @@ export default function ColourSection({ onCopy }) {
             className="lustre-specimen-canvas"
             animate={{ backgroundColor: craftMode.bg }}
             transition={{ duration: 0.5, ease: LUX_EASE }}
+            onPointerMove={handleSpecimenMove}
             style={{
               borderColor: craftMode.rim,
               '--sweep-deg': `${lightAngle}deg`,
+              '--mx': `${specimenPos.x}%`,
+              '--my': `${specimenPos.y}%`,
             }}
           >
             {/* Dynamic Grazing Light Sheen Controlled by Slider Angle */}
@@ -291,6 +309,7 @@ export default function ColourSection({ onCopy }) {
               }}
               aria-hidden="true"
             />
+            <JaliGlareOverlay />
 
             <div className="atelier-top-hud">
               <span>{craftMode.dish}</span>
