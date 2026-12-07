@@ -35,7 +35,11 @@ export function useOrbitSync(ref, enabled = true, dep = 0) {
       const anims = typeof el.getAnimations === 'function' ? el.getAnimations() : []
       if (anims.length > 0) {
         anims.forEach((a) => {
-          a.startTime = 0
+          try {
+            a.startTime = 0
+          } catch {
+            el.style.animationDelay = `${-Math.round(now)}ms`
+          }
         })
       } else {
         el.style.animationDelay = `${-Math.round(now)}ms`

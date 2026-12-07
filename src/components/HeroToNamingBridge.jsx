@@ -91,8 +91,7 @@ export default function HeroToNamingBridge() {
 
       if (resolved.length < 2) return
 
-      const desktop = window.innerWidth >= 960 && !reduce
-      if (!desktop) {
+      if (reduce) {
         hideBridge()
         if (heroRing) heroRing.style.opacity = '1'
         resolved.forEach((s) => {
@@ -242,16 +241,20 @@ export default function HeroToNamingBridge() {
           const breath = from.isHero ? 1 : 1 - 0.20 * Math.sin(t * Math.PI)
           const size = (rA.width + (rB.width - rA.width) * s) * (1 - 0.22 * effectiveQuiet)
 
-          const rightMarginX = Math.min(vw - rA.width * 0.52 - 28, Math.max(cx0, cx1) + 120)
+          const steerAmp = vw >= 960 ? 0.42 : 0.18
+          const corridorAmp = vw >= 960 ? 0.72 : 0.42
+          const safePad = vw >= 960 ? 28 : 14
+          const rightMarginX = Math.min(vw - size * 0.52 - safePad, Math.max(cx0, cx1) + (vw >= 960 ? 120 : 48))
           let cx = cx0 + (cx1 - cx0) * s
           if (to.steerRight) {
             // Sweep gracefully out to the open right flank mid-journey so left-column body copy stays unoccluded
-            cx = cx * (1 - Math.sin(s * Math.PI) * 0.42) + rightMarginX * (Math.sin(s * Math.PI) * 0.42)
+            cx = cx * (1 - Math.sin(s * Math.PI) * steerAmp) + rightMarginX * (Math.sin(s * Math.PI) * steerAmp)
           }
           if (effectiveQuiet > 0.001) {
-            const corridorRightX = vw - size * 0.5 - 32
-            cx = cx * (1 - effectiveQuiet * 0.72) + corridorRightX * (effectiveQuiet * 0.72)
+            const corridorRightX = vw - size * 0.5 - safePad
+            cx = cx * (1 - effectiveQuiet * corridorAmp) + corridorRightX * (effectiveQuiet * corridorAmp)
           }
+          cx = Math.max(size * 0.5 + 8, Math.min(vw - size * 0.5 - 8, cx))
 
           const baseOp = from.isHero ? 1 - 0.06 * s : to.isStudio ? 0.94 + 0.06 * s : 0.94
           const op = baseOp * breath * (1 - 0.78 * effectiveQuiet)
@@ -391,6 +394,7 @@ export default function HeroToNamingBridge() {
     sync()
     window.addEventListener('scroll', onScrollOrResize, { passive: true })
     window.addEventListener('resize', onScrollOrResize)
+    window.addEventListener('load', sync)
     const pageShell = document.querySelector('.page-shell')
     const ro =
       pageShell && typeof ResizeObserver !== 'undefined'
@@ -405,6 +409,7 @@ export default function HeroToNamingBridge() {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', onScrollOrResize)
       window.removeEventListener('resize', onScrollOrResize)
+      window.removeEventListener('load', sync)
       if (ro) ro.disconnect()
     }
   }, [reduce])
