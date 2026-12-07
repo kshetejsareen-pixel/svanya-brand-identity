@@ -11,7 +11,7 @@ const ALL_VERIFIED = Object.fromEntries(DRIFT_TEST_ITEMS.map((item) => [item.id,
 export default function CloseSection({ onTop, onExploreWorld }) {
   const [checked, setChecked] = useState(ALL_VERIFIED)
   const finaleRef = useRef(null)
-  const finaleInView = useInView(finaleRef, { once: true, amount: 0.08 })
+  const finaleInView = useInView(finaleRef, { once: true, amount: 0.6 })
 
   const toggle = (id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))
   const verifyAll = () => setChecked(ALL_VERIFIED)
@@ -25,16 +25,15 @@ export default function CloseSection({ onTop, onExploreWorld }) {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Stewardship" />
+              <ChapterCrest label="Finale" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              The Drift Test
+              Are we still Svanya?
             </SplitLineReveal>
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              Audit the room every six months — and before every new city launch — so Svanya never drifts from its house
-              standards.
+              Six quick checks, every six months.
             </p>
           </Cue>
         </div>
@@ -54,7 +53,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
           className="drift-grid"
         >
           <div style={{ display: 'grid', placeItems: 'center' }}>
-            <div style={{ position: 'relative', width: 210, height: 210, display: 'grid', placeItems: 'center' }}>
+            <div className="drift-dial" style={{ position: 'relative', width: 210, height: 210, display: 'grid', placeItems: 'center' }}>
               <svg viewBox="0 0 120 120" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
                 <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(236,229,216,0.1)" strokeWidth="2.5" />
                 <motion.circle
@@ -75,7 +74,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   {pct}%
                 </div>
                 <div style={{ fontSize: 13.5, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--mute)', marginTop: 4 }}>
-                  Coherence Score
+                  Still Svanya
                 </div>
               </div>
             </div>
@@ -84,7 +83,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
           <div>
             <div className="drift-controls-bar">
               <span className="drift-controls-status">
-                {count} / {DRIFT_TEST_ITEMS.length} {count === DRIFT_TEST_ITEMS.length ? '· House Standard' : '· Criteria Active'}
+                {count} / {DRIFT_TEST_ITEMS.length} 
               </span>
               <div className="drift-controls-actions">
                 <button
@@ -93,7 +92,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   onClick={verifyAll}
                   disabled={count === DRIFT_TEST_ITEMS.length}
                 >
-                  Verify All
+                  Check all
                 </button>
                 <span className="drift-ctrl-sep" aria-hidden="true">/</span>
                 <button
@@ -141,7 +140,6 @@ export default function CloseSection({ onTop, onExploreWorld }) {
 
         {/* Closing Finale */}
         <div
-          ref={finaleRef}
           className="close-finale-wrap"
           style={{ marginTop: 56, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
@@ -161,6 +159,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
           />
 
           <div
+            ref={finaleRef}
             data-mark-dock="close"
             data-dock-mode="handoff"
             style={{ position: 'relative', width: 'min(290px, 58vw)', aspectRatio: '1020/1007' }}
@@ -185,24 +184,24 @@ export default function CloseSection({ onTop, onExploreWorld }) {
             </motion.div>
           </div>
 
-          <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram · Opening Night Awaits</span>
+          <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram</span>
           <SplitLineReveal as="h3" className="close-finale-headline" delay={0.12}>
             The fire is lit. <em className="gold-word">The arc stays open.</em>
           </SplitLineReveal>
           <p className="close-finale-whisper">
-            Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
+            Your table is waiting.
           </p>
           <div className="close-finale-meta">
-            84 Covers · 3000K Brass &amp; Charcoal · Prepared for Hotel SVN Lake Palace
+            Made for Hotel SVN Lake Palace
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>
             <button type="button" className="cta-gold" data-cursor="Top" onClick={onTop}>
-              <span>Return to Opening ↑</span>
+              <span>Back to the start ↑</span>
             </button>
             {onExploreWorld && (
               <button type="button" className="pill-btn" data-cursor="World" onClick={onExploreWorld}>
-                Revisit the Brand World ↑
+                See the Brand World ↑
               </button>
             )}
           </div>

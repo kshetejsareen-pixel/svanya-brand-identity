@@ -105,7 +105,7 @@ export default function FoilShaderCanvas() {
       return
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.8))
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -133,7 +133,7 @@ export default function FoilShaderCanvas() {
     const resize = () => {
       const w = window.innerWidth
       const h = window.innerHeight
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.8))
       renderer.setSize(w, h, false)
       uniforms.uRes.value.set(w, h)
       if (reduce) renderStatic()

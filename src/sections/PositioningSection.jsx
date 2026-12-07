@@ -7,10 +7,10 @@ import { Cue, RevealCard, SplitLineReveal, LUX_EASE } from '../components/Motion
 import { HERO_QUESTIONS, PERSONALITY_TRAITS } from '../data/brandData.js'
 
 const ROOM_ANCHORS = [
-  { label: 'Capacity', value: '82–84 Covers' },
-  { label: 'Theatre', value: 'Open-Fire Kitchen' },
-  { label: 'Finale', value: 'Dedicated Last Course' },
-  { label: 'Established', value: 'Svanya · Est. 2026' },
+  { label: 'Seats', value: '82–84' },
+  { label: 'Kitchen', value: 'Open fire' },
+  { label: 'Dessert', value: 'Its own room' },
+  { label: 'Since', value: '2026' },
 ]
 
 export default function PositioningSection({ onNext }) {
@@ -42,7 +42,7 @@ export default function PositioningSection({ onNext }) {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Market Position" />
+              <ChapterCrest label="Positioning" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               The table Vizianagaram <em className="gold-word">chooses first</em>.
@@ -50,8 +50,7 @@ export default function PositioningSection({ onNext }) {
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              A destination room guests choose for the food itself — modern Indian cooking grounded in twenty years of
-              Hotel SVN Lake Palace trust.
+              Hungry? We want to be the first name you think of.
             </p>
           </Cue>
         </div>
@@ -61,7 +60,7 @@ export default function PositioningSection({ onNext }) {
           <div className="pos-dock-col">
             <div id="positioning-stage-dock" className="mark-dock" style={{ width: 236, height: 236 }}>
               <div className="mark-dock-vitrine" />
-              <DockedMark id="positioning-docked-mark" mode="full" theme="dark" caption="The Room Position" />
+              <DockedMark id="positioning-docked-mark" mode="full" />
             </div>
           </div>
 
@@ -80,7 +79,7 @@ export default function PositioningSection({ onNext }) {
           <div>
             <div className="pos-q-head-row">
               <span className="eyebrow" style={{ marginBottom: 0 }}>
-                Three Hero Questions
+                Three questions
               </span>
               {userLocked && !reduce ? (
                 <button
@@ -88,16 +87,16 @@ export default function PositioningSection({ onNext }) {
                   className="pos-resume-btn"
                   onClick={() => setUserLocked(false)}
                 >
-                  Resume cycle
+                  Play
                 </button>
               ) : isCycling ? (
                 <span className="pos-cycle-cue">
                   <i className="pos-cycle-dot" aria-hidden="true" />
-                  Auto-cycling
+                  Playing
                 </span>
               ) : null}
             </div>
-            <h3 className="pos-sub-title">Select the question the city asks first</h3>
+            <h3 className="pos-sub-title">One answer</h3>
             <div className="pos-q-list" role="tablist" aria-label="Three Hero Questions">
               {HERO_QUESTIONS.map((q) => {
                 const active = selectedQ === q.id
@@ -144,12 +143,6 @@ export default function PositioningSection({ onNext }) {
                 <span className="eyebrow" style={{ marginBottom: 16 }}>{currentQ.tag}</span>
                 <div className="pos-big-quote">{currentQ.question}</div>
                 <p className="pos-quote-note">{currentQ.note}</p>
-                <p className="pos-quote-detail">{currentQ.detail}</p>
-                <div className="pos-proof-row">
-                  {currentQ.proofs.map((p) => (
-                    <span key={p} className="pos-proof-item">{p}</span>
-                  ))}
-                </div>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -160,17 +153,12 @@ export default function PositioningSection({ onNext }) {
           <div className="voice-section-head">
             <Cue delay={0.04} y={12}>
               <span className="eyebrow" style={{ marginBottom: 12 }}>
-                How Svanya Speaks · Personality &amp; Voice
+                How we talk
               </span>
             </Cue>
             <SplitLineReveal as="h3" className="voice-section-title" delay={0.1}>
-              Simple words. Real warmth. Zero clutter.
+              Like a good host.
             </SplitLineReveal>
-            <Cue delay={0.14} y={12}>
-              <p className="voice-section-lead">
-                Every menu line, booking message, and greeting at the door follows four everyday habits — clear, calm, and always spoken like a thoughtful host.
-              </p>
-            </Cue>
           </div>
 
           <div className="voice-grid-2x2">
@@ -180,19 +168,7 @@ export default function PositioningSection({ onNext }) {
                   <strong>{trait.title}</strong>
                   <span>{trait.anti}</span>
                 </div>
-                <p className="voice-card-desc">{trait.desc}</p>
-                <div className="voice-card-rule">{trait.rule}</div>
-                <div className="voice-examples-box">
-                  <span className="voice-examples-label">How It Sounds</span>
-                  <ul className="voice-examples-list">
-                    {trait.examples.map((ex) => (
-                      <li key={ex.context} className="voice-example-item">
-                        <span className="voice-example-context">{ex.context}</span>
-                        <span className="voice-example-line">{ex.line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <p className="voice-example-line">{trait.example}</p>
               </RevealCard>
             ))}
           </div>
@@ -202,7 +178,7 @@ export default function PositioningSection({ onNext }) {
           <Cue delay={0.2} y={12} className="stage-next-row">
             <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
-              <span>Inspect the Open Mark ↓</span>
+              <span>Meet the mark ↓</span>
             </button>
           </Cue>
         )}

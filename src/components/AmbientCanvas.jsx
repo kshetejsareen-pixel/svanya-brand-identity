@@ -1,8 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import { CUSPED_DIAMOND_D } from './PatternSystem.jsx'
 
-const A4_BUCKET_COUNT = 8
-const A4_MAX_ALPHA = 0.15
+// The home page's diamonds, carried through every scene: the same cusped diamond, size and slow
+// diagonal wave. They glow only where the page is empty and dim to a whisper behind words and the logo.
+const WAVE_MS = 9500
+const WAVE_HALF = 0.24
+const REST = 0.03
+const GLOW = 0.3
+const MAX_ALPHA = 0.62
+const PARALLAX = 0.1
+const RIPPLE_MS = 2200
+const TEXT_SELECTOR =
+  'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-tester, .type-role-row, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"]'
 
 function smoothstep(edge0, edge1, x) {
   const denom = edge1 - edge0
@@ -23,7 +33,7 @@ export default function AmbientCanvas() {
 
     let w = window.innerWidth
     let h = window.innerHeight
-    let dpr = Math.min(2, window.devicePixelRatio || 1)
+    let dpr = Math.min(1.5, window.devicePixelRatio || 1)
 
     const pointer = { x: -999, y: -999, active: false }
     const smoothPtr = { x: -999, y: -999, gain: 0 }
@@ -49,13 +59,68 @@ export default function AmbientCanvas() {
 
     let particles = []
 
-    // Pre-allocated A4 stroke buckets (zero per-frame array allocations)
-    const a4Buckets = Array.from({ length: A4_BUCKET_COUNT }, () => ({
-      cx: [],
-      cy: [],
-      r: [],
-      count: 0,
-    }))
+    // One diamond, drawn once; every frame just stamps it at different strengths.
+    let cell = 120
+    let sprite = null
+    let level = new Float32Array(0)
+    let cols = 0
+    let ring = 0
+    const buildField = () => {
+      cell = w < 720 ? 84 : 120
+      cols = Math.ceil(w / cell) + 1
+      ring = Math.ceil(h / cell) + 2
+      level = new Float32Array(cols * ring)
+      const px = Math.ceil(cell * dpr)
+      sprite = document.createElement('canvas')
+      sprite.width = px
+      sprite.height = px
+      const c = sprite.getContext('2d')
+      c.scale(px / 100, px / 100)
+      const d = new Path2D(CUSPED_DIAMOND_D)
+      c.fillStyle = 'rgba(227, 196, 106, 0.07)'
+      c.fill(d)
+      c.shadowColor = 'rgba(255, 214, 120, 0.6)'
+      c.shadowBlur = 4 * dpr
+      c.strokeStyle = '#E9CD7A'
+      c.lineWidth = (1.2 * 100) / cell
+      c.stroke(d)
+    }
+
+    // Where the words and the logo are, in page coordinates. Measured only when the layout changes.
+    let blocks = []
+    const measureBlocks = () => {
+      const sy = window.scrollY
+      const range = document.createRange()
+      const out = []
+      document.querySelectorAll('.page-shell > section:not(#opening)').forEach((sec) => {
+        sec.querySelectorAll(TEXT_SELECTOR).forEach((el) => {
+          const isMark = el.matches('.mark-dock, [data-mark-dock]')
+          let b
+          if (isMark) b = el.getBoundingClientRect()
+          else {
+            range.selectNodeContents(el)
+            b = range.getBoundingClientRect()
+          }
+          if (b.width < 2 || b.height < 2) return
+          const pad = isMark ? b.width * 0.2 : 0
+          out.push({ l: b.left - pad, r: b.right + pad, t: b.top + sy - pad, b: b.bottom + sy + pad })
+        })
+      })
+      blocks = out
+    }
+    let blockTimer = 0
+    const queueBlocks = () => {
+      clearTimeout(blockTimer)
+      blockTimer = setTimeout(measureBlocks, 260)
+    }
+
+    const ripples = []
+    const onRipple = (e) => {
+      if (reduce) return
+      ripples.push({ ...e.detail, age: 0 })
+      if (ripples.length > 4) ripples.shift()
+    }
+    window.addEventListener('svanya:ripple', onRipple)
 
     const populatePools = () => {
       const count = w < 720 ? 45 : 95
@@ -65,11 +130,13 @@ export default function AmbientCanvas() {
     const resize = () => {
       w = window.innerWidth
       h = window.innerHeight
-      dpr = Math.min(2, window.devicePixelRatio || 1)
+      dpr = Math.min(1.5, window.devicePixelRatio || 1)
       canvas.width = w * dpr
       canvas.height = h * dpr
       measureHero()
       populatePools()
+      buildField()
+      queueBlocks()
     }
 
     const onMove = (e) => {
@@ -99,7 +166,10 @@ export default function AmbientCanvas() {
     }
 
     resize()
-    const heroRO = new ResizeObserver(measureHero)
+    const heroRO = new ResizeObserver(() => {
+      measureHero()
+      queueBlocks()
+    })
     heroRO.observe(document.body)
     const heroElInit = document.getElementById('opening')
     if (heroElInit) heroRO.observe(heroElInit)
@@ -140,83 +210,79 @@ export default function AmbientCanvas() {
       ctx.fillRect(smoothPtr.x - glowR, smoothPtr.y - glowR, glowR * 2, glowR * 2)
     }
 
-    const drawA4DiamondField = (nowMs, heroClearAtY) => {
-      const cell = w < 720 ? 78 : 96
-      const cols = Math.ceil(w / cell) + 1
-      const rows = Math.ceil(h / cell) + 1
-      const t = nowMs * 0.001
-      const proxRadius = w < 720 ? 300 : 480
+    const visible = []
+    const drawDiamondField = (dt, nowMs, heroClearAtY) => {
+      const sy = window.scrollY
+      const base = sy * PARALLAX
+      const firstRow = Math.floor(base / cell)
+      const x0 = (w - cols * cell) / 2
+      const head = reduce ? 0.5 : ((nowMs % WAVE_MS) / WAVE_MS) * (1 + WAVE_HALF * 2) - WAVE_HALF
+      const ease = reduce ? 1 : 1 - Math.exp(-dt / 170)
+      const proxRadius = w < 720 ? 240 : 340
       const hasPointer = !reduce && smoothPtr.gain > 0.005
+      const near = cell * 0.36
+      const far = cell * 1.05
 
-      for (let b = 0; b < A4_BUCKET_COUNT; b++) {
-        a4Buckets[b].count = 0
+      visible.length = 0
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i]
+        if (b.b - sy > -far && b.t - sy < h + far) visible.push(b)
+      }
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        ripples[i].age += dt
+        if (ripples[i].age > RIPPLE_MS) ripples.splice(i, 1)
       }
 
-      for (let row = 0; row < rows; row++) {
-        const cy = row * cell + cell * 0.5
+      for (let row = 0; row < ring; row++) {
+        const world = firstRow + row
+        const cy = world * cell - base + cell / 2
         const heroClear = heroClearAtY(cy)
-        if (heroClear <= 0.01) continue
+        const line = (world % ring) * cols
 
         for (let col = 0; col < cols; col++) {
-          const cx = col * cell + cell * 0.5
+          const cx = x0 + col * cell + cell / 2
 
-          const wA = 0.5 + 0.5 * Math.sin((cx + cy) * 0.0085 - t * 0.85)
-          const wB = 0.5 + 0.5 * Math.sin((cx - cy) * 0.0062 + t * 0.52)
-          const wave = wA * 0.65 + wB * 0.35
+          let space = 1
+          const py = cy + sy
+          for (let i = 0; i < visible.length && space > 0; i++) {
+            const b = visible[i]
+            const dx = cx < b.l ? b.l - cx : cx > b.r ? cx - b.r : 0
+            if (dx > far) continue
+            const dy = py < b.t ? b.t - py : py > b.b ? py - b.b : 0
+            if (dy > far) continue
+            const k = smoothstep(near, far, Math.hypot(dx, dy))
+            if (k < space) space = k
+          }
+
+          const off = Math.abs((cx + cy) / (w + h) - head) / WAVE_HALF
+          const band = off < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * off) : 0
 
           let prox = 0
           if (hasPointer) {
             const dist = Math.hypot(cx - smoothPtr.x, cy - smoothPtr.y)
-            if (dist < proxRadius) {
-              const pNorm = 1 - dist / proxRadius
-              prox = pNorm * pNorm * smoothPtr.gain
-            }
+            if (dist < proxRadius) prox = (1 - dist / proxRadius) ** 2 * smoothPtr.gain
           }
 
-          const rawAlpha = (0.022 + 0.048 * wave * wave + 0.08 * prox) * heroClear
-          const alpha = Math.min(A4_MAX_ALPHA, rawAlpha)
-          if (alpha < 0.004) continue
+          let pulse = 0
+          for (let i = 0; i < ripples.length; i++) {
+            const rp = ripples[i]
+            const u = rp.age / RIPPLE_MS
+            const front = rp.r + (1 - (1 - u) ** 2) * Math.max(w, h) * 0.8
+            const d = Math.abs(Math.hypot(cx - rp.x, cy - rp.y) - front) / (cell * 1.5)
+            if (d < 1) pulse = Math.max(pulse, (0.5 + 0.5 * Math.cos(Math.PI * d)) * (1 - u) * (rp.dir > 0 ? 1 : 0.45))
+          }
 
-          const scale = 0.88 + 0.14 * wave + 0.08 * prox
-          const r = cell * 0.361 * scale
+          const target = REST * (0.3 + 0.7 * space) + (GLOW * band + 0.2 * prox + 0.42 * pulse) * (0.04 + 0.96 * space)
+          const idx = line + col
+          level[idx] += (target - level[idx]) * ease
 
-          const bucketIdx = Math.min(
-            A4_BUCKET_COUNT - 1,
-            Math.max(0, Math.floor((alpha / A4_MAX_ALPHA) * A4_BUCKET_COUNT))
-          )
-          const bucket = a4Buckets[bucketIdx]
-          const k = bucket.count++
-          bucket.cx[k] = cx
-          bucket.cy[k] = cy
-          bucket.r[k] = r
+          const alpha = Math.min(MAX_ALPHA, level[idx]) * heroClear
+          if (alpha < 0.006) continue
+          ctx.globalAlpha = alpha
+          ctx.drawImage(sprite, cx - cell / 2, cy - cell / 2, cell, cell)
         }
       }
-
-      ctx.lineWidth = 1.0
       ctx.globalAlpha = 1
-      for (let b = 0; b < A4_BUCKET_COUNT; b++) {
-        const bucket = a4Buckets[b]
-        if (bucket.count === 0) continue
-
-        const bucketAlpha = Math.min(
-          A4_MAX_ALPHA,
-          ((b + 0.5) / A4_BUCKET_COUNT) * A4_MAX_ALPHA
-        )
-        ctx.strokeStyle = `rgba(212, 175, 55, ${bucketAlpha.toFixed(4)})`
-        ctx.beginPath()
-
-        for (let i = 0; i < bucket.count; i++) {
-          const cx = bucket.cx[i]
-          const cy = bucket.cy[i]
-          const r = bucket.r[i]
-          ctx.moveTo(cx, cy - r)
-          ctx.arc(cx - r, cy - r, r, 0, Math.PI * 0.5, false)
-          ctx.arc(cx - r, cy + r, r, -Math.PI * 0.5, 0, false)
-          ctx.arc(cx + r, cy + r, r, Math.PI, Math.PI * 1.5, false)
-          ctx.arc(cx + r, cy - r, r, Math.PI * 0.5, Math.PI, false)
-        }
-        ctx.stroke()
-      }
     }
 
     const drawDustParticles = (dt, nowMs) => {
@@ -285,7 +351,7 @@ export default function AmbientCanvas() {
       const heroClearAtY = (cy) => smoothstep(heroBotY - 140, heroBotY + 80, cy)
 
       drawPointerAmbientWash(heroClearAtY)
-      drawA4DiamondField(nowMs, heroClearAtY)
+      drawDiamondField(dt, nowMs, heroClearAtY)
       drawDustParticles(dt, nowMs)
 
       // Click ember bursts
@@ -349,6 +415,8 @@ export default function AmbientCanvas() {
     return () => {
       cancelAnimationFrame(raf)
       heroRO.disconnect()
+      clearTimeout(blockTimer)
+      window.removeEventListener('svanya:ripple', onRipple)
       document.removeEventListener('visibilitychange', onVisibility)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('blur', onLeave)

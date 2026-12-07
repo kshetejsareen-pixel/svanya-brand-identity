@@ -9,52 +9,52 @@ import { AnimatedCounter, Cue, GoldHairline, LUX_EASE, ScrubbedMarquee, SplitLin
 const LUSTRE_CRAFT_MODES = [
   {
     id: 'foil-black',
-    label: 'Hot-Stamped Foil · Black',
+    label: 'Foil on Black',
     bg: '#000000',
     accent: '#D4AF37',
     rim: 'rgba(212, 175, 55, 0.35)',
-    specNote: 'Pantone 871 C metallic foil stamped onto uncoated 600 gsm Jet Black menu stock.',
-    dish: 'Evening Tasting Book · Cover',
+    specNote: 'Pantone 871 C foil on 600 gsm black card.',
+    dish: 'Menu cover',
   },
   {
-    id: 'brass-door',
-    label: 'Brushed Door Brass',
+    id: 'door-sign',
+    label: 'Door Sign',
     bg: '#0A0908',
     accent: '#E3C46A',
     rim: 'rgba(227, 196, 106, 0.38)',
-    specNote: '3–5 mm architectural brass PVD cut-outs backlit by warm 3000K grazing LED along fluted timber.',
-    dish: 'Entrance Wall · 3000K Grazing Halo',
+    specNote: '3–5 mm gold steel, lit from behind.',
+    dish: 'Entrance',
   },
   {
     id: 'velvet-forest',
-    label: 'Forest Velvet & Foil',
+    label: 'Foil on Green',
     bg: '#0B2E20',
     accent: '#E3C46A',
     rim: 'rgba(212, 175, 55, 0.32)',
-    specNote: 'Flat matte Forest Green frame paired strictly with gilded rules and open-arc hardware.',
-    dish: 'Bill Jacket & Sommelier Folder',
+    specNote: 'Gold foil on matte green.',
+    dish: 'Bill folder',
   },
   {
     id: 'cellar-burgundy',
-    label: 'Reserve Burgundy Foil',
+    label: 'Foil on Burgundy',
     bg: '#390517',
     accent: '#F5E1A4',
     rim: 'rgba(245, 225, 164, 0.3)',
-    specNote: 'Deep matte Burgundy reserved for bar coasters, cellar seals, and private dining invitations.',
-    dish: 'Bar & Private Dining Seal',
+    specNote: 'Gold foil on matte burgundy.',
+    dish: 'Bar and private dining',
   },
 ]
 
 export default function ColourSection({ onCopy }) {
   const [craftMode, setCraftMode] = useState(LUSTRE_CRAFT_MODES[0])
   const [lightAngle, setLightAngle] = useState(124)
-  const [specimenPos, setSpecimenPos] = useState({ x: 50, y: 50 })
 
   const handleSpecimenMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
     const x = Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * 100)
     const y = Math.round(((e.clientY - r.top) / Math.max(1, r.height)) * 100)
-    setSpecimenPos({ x, y })
+    e.currentTarget.style.setProperty('--mx', `${x}%`)
+    e.currentTarget.style.setProperty('--my', `${y}%`)
   }
 
   const primaryBlack = COLOUR_PROPORTIONS[0] // 50% Jet Black (#000000)
@@ -71,14 +71,14 @@ export default function ColourSection({ onCopy }) {
     <section id="colour" className="chapter-section" style={{ paddingTop: 0 }}>
       <PatternFrieze pattern="p02" className="pattern-frieze-bleed" />
       <ScrubbedMarquee
-        baseVelocity={36}
+        reverse
         items={[
-          '50% Jet Black #000000',
-          '20% Forest Green #0B2E20',
-          '15% Champagne Gold Lustre',
-          '10% Burgundy #390517',
-          '5% Antique Gold #3E3A1D',
-          'Warm White Type Only #ECE5D8',
+          'Jet Black',
+          'Forest Green',
+          'Champagne Gold',
+          'Burgundy',
+          'Antique Gold',
+          'Warm White',
         ]}
       />
       <div className="chapter-bleed" aria-hidden="true">
@@ -90,16 +90,15 @@ export default function ColourSection({ onCopy }) {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Colour Management System" />
+              <ChapterCrest label="Colour" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              Black leads. <em className="gold-word">Every ratio follows.</em>
+              Black leads. <em className="gold-word">The rest follow.</em>
             </SplitLineReveal>
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              A clear governance ladder for every designer who builds on Svanya — ordered strictly from highest surface
-              use (<b>50%</b>) down to quiet accent depth (<b>5%</b>). Click any swatch to copy its exact code.
+              Five colours, biggest first. Tap one to copy it.
             </p>
           </Cue>
         </div>
@@ -127,7 +126,7 @@ export default function ColourSection({ onCopy }) {
           <div className="colour-black-stage-dock">
             <div id="colour-stage-dock" className="mark-dock" style={{ width: 204, height: 204 }}>
               <div className="mark-dock-vitrine" />
-              <DockedMark id="colour-docked-mark" mode="full" caption="Emblem lands cleanly on Jet Black" />
+              <DockedMark id="colour-docked-mark" mode="full" />
             </div>
           </div>
 
@@ -151,7 +150,7 @@ export default function ColourSection({ onCopy }) {
               <div>
                 <h3 className="colour-hero-name">{primaryBlack.name}</h3>
                 <div className="colour-spec-meta">
-                  {primaryBlack.hex} · RGB {primaryBlack.rgb} · Matte Primary Surface
+                  {primaryBlack.hex} · RGB {primaryBlack.rgb}
                 </div>
               </div>
             </div>
@@ -159,15 +158,14 @@ export default function ColourSection({ onCopy }) {
             <p className="colour-hero-desc">{primaryBlack.desc}</p>
 
             <div className="colour-governance-pill">
-              <strong>Designer Rule:</strong> {primaryBlack.rule}
+              {primaryBlack.rule}
             </div>
           </div>
         </Cue>
 
         {/* Ranks 02 -> 05 · Unified Multi-Colour Logo Matrix (Ordered Highest Usage First: 20% -> 15% -> 10% -> 5%) */}
         <div className="colour-matrix-head">
-          <span className="eyebrow">Multi-Colour Emblem Display · Ordered Highest Usage First</span>
-          <span className="colour-matrix-sub">True flat matte grounds showing approved emblem contrast</span>
+          <span className="eyebrow">The other four</span>
         </div>
 
         <div className="colour-matrix-grid">
@@ -203,7 +201,7 @@ export default function ColourSection({ onCopy }) {
                   className={`cs-logo-stage ${isFoilOnly ? 'is-foil-only' : ''}`}
                   style={{ background: isFoilOnly ? '#000000' : c.hex }}
                 >
-                  {isFoilOnly && <span className="cs-foil-badge">Foil Hardware Only</span>}
+                  {isFoilOnly && <span className="cs-foil-badge">Foil only</span>}
                   <div className="cs-logo-box">
                     <div
                       className="mask-el m-mark lus-surface"
@@ -220,7 +218,6 @@ export default function ColourSection({ onCopy }) {
                     <h4>{c.name}</h4>
                     <span className="cs-rgb-tag">RGB {c.rgb}</span>
                   </div>
-                  <div className="cs-role-tag">{c.role}</div>
                   <p className="cs-card-desc">{c.desc}</p>
                   <div className="cs-rule-foot">{c.rule}</div>
                 </div>
@@ -235,10 +232,10 @@ export default function ColourSection({ onCopy }) {
             <span className="ink-aa">Aa</span>
             <div>
               <strong>{TYPE_ON_DARK.name} · {TYPE_ON_DARK.hex}</strong>
-              <span>RGB 236 · 229 · 216 — Strictly Typography Ink On Dark Grounds (0% Card Fill)</span>
+              <span>For words only</span>
             </div>
           </div>
-          <span className="ink-hint">Click to copy Warm White text token</span>
+          <span className="ink-hint">Tap to copy</span>
         </Cue>
 
         <GoldHairline ornament delay={0.18} style={{ margin: '48px 0 42px' }} />
@@ -246,15 +243,10 @@ export default function ColourSection({ onCopy }) {
         {/* Creative Lustre Atelier — Interactive Light Angle & Physical Foil Craft Studio */}
         <Cue delay={0.14} y={20} className="lustre-atelier">
           <div>
-            <span className="eyebrow">Creative Lustre Direction · Light Behaviour Studio</span>
+            <span className="eyebrow">Gold</span>
             <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3.2vw, 44px)', marginTop: 10 }}>
-              Lustre is light on metal — never a flat background yellow.
+              Gold is light, not paint.
             </h3>
-            <p className="lead-copy" style={{ fontSize: 14.5, maxWidth: '42em' }}>
-              Keep background surfaces pure flat matte (<b>#000000</b>, <b>#0B2E20</b>, <b>#390517</b>) so only
-              physical brass, hot foil stamping, and hairline borders wake up when light sweeps the room. Choose a craft
-              medium and scrub the grazing angle below.
-            </p>
 
             <div className="chip-tabs" style={{ marginTop: 22 }}>
               {LUSTRE_CRAFT_MODES.map((m) => (
@@ -272,7 +264,7 @@ export default function ColourSection({ onCopy }) {
 
             <div className="atelier-angle-control">
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--label-stone)', marginBottom: 8 }}>
-                <span>3000K Light Grazing Angle</span>
+                <span>Move the light</span>
                 <span>{lightAngle}°</span>
               </div>
               <input
@@ -297,8 +289,6 @@ export default function ColourSection({ onCopy }) {
             style={{
               borderColor: craftMode.rim,
               '--sweep-deg': `${lightAngle}deg`,
-              '--mx': `${specimenPos.x}%`,
-              '--my': `${specimenPos.y}%`,
             }}
           >
             {/* Dynamic Grazing Light Sheen Controlled by Slider Angle */}
@@ -313,7 +303,6 @@ export default function ColourSection({ onCopy }) {
 
             <div className="atelier-top-hud">
               <span>{craftMode.dish}</span>
-              <span>Matte Ground · Foil Hardware Only</span>
             </div>
 
             <div className="atelier-centerpiece">
@@ -329,7 +318,6 @@ export default function ColourSection({ onCopy }) {
               </div>
               <div className="atelier-foil-caption">
                 <div>Char-roasted malai broccoli · Smoked ghee kulcha</div>
-                <span>Warm White #ECE5D8 Type on {craftMode.label}</span>
               </div>
             </div>
 

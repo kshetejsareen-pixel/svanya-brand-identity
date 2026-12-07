@@ -16,7 +16,8 @@ export default function AstrolabeIndex({ activeChapter, onJump }) {
     if (!strip) return
     const activeEl = strip.querySelector(`[data-chap="${activeChapter}"]`)
     if (activeEl && strip.scrollWidth > strip.clientWidth) {
-      activeEl.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+      // scroll the strip only: scrollIntoView would also interrupt the page's own glide
+      strip.scrollTo({ left: activeEl.offsetLeft - (strip.clientWidth - activeEl.offsetWidth) / 2, behavior: 'smooth' })
     }
   }, [activeChapter])
 

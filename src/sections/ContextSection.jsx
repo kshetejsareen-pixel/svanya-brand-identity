@@ -37,14 +37,14 @@ export default function ContextSection({ onNext }) {
       <div className="chapter-inner">
         <header className="context-chapter-header">
           <Cue delay={0.04} y={14}>
-            <ChapterCrest label="Design Philosophy · Physical to Digital" />
+            <ChapterCrest label="Design Ethos" />
           </Cue>
           <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)', maxWidth: '18ch' }} delay={0.12}>
-            First the room. <em className="gold-word">Then every touchpoint.</em>
+            First the room. <em className="gold-word">Then everything else.</em>
           </SplitLineReveal>
           <Cue delay={0.18} y={12}>
             <p className="context-header-kicker">
-              Material Architecture · Space to Every Touchpoint
+              What you see should match what you touch.
             </p>
           </Cue>
         </header>
@@ -71,10 +71,9 @@ export default function ContextSection({ onNext }) {
         <Cue delay={0.16} y={18} className="handshake-bridge">
           <div className="handshake-bridge-head">
             <div>
-              <span className="eyebrow" style={{ marginBottom: 6 }}>The Handshake · Space to Every Touchpoint</span>
+              <span className="eyebrow" style={{ marginBottom: 6 }}>From room to brand</span>
               <p className="handshake-bridge-sub">
-                Select any material thread — or tap any of the six client renders — to see how the room translates onto
-                table, print, and screen.
+                Pick a material. See where it goes.
               </p>
             </div>
             <div className="chip-tabs" role="tablist" aria-label="Physical to digital material threads">
@@ -140,7 +139,6 @@ export default function ContextSection({ onNext }) {
                   />
                   <div>
                     <div className="handshake-active-title">{activeSurface.room}</div>
-                    <p className="handshake-active-note">{activeSurface.note}</p>
                   </div>
                 </div>
                 <span className="handshake-active-code">
@@ -201,16 +199,15 @@ export default function ContextSection({ onNext }) {
                   transition={{ duration: 0.3, ease: LUX_EASE }}
                 >
                   <div className="handshake-node is-physical">
-                    <span className="eyebrow" style={{ marginBottom: 10 }}>01 · Physical Render</span>
+                    <span className="eyebrow" style={{ marginBottom: 10 }}>In the room</span>
                     <div className="handshake-swatch-line">
                       <span
                         className="handshake-swatch-dot"
-                        style={{ background: activeBridge.id === 'brass' ? 'var(--metal)' : activeBridge.hex }}
+                        style={{ background: activeBridge.id === 'gold' ? 'var(--metal)' : activeBridge.hex }}
                       />
                       <span className="handshake-hex">{activeBridge.hex}</span>
                     </div>
                     <div className="handshake-surface-title">{activeBridge.surface}</div>
-                    <p className="handshake-node-copy" style={{ marginTop: 8 }}>{activeBridge.physical}</p>
                   </div>
 
                   <div className="handshake-axis handshake-axis-horizontal" aria-hidden="true">
@@ -218,19 +215,16 @@ export default function ContextSection({ onNext }) {
                     <svg viewBox="0 0 100 100" className="handshake-axis-diamond">
                       <path d={CUSPED_DIAMOND_D} fill="none" stroke="currentColor" strokeWidth="4.2" />
                     </svg>
-                    <span className="handshake-axis-label">Handshake</span>
                     <span className="handshake-axis-line" />
                   </div>
 
                   <div className="handshake-node">
-                    <span className="eyebrow" style={{ marginBottom: 10 }}>02 · Tactile &amp; Table</span>
-                    <h4 className="handshake-node-title">Menu, Linen &amp; Brigade</h4>
+                    <span className="eyebrow" style={{ marginBottom: 10 }}>In your hands</span>
                     <p className="handshake-node-copy">{activeBridge.tactile}</p>
                   </div>
 
                   <div className="handshake-node">
-                    <span className="eyebrow" style={{ marginBottom: 10 }}>03 · Digital &amp; Screen</span>
-                    <h4 className="handshake-node-title">UI, Lustre &amp; Palette</h4>
+                    <span className="eyebrow" style={{ marginBottom: 10 }}>On screen</span>
                     <p className="handshake-node-copy">{activeBridge.digital}</p>
                   </div>
                 </motion.div>
@@ -244,7 +238,7 @@ export default function ContextSection({ onNext }) {
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 18 }}>
               <div>
-                <span className="eyebrow">Architectural Elevation · Façade Spec</span>
+                <span className="eyebrow">The first hello</span>
                 <h3 className="display-h2" style={{ fontSize: 'clamp(28px, 3.2vw, 44px)' }}>
                   The Entrance Wall
                 </h3>
@@ -253,10 +247,10 @@ export default function ContextSection({ onNext }) {
                 <button
                   type="button"
                   className="pill-btn"
-                  data-cursor="3000K LED"
+                  data-cursor="Glow"
                   onClick={() => setHaloOn((v) => !v)}
                 >
-                  {haloOn ? '3000K Halo: ON' : '3000K Halo: OFF'}
+                  {haloOn ? 'Glow: on' : 'Glow: off'}
                 </button>
                 <button
                   type="button"
@@ -264,7 +258,7 @@ export default function ContextSection({ onNext }) {
                   data-cursor="Draft"
                   onClick={() => setDrawKey((k) => k + 1)}
                 >
-                  Redraw Blueprint
+                  Draw again
                 </button>
               </div>
             </div>
@@ -348,18 +342,18 @@ export default function ContextSection({ onNext }) {
 
             <div className="blueprint-footer-split">
               <ul className="spec-table context-spec-table">
-                <li>Material<span>Brushed brass / gold PVD steel</span></li>
-                <li>Cut<span>3–5 mm cut-out letters &amp; arc</span></li>
-                <li>Lighting<span>Halo-lit, 3000K warm LED</span></li>
-                <li>Stand-off<span>30–40 mm from fluted wall</span></li>
-                <li>Position<span>2'-0" right of door frame</span></li>
-                <li>Scale<span>3'-6" × 3'-6" centred at 6'-0" AFF</span></li>
+                <li>Metal<span>Gold PVD steel</span></li>
+                <li>Cut<span>3–5 mm</span></li>
+                <li>Light<span>A warm glow from behind</span></li>
+                <li>Off the wall<span>30–40 mm</span></li>
+                <li>Beside the door<span>2'-0" to the right</span></li>
+                <li>Size<span>3'-6" × 3'-6", centred at 6'-0"</span></li>
               </ul>
 
               <div className="context-blueprint-dock-slot">
                 <div id="context-stage-dock" className="mark-dock" style={{ width: 184, height: 184 }}>
                   <div className="mark-dock-vitrine" />
-                  <DockedMark id="context-docked-mark" mode="arc" caption="The arc sampled from the room" />
+                  <DockedMark id="context-docked-mark" mode="arc" />
                 </div>
               </div>
             </div>
@@ -368,13 +362,12 @@ export default function ContextSection({ onNext }) {
           <div>
             <CurtainImage src="./img/r-entrance.jpg" alt="Entrance lobby inside the door" />
             <p className="lead-copy" style={{ fontSize: 14, marginTop: 18 }}>
-              The first time a guest sees the mark, it is cut from solid metal — mounted on the dark fluted wall beside
-              the door and lit from behind so the flutes glow warm after dusk.
+              Gold on a dark wall, glowing from behind.
             </p>
             <div style={{ marginTop: 22 }}>
-              <CurtainImage src="./img/arc-sculpture.jpg" alt="Lit brass sculpture inside Svanya" delay={0.15} />
+              <CurtainImage src="./img/arc-sculpture.jpg" alt="Lit gold sculpture inside Svanya" delay={0.15} />
               <div style={{ fontSize: 14, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--label-stone)', marginTop: 10 }}>
-                Interior Focal · Lit Brass Sculpture
+                The sculpture inside
               </div>
             </div>
           </div>
@@ -384,7 +377,7 @@ export default function ContextSection({ onNext }) {
           <Cue delay={0.2} y={12} className="stage-next-row">
             <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
-              <span>Follow to Purpose, Mission &amp; Vision ↓</span>
+              <span>Why we are here ↓</span>
             </button>
           </Cue>
         )}

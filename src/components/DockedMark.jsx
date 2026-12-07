@@ -1,30 +1,35 @@
 import { useId, useRef } from 'react'
 import { useFoilSync, useOrbitSync } from './foilSync.js'
+import { useMarkPresence } from './markPresence.js'
 
 /**
  * Architectural In-Dock Svanya Mark:
  * Renders the gold leaf emblem directly inside its section's vitrine (full crest, wordmark-only,
- * or pure open brushstroke arc), phase-locked with the global foil & dial clocks for seamless handoff.
+ * or pure open brushstroke arc), phase-locked with the global foil & dial clocks.
+ *
+ * Each time its dock has room on screen the brush paints the mark afresh; as the dock leaves, the mark
+ * lifts off and fades. `handoff` is for The Name, where the mark arrives by flight already painted.
  */
 export default function DockedMark({
   id,
   mode = 'full',
-  caption = '',
-  theme = 'dark',
-  opacity = 0.94,
+  handoff = false,
 }) {
   const orbitId = useId()
   const wrapRef = useRef(null)
+  const rootRef = useRef(null)
   const foilSync = useFoilSync()
   useOrbitSync(wrapRef)
+  useMarkPresence(rootRef, { ripple: !handoff })
   const showWord = mode === 'word' || mode === 'full'
   const showDesc = mode === 'full'
 
   return (
-    <div className="docked-mark-inner" aria-hidden="true">
-      <div ref={wrapRef} id={id} className="docked-mark-art-wrap" style={{ opacity, ...foilSync }}>
+    <div ref={rootRef} className={`docked-mark-inner ${handoff ? 'is-handoff' : ''}`} aria-hidden="true">
+      <div ref={wrapRef} id={id} className="docked-mark-art-wrap" style={foilSync}>
         <div className="travelling-aura" />
 
+        <div className="dm-dials">
         <svg viewBox="0 0 240 240" className="travelling-dial docked-dial-cw">
           <defs>
             <path
@@ -62,32 +67,25 @@ export default function DockedMark({
             strokeWidth="0.8"
           />
         </svg>
+        </div>
 
         <div className="travelling-mark-art">
-          <div className="pa-layer">
+          <div className="pa-layer dm-stroke">
             <div className="mask-el m-mark lus-surface foil-sync" style={foilSync} />
           </div>
           {showWord && (
-            <div className="pa-inner-fit">
+            <div className="pa-inner-fit dm-word">
               <div className="mask-el m-wname lus-surface foil-sync" style={foilSync} />
             </div>
           )}
           {showDesc && (
-            <div className="pa-inner-fit">
+            <div className="pa-inner-fit dm-word">
               <div className="mask-el m-desc lus-surface foil-sync" style={foilSync} />
             </div>
           )}
         </div>
       </div>
 
-      {caption && (
-        <div
-          id={id ? `${id}-caption` : undefined}
-          className={`docked-mark-caption ${theme === 'light' ? 'on-light' : ''}`}
-        >
-          {caption}
-        </div>
-      )}
     </div>
   )
 }

@@ -3,7 +3,6 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useAnimationFrame,
   useInView,
   useReducedMotion,
 } from 'framer-motion'
@@ -54,7 +53,6 @@ export function TiltCard({ children, className = '', style = {}, cursor = '', on
   const ry = useMotionValue(0)
   const srx = useSpring(rx, { stiffness: 220, damping: 24 })
   const sry = useSpring(ry, { stiffness: 220, damping: 24 })
-  const [glare, setGlare] = useState({ x: 50, y: 50 })
 
   const handleMove = (e) => {
     if (reduce || !cardRef.current) return
@@ -63,7 +61,9 @@ export function TiltCard({ children, className = '', style = {}, cursor = '', on
     const py = (e.clientY - r.top) / r.height
     rx.set((0.5 - py) * maxTilt * 2)
     ry.set((px - 0.5) * maxTilt * 2)
-    setGlare({ x: px * 100, y: py * 100 })
+    // straight to CSS: no React render per mouse move
+    cardRef.current.style.setProperty('--mx', `${px * 100}%`)
+    cardRef.current.style.setProperty('--my', `${py * 100}%`)
   }
 
   const handleLeave = () => {
@@ -79,8 +79,6 @@ export function TiltCard({ children, className = '', style = {}, cursor = '', on
         perspective: 900,
         rotateX: reduce ? 0 : srx,
         rotateY: reduce ? 0 : sry,
-        '--mx': `${glare.x}%`,
-        '--my': `${glare.y}%`,
         ...style,
       }}
       data-cursor={cursor || undefined}
@@ -91,7 +89,7 @@ export function TiltCard({ children, className = '', style = {}, cursor = '', on
       <div
         className="tilt-glare"
         style={{
-          background: `radial-gradient(320px circle at ${glare.x}% ${glare.y}%, rgba(255, 243, 196, 0.16), transparent 65%)`,
+          background: `radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 243, 196, 0.16), transparent 65%)`,
         }}
       />
       {jaliGlare && <JaliGlareOverlay />}
@@ -206,24 +204,11 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
   )
 }
 
-export function ScrubbedMarquee({ items, baseVelocity = -42, className = '' }) {
-  const reduce = useReducedMotion()
-  const x = useMotionValue(0)
-  const trackRef = useRef(null)
-
-  useAnimationFrame((_, delta) => {
-    if (reduce || !trackRef.current) return
-    const chunkWidth = trackRef.current.scrollWidth / 3
-    if (!chunkWidth) return
-    let next = x.get() + baseVelocity * (delta / 1000)
-    if (next <= -chunkWidth) next += chunkWidth
-    if (next > 0) next -= chunkWidth
-    x.set(next)
-  })
-
+// Pure CSS: the browser glides the ribbon on its own, with nothing to measure per frame.
+export function ScrubbedMarquee({ items, reverse = false, className = '' }) {
   return (
     <div className={`marquee-band ${className}`.trim()}>
-      <motion.div ref={trackRef} className="marquee-track" style={{ x }}>
+      <div className={`marquee-track ${reverse ? 'is-reverse' : ''}`}>
         {[0, 1, 2].map((dup) => (
           <div key={dup} className="marquee-chunk" aria-hidden={dup > 0}>
             {items.map((text, idx) => (
@@ -234,7 +219,7 @@ export function ScrubbedMarquee({ items, baseVelocity = -42, className = '' }) {
             ))}
           </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   )
 }

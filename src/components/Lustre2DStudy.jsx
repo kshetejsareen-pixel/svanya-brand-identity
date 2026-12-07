@@ -4,9 +4,9 @@ import { LUX_EASE } from './MotionPrimitives.jsx'
 import PaintArc from './PaintArc.jsx'
 
 const VARIANTS = [
-  { id: 'lockup', label: 'Primary Lockup' },
-  { id: 'arc', label: 'Arc Mark' },
-  { id: 'word', label: 'Wordmark' },
+  { id: 'lockup', label: 'Full' },
+  { id: 'arc', label: 'Arc' },
+  { id: 'word', label: 'Name' },
 ]
 
 export default function Lustre2DStudy() {
@@ -15,7 +15,6 @@ export default function Lustre2DStudy() {
   const [light, setLight] = useState('candle')
   const [replayKey, setReplayKey] = useState(0)
   const [strokeArmed, setStrokeArmed] = useState(false)
-  const [sheen, setSheen] = useState({ x: 52, y: 38 })
 
   useEffect(() => {
     setStrokeArmed(false)
@@ -25,19 +24,20 @@ export default function Lustre2DStudy() {
     const r = e.currentTarget.getBoundingClientRect()
     const x = Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * 100)
     const y = Math.round(((e.clientY - r.top) / Math.max(1, r.height)) * 100)
-    setSheen({ x, y })
+    e.currentTarget.style.setProperty('--mx', `${x}%`)
+    e.currentTarget.style.setProperty('--my', `${y}%`)
   }
 
   return (
-    <div className="lustre-2d-shell" onPointerMove={handleMove} data-cursor="Sheen 2D">
+    <div className="lustre-2d-shell" onPointerMove={handleMove} data-cursor="Shine">
       {/* Flat 2D specularity sheen layer following cursor */}
       <div
         className="lustre-2d-raking-light"
         style={{
           background:
             light === 'candle'
-              ? `radial-gradient(circle at ${sheen.x}% ${sheen.y}%, rgba(255,243,196,0.22), rgba(212, 175, 55,0.06) 36%, transparent 66%)`
-              : `radial-gradient(circle at ${sheen.x}% ${sheen.y}%, rgba(236,229,216,0.16), rgba(227,196,106,0.05) 38%, transparent 64%)`,
+              ? `radial-gradient(circle at var(--mx, 52%) var(--my, 38%), rgba(255,243,196,0.22), rgba(212, 175, 55,0.06) 36%, transparent 66%)`
+              : `radial-gradient(circle at var(--mx, 52%) var(--my, 38%), rgba(236,229,216,0.16), rgba(227,196,106,0.05) 38%, transparent 64%)`,
         }}
         aria-hidden="true"
       />
@@ -66,7 +66,7 @@ export default function Lustre2DStudy() {
             className="pill-btn"
             onClick={() => setLight((m) => (m === 'candle' ? 'day' : 'candle'))}
           >
-            {light === 'candle' ? '3000K Warm' : 'Natural Foil'}
+            {light === 'candle' ? 'Candlelight' : 'Daylight'}
           </button>
           <button
             type="button"
@@ -78,7 +78,7 @@ export default function Lustre2DStudy() {
               setReplayKey((k) => k + 1)
             }}
           >
-            Preview Stroke
+            Paint it
           </button>
         </div>
       </div>
@@ -95,7 +95,7 @@ export default function Lustre2DStudy() {
                 : 'brightness(1.06) contrast(1.04)',
           }}
         >
-          <div id="mark-docked-mark" className="pa-layer" style={{ transition: 'opacity 0.2s ease' }}>
+          <div id="mark-docked-mark" className="pa-layer">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={variant}
@@ -131,8 +131,7 @@ export default function Lustre2DStudy() {
       </div>
 
       <div className="lustre-2d-footer">
-        <span>2D Foil &amp; Geometry Study</span>
-        <span>Calm inspection · move cursor across plane to preview grazing light</span>
+        <span>Move across the logo</span>
       </div>
     </div>
   )

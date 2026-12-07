@@ -40,7 +40,7 @@ export default function PurposeSection({ onNext }) {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Vanguard · First In Vizianagaram" />
+              <ChapterCrest label="Purpose" />
             </Cue>
 
             {/* Kinetic Synchronized Header Triad */}
@@ -79,8 +79,7 @@ export default function PurposeSection({ onNext }) {
             </SplitLineReveal>
             <Cue delay={0.26} y={16}>
               <p className="lead-copy" style={{ marginTop: 16, maxWidth: '44em' }}>
-                Anchored by twenty years of Hotel SVN Lake Palace hospitality, Svanya steps forward to lead a culinary
-                shift in Vizianagaram — plating modern Indian craft and dishes the city has never been served before.
+                New Indian cooking, from a house the city already trusts.
               </p>
             </Cue>
           </div>
@@ -88,7 +87,7 @@ export default function PurposeSection({ onNext }) {
           <div className="purpose-dock-wrap">
             <div id="purpose-stage-dock" className="mark-dock" style={{ width: 220, height: 220 }}>
               <div className="mark-dock-vitrine" />
-              <DockedMark id="purpose-docked-mark" mode="arc" caption="The House North Star" />
+              <DockedMark id="purpose-docked-mark" mode="arc" />
             </div>
           </div>
         </div>
@@ -99,11 +98,11 @@ export default function PurposeSection({ onNext }) {
             <span className="symphony-eq" aria-hidden="true">
               <i /><i /><i /><i />
             </span>
-            <span>Three Movements · Question &amp; Answer</span>
+            <span>Three questions</span>
           </div>
           <div className="symphony-conductor-right">
             <div className="symphony-score-legend">
-              {STRATEGY_PILLARS[activeMovement]?.movement} · {STRATEGY_PILLARS[activeMovement]?.word}
+              {STRATEGY_PILLARS[activeMovement]?.word}
             </div>
             {userLocked && (
               <button
@@ -111,7 +110,7 @@ export default function PurposeSection({ onNext }) {
                 className="pill-btn symphony-resume-btn"
                 onClick={() => setUserLocked(false)}
               >
-                Resume Score
+                Play
               </button>
             )}
           </div>
@@ -136,13 +135,11 @@ export default function PurposeSection({ onNext }) {
                 {/* Left Chamber: Monumental Question */}
                 <div className="purpose-inquiry-chamber">
                   <div className="purpose-inquiry-head">
-                    <span className="symphony-tempo-label">{pillar.movement}</span>
                     <span className="purpose-pillar-badge">
                       0{idx + 1} · {pillar.word}
                     </span>
                   </div>
 
-                  <span className="purpose-chamber-kicker">{pillar.questionLabel}</span>
                   <h3 className="purpose-question-heading">{pillar.question}</h3>
 
                   <div className="symphony-stave-line" aria-hidden="true">
@@ -152,8 +149,6 @@ export default function PurposeSection({ onNext }) {
                       transition={{ duration: 0.85, ease: LUX_EASE }}
                     />
                   </div>
-
-                  <p className="purpose-question-framing">{pillar.questionFraming}</p>
                 </div>
 
                 {/* Center Axis: Brass Diamond Fulcrum */}
@@ -187,7 +182,6 @@ export default function PurposeSection({ onNext }) {
 
                 {/* Right Chamber: Answer & Discipline */}
                 <div className="purpose-answer-chamber">
-                  <span className="purpose-chamber-kicker is-answer">{pillar.answerLabel}</span>
                   <motion.h4
                     className="purpose-answer-heading"
                     animate={reduce ? undefined : { x: isConducted ? 4 : 0 }}
@@ -196,13 +190,6 @@ export default function PurposeSection({ onNext }) {
                     {pillar.headline}
                   </motion.h4>
                   <p className="purpose-lead-note">{pillar.lead}</p>
-                  <p className="purpose-elaborated-body">{pillar.elaboration}</p>
-
-                  <div className="purpose-measures-row">
-                    {pillar.measures.map((m) => (
-                      <span key={m} className="purpose-measure-pill">{m}</span>
-                    ))}
-                  </div>
                 </div>
               </motion.article>
             )
@@ -211,7 +198,7 @@ export default function PurposeSection({ onNext }) {
 
         {/* Act Cue 4: Closing Fermata — House Operating Promise */}
         <Cue className="purpose-mandate-open" delay={0.36} y={18}>
-          <span className="eyebrow">The Operating Promise · Fermata</span>
+          <span className="eyebrow">Our promise</span>
           <div className="purpose-mandate-line">
             The kitchen <em>keeps its promise</em>.
           </div>
@@ -221,7 +208,7 @@ export default function PurposeSection({ onNext }) {
           <Cue className="stage-next-row" delay={0.42} y={12}>
             <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
-              <span>Step Into Market Position ↓</span>
+              <span>How we lead ↓</span>
             </button>
           </Cue>
         )}

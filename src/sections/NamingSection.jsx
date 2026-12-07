@@ -15,52 +15,20 @@ const LETTERS = [
 ]
 
 const PRONUNCIATION_NOTES = [
-  {
-    label: 'Easy Two-Beat Flow',
-    key: 'Svaan · ya',
-    note: 'Spoken smoothly in two relaxed beats — a gentle emphasis on “Svaan” followed by an open, unhurried “ya”.',
-  },
-  {
-    label: 'Soft “Ah” Vowel',
-    key: 'Like calm, never rushed',
-    note: 'Sounded in one seamless breath: a crisp initial “sv-” glide opening into a broad, warm “ah” (as in calm), never sharp or nasal.',
-  },
-  {
-    label: 'Rooted in “Soignée”',
-    key: 'French for graceful care',
-    note: 'Shaped after the warm dining-room cadence of the French “soignée” — carrying the hush, grace, and polished warmth of the house before a dish arrives.',
-  },
+  { label: 'First', key: 'Svaan', note: 'Like the “a” in calm.' },
+  { label: 'Then', key: 'ya', note: 'Open and easy.' },
+  { label: 'Together', key: 'Svaan · ya', note: 'Soft. Never rushed.' },
 ]
 
 const PHILOSOPHY_PILLARS = [
-  {
-    num: '01',
-    lead: 'Soignée — care refined until it feels effortless.',
-    copy: 'In classical gastronomy and hospitality, the French word “soignée” (from soigner, to tend and finish with devotion) is the quietest and highest praise a house can earn: every plate tasted, every table paced, every corner lit so the guest feels held without ever seeing the labour.',
-  },
-  {
-    num: '02',
-    lead: 'Completed only when the guest sits down.',
-    copy: 'Even a soignée kitchen is only part of the circle on its own. That is why the Svanya brushstroke lifts open at 2 o’clock — the house sets the standard and tends the fire, yet the emblem and evening complete themselves only when the guest arrives at the table.',
-  },
+  { num: '01', lead: 'We begin the arc.', copy: 'We light the fire and set the table.' },
+  { num: '02', lead: 'The guest completes it.', copy: 'That is why our circle is left open.' },
 ]
 
 const COINING_PILLARS = [
-  {
-    num: '01 · An Unwritten Page',
-    title: 'Zero borrowed baggage',
-    body: 'Instead of leaning on an existing dictionary cliché or crowded culinary term, the name was coined cleanly from scratch — free of prior clutter so every association belongs solely to this house.',
-  },
-  {
-    num: '02 · Parent House Spine',
-    title: 'Initials S, V & N carried verbatim',
-    body: 'Coined exclusively for Hotel SVN Lake Palace, the letters S, V, and N sit unbroken inside “Svanya” — locking twenty years of Vizianagaram trust into the spine of the name.',
-  },
-  {
-    num: '03 · Earned Every Evening',
-    title: 'Meaning proved in service',
-    body: 'A coined word begins blank by design: what starts purely as poised sound matures into reputation night after night through live fire, steady craft, and guests who return.',
-  },
+  { num: '01', title: 'A new word', body: 'We made it up, just for this kitchen.' },
+  { num: '02', title: 'A family name', body: 'S, V and N come from the hotel.' },
+  { num: '03', title: 'A promise', body: 'Every good evening gives it meaning.' },
 ]
 
 function SvnPulse({ reduce }) {
@@ -94,7 +62,7 @@ function SvnPulse({ reduce }) {
   return (
     <div ref={wrapRef} className="svn-pulse">
       <div className="svn-open-head">
-        <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace</span>
+        <span className="eyebrow">Hotel SVN Lake Palace</span>
         <div className="svn-legend-row">
           {['S', 'V', 'N'].map((ltr, idx) => {
             const active = reduce || pulsePhase === idx
@@ -105,7 +73,7 @@ function SvnPulse({ reduce }) {
             )
           })}
           <span className="svn-legend-copy">
-            Initials carried verbatim inside <em>Svanya</em>
+            Three letters inside <em>Svanya</em>
           </span>
         </div>
       </div>
@@ -164,14 +132,14 @@ export default function NamingSection({ onNext }) {
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.65, ease: LUX_EASE }}
           >
-            <ChapterCrest label="The Name · Pronunciation & Philosophy" />
+            <ChapterCrest label="The Name" />
           </motion.div>
 
           {/* Beat 1: Monumental Centered Logo Dock (Hero flies & expands cleanly here) */}
           <div className="naming-center-dock-wrap">
             <div id="naming-stage-dock" className="mark-dock naming-center-dock">
               <div className="mark-dock-vitrine" />
-              <DockedMark id="naming-docked-mark" mode="word" />
+              <DockedMark id="naming-docked-mark" mode="word" handoff />
             </div>
           </div>
 
@@ -184,7 +152,6 @@ export default function NamingSection({ onNext }) {
             transition={{ duration: 0.72, ease: LUX_EASE }}
           >
             <div className="lexicon-headword-center" data-ribbon-target="">
-              <span className="lexicon-dict-index">Entry · Proper House Name</span>
               <h2 className="lexicon-headword">
                 svan<span className="lexicon-syllable-dot">·</span>
                 <em className="gold-word">ya</em>
@@ -193,18 +160,18 @@ export default function NamingSection({ onNext }) {
 
             <div className="lexicon-phonetic-ledger" aria-label="Hospitality pronunciation guide">
               <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">Say It Like</span>
+                <span className="lexicon-phon-tag">Say it</span>
                 <span className="lexicon-respell">Svaan · ya</span>
               </div>
               <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">Inspired By</span>
+                <span className="lexicon-phon-tag">Comes from</span>
                 <span className="lexicon-origin-inline">
-                  French “Soignée” — tended with quiet care
+                  The French “soignée”
                 </span>
               </div>
               <div className="lexicon-phon-item">
-                <span className="lexicon-phon-tag">House Meaning</span>
-                <span className="lexicon-pos-inline">Effortless hospitality at every table</span>
+                <span className="lexicon-phon-tag">Means</span>
+                <span className="lexicon-pos-inline">Cared for, to the last detail</span>
               </div>
             </div>
 
@@ -238,17 +205,10 @@ export default function NamingSection({ onNext }) {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.75, ease: LUX_EASE }}
             >
-              <span className="eyebrow">The Philosophy · Derived From French “Soignée”</span>
+              <span className="eyebrow">The idea</span>
               <h3 className="philosophy-headline">
-                To be <em className="gold-word">soignée</em> is to care deeply in every detail — until hospitality feels effortless.
+                Care so good <em className="gold-word">you hardly notice it.</em>
               </h3>
-              <p className="philosophy-elaboration">
-                Drawn directly from the French word <em>soignée</em> — used in great dining rooms for
-                work that is scrupulously prepared, tended with quiet grace, and finished to the very last
-                detail — <b>Svanya</b> carries that sensibility into an Indian dining room: thoughtful
-                open-fire craft, calm warmth at the door, and a table where the guest is looked after
-                before they ever have to ask.
-              </p>
             </motion.div>
 
             <div className="philosophy-pillars-grid">
@@ -281,7 +241,7 @@ export default function NamingSection({ onNext }) {
           >
             <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="Coining">
               <span className="stage-cue-pin" />
-              <span>Follow to Coining &amp; Hotel SVN Roots ↓</span>
+              <span>Where it comes from ↓</span>
             </button>
           </motion.div>
         </div>
@@ -302,9 +262,9 @@ export default function NamingSection({ onNext }) {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.72, ease: LUX_EASE }}
             >
-              <ChapterCrest label="Coining & Origin · Hotel SVN Lake Palace" />
+              <ChapterCrest label="The Roots" />
               <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 70px)' }} data-ribbon-target="">
-                Coined from scratch for <em className="gold-word">Hotel SVN Lake Palace</em>.
+                Made for <em className="gold-word">Hotel SVN Lake Palace</em>.
               </SplitLineReveal>
             </motion.div>
 
@@ -316,10 +276,7 @@ export default function NamingSection({ onNext }) {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.72, delay: 0.16, ease: LUX_EASE }}
             >
-              While the sound echoes <em>soignée</em>, the spelling was engineered exclusively for{' '}
-              <b>Hotel SVN Lake Palace</b> — carrying zero borrowed baggage while folding the parent
-              house initials <b>S</b>, <b>V</b>, and <b>N</b> verbatim inside Svanya so twenty years of
-              Vizianagaram trust live permanently in the kitchen’s name.
+              We made this word up. Look inside it: <b>S</b>, <b>V</b>, <b>N</b>.
             </motion.p>
           </div>
 
@@ -364,8 +321,7 @@ export default function NamingSection({ onNext }) {
             transition={{ duration: 0.75, delay: 0.32, ease: LUX_EASE }}
           >
             <blockquote>
-              From Hotel SVN Lake Palace comes an unwritten word — made real only by a{' '}
-              <em>promise this kitchen keeps, night after night.</em>
+              A new word, <em>with twenty years of trust inside.</em>
             </blockquote>
           </motion.div>
 
@@ -380,7 +336,7 @@ export default function NamingSection({ onNext }) {
             >
               <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
                 <span className="stage-cue-pin" />
-                <span>Follow to Design Philosophy &amp; Space ↓</span>
+                <span>How we designed it ↓</span>
               </button>
             </motion.div>
           )}

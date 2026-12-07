@@ -18,7 +18,7 @@ export default function TypographySection() {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Typography" />
+              <ChapterCrest label="Type" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               Two voices. Zero noise.
@@ -26,8 +26,7 @@ export default function TypographySection() {
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              <b>The Seasons</b> (shown via Cormorant Garamond Variable) sets headlines and one italic voice line.{' '}
-              <b>Hanken Grotesk</b> sets dishes, ₹ totals, and service copy cleanly in low light.
+              <b>The Seasons</b> for titles. <b>Hanken Grotesk</b> for the rest.
             </p>
           </Cue>
         </div>
@@ -35,7 +34,7 @@ export default function TypographySection() {
         {/* Big Animated Specimen Pair */}
         <Cue delay={0.12} y={20} className="type-specimen-pair">
           <motion.div whileHover={{ y: -3 }}>
-            <span className="eyebrow">Display Face · The Seasons</span>
+            <span className="eyebrow">The Seasons</span>
             <div
               style={{
                 fontFamily: 'var(--serif)',
@@ -48,7 +47,7 @@ export default function TypographySection() {
               Aa Ss <span className="lus-text" style={{ fontStyle: 'italic' }}>Italic</span>
             </div>
             <p className="lead-copy" style={{ fontSize: 13.5 }}>
-              A high-contrast serif echoing the hand-loaded brush arc. Light for headings; Light Italic once per surface.
+              For titles. Shown here in Cormorant Garamond.
             </p>
             <a className="pill-btn" style={{ marginTop: 14 }} href="./fonts/CormorantGaramond-Variable.ttf" download>
               Download Cormorant TTF
@@ -56,7 +55,7 @@ export default function TypographySection() {
           </motion.div>
 
           <motion.div whileHover={{ y: -3 }} className="type-specimen-col-alt">
-            <span className="eyebrow">Utility Face · Hanken Grotesk</span>
+            <span className="eyebrow">Hanken Grotesk</span>
             <div
               style={{
                 fontFamily: 'var(--sans)',
@@ -70,7 +69,7 @@ export default function TypographySection() {
               Aa Gg <span style={{ color: 'var(--gold-light)', fontWeight: 500 }}>₹780</span>
             </div>
             <p className="lead-copy" style={{ fontSize: 13.5 }}>
-              Open counters and tabular figures engineered to remain crisp at 9–11 pt under candlelight.
+              For reading. Clear even by candlelight.
             </p>
             <a className="pill-btn" style={{ marginTop: 14 }} href="./fonts/HankenGrotesk-Variable.ttf" download>
               Download Hanken TTF
@@ -82,13 +81,13 @@ export default function TypographySection() {
         <Cue delay={0.14} y={20} className="type-lab-grid">
           <div className="type-tester">
             <div className="type-tester-head">
-              <span className="eyebrow">Live Specimen Studio — Type Anything</span>
+              <span className="eyebrow">Type anything</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 <button type="button" className="pill-btn" onClick={() => setItalic((v) => !v)}>
-                  {italic ? 'Italic: ON' : 'Italic: OFF'}
+                  {italic ? 'Italic: on' : 'Italic: off'}
                 </button>
                 <button type="button" className="pill-btn" onClick={() => setFoilMode((v) => !v)}>
-                  {foilMode ? 'Gold Foil' : 'Bone Ink'}
+                  {foilMode ? 'Gold' : 'White'}
                 </button>
               </div>
             </div>
@@ -165,7 +164,7 @@ export default function TypographySection() {
             <div className="type-dock-wrap">
               <div id="typography-stage-dock" className="mark-dock" style={{ width: 170, height: 170 }}>
                 <div className="mark-dock-vitrine" />
-                <DockedMark id="typography-docked-mark" mode="word" opacity={0.9} caption="The Seasons Light · hand-kerned" />
+                <DockedMark id="typography-docked-mark" mode="word" />
               </div>
             </div>
           </div>

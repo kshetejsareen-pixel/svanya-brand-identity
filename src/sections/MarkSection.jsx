@@ -7,9 +7,9 @@ import { Cue, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPr
 
 const SURFACES = [
   // The logo is always metal: gold lustre on every approved ground.
-  { id: 'black', label: 'Jet Black #000000', bg: '#000000', fg: 'gold', border: 'rgba(236, 229, 216, 0.16)' },
-  { id: 'forest', label: 'Forest Green #0B2E20', bg: '#0B2E20', fg: 'gold', border: 'rgba(212, 175, 55, 0.25)' },
-  { id: 'burgundy', label: 'Burgundy #390517', bg: '#390517', fg: 'gold', border: 'rgba(227, 196, 106, 0.25)' },
+  { id: 'black', label: 'Jet Black', bg: '#000000', fg: 'gold', border: 'rgba(236, 229, 216, 0.16)' },
+  { id: 'forest', label: 'Forest Green', bg: '#0B2E20', fg: 'gold', border: 'rgba(212, 175, 55, 0.25)' },
+  { id: 'burgundy', label: 'Burgundy', bg: '#390517', fg: 'gold', border: 'rgba(227, 196, 106, 0.25)' },
 ]
 
 export default function MarkSection() {
@@ -115,8 +115,7 @@ export default function MarkSection() {
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              Drawn by hand so its dry-brush edges retain real bristle texture. Inspect the flat 2D foil study,
-              anatomy, and clear-space rules below.
+              Painted by hand. Left open for the guest.
             </p>
           </Cue>
         </div>
@@ -128,22 +127,15 @@ export default function MarkSection() {
           </div>
 
           <div>
-            <span className="eyebrow">Interactive 2D Lustre Study</span>
+            <span className="eyebrow">Gold and light</span>
             <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 48px)' }}>
-              Real metal reacts to light.
+              Move across it. Watch it shine.
             </h3>
-            <p className="lead-copy">
-              Brushed brass at the lobby door or hot-stamped foil on black board — the mark catches warm 3000K light
-              across its uneven edge.
-            </p>
-            <p className="lead-copy">
-              Move across the 2D sheet to preview grazing sheen, toggle lockup forms, or replay the single-pass stroke.
-            </p>
             <div className="mark-specs-row">
               {[
-                { k: 'Aspect', v: '1020 : 1007' },
-                { k: 'Gap Angle', v: '2 o’clock' },
-                { k: 'Clear Space', v: 'x = ½ mark' },
+                { k: 'Shape', v: '1020 : 1007' },
+                { k: 'Opening', v: '2 o’clock' },
+                { k: 'Clear space', v: 'x = ½ mark' },
               ].map((s) => (
                 <div key={s.k} className="mark-spec-cell">
                   <div style={{ fontSize: 13.5, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--label-stone)' }}>
@@ -208,9 +200,9 @@ export default function MarkSection() {
           </div>
 
           <div>
-            <span className="eyebrow">Four Parts · Anatomy &amp; Protection</span>
+            <span className="eyebrow">Four parts</span>
             <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.2vw, 44px)', marginBottom: 20 }}>
-              Click a part to isolate it
+              Tap a part
             </h3>
 
             <div className="parts-selector">
@@ -236,7 +228,7 @@ export default function MarkSection() {
                 transition={{ duration: 0.35, ease: LUX_EASE }}
               >
                 <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--gold-light)', fontSize: 22 }}>
-                  {activePart.title} — {activePart.subtitle}
+                  {activePart.title}
                 </div>
                 <p className="lead-copy" style={{ marginTop: 10 }}>
                   {activePart.copy}
@@ -268,9 +260,9 @@ export default function MarkSection() {
         <div ref={groundsRef} style={{ marginTop: 64, paddingTop: 52, borderTop: '1px solid var(--line)' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20 }}>
             <div>
-              <span className="eyebrow">Three Approved Forms &amp; Colourways</span>
+              <span className="eyebrow">Three versions</span>
               <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.2vw, 46px)' }}>
-                Preview on brand grounds
+                See it on our colours
               </h3>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
@@ -280,12 +272,12 @@ export default function MarkSection() {
                   className="pos-resume-btn"
                   onClick={() => setGroundsLocked(false)}
                 >
-                  Resume cycle
+                  Play
                 </button>
               ) : isGroundsCycling ? (
                 <span className="pos-cycle-cue">
                   <i className="pos-cycle-dot" aria-hidden="true" />
-                  Cycling grounds
+                  Playing
                 </span>
               ) : null}
               <div className="chip-tabs" role="tablist" aria-label="Brand ground surfaces">
@@ -325,23 +317,23 @@ export default function MarkSection() {
           <div className="forms-cards">
             {[
               {
-                num: 'Primary Lockup',
-                title: 'Arc, name and descriptor',
-                spec: 'Covers, signage, menus · Min 25 mm / 120 px.',
+                num: 'Main',
+                title: 'The full logo',
+                spec: 'Use this first · 25 mm / 120 px or bigger',
                 maskClass: 'm-lockup',
                 boxStyle: { width: 176, aspectRatio: '1020 / 1007' },
               },
               {
-                num: 'Standalone Mark',
+                num: 'Arc',
                 title: 'The arc alone',
-                spec: 'Only where Svanya is already named · Min 25 mm.',
+                spec: 'When people already know us · 25 mm or bigger',
                 maskClass: 'm-mark',
                 boxStyle: { width: 176, aspectRatio: '1020 / 1007' },
               },
               {
-                num: 'Wordmark Lockup',
-                title: 'Name and descriptor',
-                spec: 'Horizontal trims & headers · Min 30 mm / 140 px.',
+                num: 'Name',
+                title: 'The name alone',
+                spec: 'For long, thin spaces · 30 mm / 140 px or bigger',
                 maskClass: 'm-word',
                 boxStyle: { width: '86%', maxWidth: 264, aspectRatio: '1280 / 477' },
               },
@@ -408,22 +400,21 @@ export default function MarkSection() {
         {/* Interactive Clear Space & Minimum Size Simulator */}
         <Cue delay={0.12} y={22} className="clearspace-lab">
           <div>
-            <span className="eyebrow">Interactive Clear Space &amp; Scale Lab</span>
+            <span className="eyebrow">Breathing room</span>
             <h3 className="display-h3" style={{ marginTop: 10 }}>
-              Room to breathe: x = ½ mark
+              Give the logo space
             </h3>
             <p className="lead-copy" style={{ fontSize: 14 }}>
-              Drag the scale slider below to watch the protective <b>x</b> perimeter expand dynamically, and see what
-              happens when the primary lockup crosses below its <b>120 px</b> digital floor.
+              Drag to resize.
             </p>
 
             <div style={{ marginTop: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, marginBottom: 10 }}>
                 <span style={{ color: 'var(--label-stone)', letterSpacing: '0.03em', textTransform: 'none' }}>
-                  Rendered Width: {logoPx} px
+                  {logoPx} px wide
                 </span>
                 <span style={{ color: belowMinimum ? '#ff8a8a' : 'var(--mute)' }}>
-                  {belowMinimum ? 'Below 120 px — Switch to Mark / Wordmark' : 'Approved Primary Range'}
+                  {belowMinimum ? 'Too small' : 'Good size'}
                 </span>
               </div>
               <input
@@ -444,11 +435,11 @@ export default function MarkSection() {
           >
             <div className="clearspace-grid" aria-hidden="true" />
             {/* 4-Corner Blueprint HUD Labels */}
-            <div className="cs-hud-corner is-tl">Fig. 07 · Clear Space Blueprint</div>
-            <div className="cs-hud-corner is-tr">Ratio 1020 : 1007 · Axis 2 o’clock</div>
+            <div className="cs-hud-corner is-tl">Clear space</div>
+            <div className="cs-hud-corner is-tr">1020 : 1007</div>
             <div className="cs-hud-corner is-bl">
               <span className={`cs-status-dot ${belowMinimum ? 'is-alert' : ''}`} aria-hidden="true" />
-              <span>{belowMinimum ? 'Below 120 px Floor — Switch Form' : 'Approved Primary Lockup Scale'}</span>
+              <span>{belowMinimum ? 'Use the arc alone' : 'Use the full logo'}</span>
             </div>
             <div className="cs-hud-corner is-br" style={{ fontVariantNumeric: 'tabular-nums' }}>
               Frame {Math.round(outerW)} × {Math.round(outerH)} px

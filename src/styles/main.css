@@ -243,9 +243,7 @@ a {
 }
 
 .top-nav.scrolled {
-  background: rgba(11, 11, 11, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(9, 9, 9, 0.95);
   border-bottom-color: rgba(212, 175, 55, 0.18);
 }
 
@@ -546,16 +544,9 @@ a {
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mark-dock.is-locked .mark-dock-vitrine {
+.mark-dock.is-present .mark-dock-vitrine {
   opacity: 1;
   transform: scale(1);
-}
-
-@media (max-width: 960px) {
-  .mark-dock-vitrine {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 @media (max-width: 960px) {
@@ -921,14 +912,13 @@ a {
 }
 
 .hero-naming-bridge {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   width: 340px;
   aspect-ratio: 1020 / 1007;
-  z-index: 6;
+  z-index: 11;
   pointer-events: none;
-  visibility: hidden;
   opacity: 0;
   transform-origin: 0 0;
   will-change: transform, opacity;
@@ -1135,6 +1125,19 @@ a {
   display: flex;
   width: max-content;
   will-change: transform;
+  animation: marquee-glide 48s linear infinite;
+}
+
+.marquee-track.is-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes marquee-glide {
+  to { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
 }
 
 .marquee-chunk {
@@ -3419,10 +3422,8 @@ a {
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(11, 11, 11, 0.88);
+  background: rgba(11, 11, 11, 0.97);
   border: 1px solid rgba(212, 175, 55, 0.3);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
   max-width: calc(100vw - 24px);
   user-select: none;
@@ -7427,3 +7428,160 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 }
 
 
+
+
+/* =========================================================
+   THE LOGO'S STAGE MANNERS — enters by brush, leaves by lifting off
+   ========================================================= */
+.docked-mark-inner {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.965);
+  transition: opacity 0.55s var(--ease-silk), transform 0.7s var(--ease-silk);
+}
+
+.mark-dock.is-present .docked-mark-inner {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s var(--ease-silk), transform 1.4s var(--ease-lux);
+}
+
+.dm-dials {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.14);
+  transition: opacity 0.4s var(--ease-silk), transform 0.7s var(--ease-silk);
+}
+
+.mark-dock.is-present .dm-dials {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1.2s var(--ease-silk) 0.5s, transform 1.8s var(--ease-lux) 0.4s;
+}
+
+/* The same conic brush sweep as the opening. It rewinds only after the mark has faded out. */
+.dm-stroke {
+  --pa: -14deg;
+  -webkit-mask-image: conic-gradient(from 46deg, transparent calc(346deg - var(--pa)), #000 calc(360deg - var(--pa)));
+  mask-image: conic-gradient(from 46deg, transparent calc(346deg - var(--pa)), #000 calc(360deg - var(--pa)));
+  transition: --pa 0s linear 0.6s;
+}
+
+.mark-dock.is-present .dm-stroke {
+  --pa: 360deg;
+  transition: --pa 1.7s cubic-bezier(0.45, 0.05, 0.35, 1) 0.05s;
+}
+
+.dm-word {
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-silk);
+}
+
+.mark-dock.is-present .dm-word {
+  opacity: 1;
+  transition: opacity 1s var(--ease-silk) 1s;
+}
+
+/* The Name: the mark lands already painted, so the dock just holds it */
+.docked-mark-inner.is-handoff .dm-stroke {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.docked-mark-inner.is-handoff .dm-word,
+.docked-mark-inner.is-handoff .dm-dials {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.mark-dock.is-present .docked-mark-inner.is-handoff {
+  transition-duration: 0.3s, 0.3s;
+}
+
+/* Its halo and the scene label wait until the mark has landed */
+.naming-lexicon-act .mark-dock-vitrine,
+.naming-lexicon-act .mark-dock.is-present .mark-dock-vitrine {
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.naming-lexicon-act.is-landed .mark-dock.is-present .mark-dock-vitrine {
+  opacity: 1;
+  transform: none;
+}
+
+.naming-stage-crest .chapter-crest {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+
+.naming-lexicon-act.is-landed .naming-stage-crest .chapter-crest {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease-silk) 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docked-mark-inner,
+  .dm-dials,
+  .dm-word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .dm-stroke {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Content dissolves before it reaches the index */
+.index-veil {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 148px;
+  z-index: 55;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-silk);
+  background: linear-gradient(180deg, rgba(6, 6, 6, 0) 0%, rgba(6, 6, 6, 0.62) 42%, rgba(6, 6, 6, 0.96) 70%);
+}
+
+.index-veil.on {
+  opacity: 1;
+}
+
+/* No headline leaves one word alone on a line */
+.display-h1,
+.close-finale-headline,
+.philosophy-headline {
+  text-wrap: balance;
+}
+
+/* The Name: logo, word and "say it" row share one screen, clear of the index */
+@media (min-width: 961px) {
+  .naming-center-dock-wrap {
+    margin: clamp(52px, 7vh, 96px) auto clamp(56px, 7.6vh, 100px);
+  }
+  .mark-dock.naming-center-dock {
+    width: clamp(190px, min(26vw, 29vh), 330px);
+  }
+  .lexicon-headword {
+    font-size: clamp(56px, min(7.8vw, 10vh), 108px);
+  }
+  .lexicon-phonetic-ledger {
+    margin-top: 20px;
+    padding: 12px 0;
+  }
+}
+
+.type-lab-grid {
+  align-items: start;
+}
+
+.handshake-spec-stack-inner > .handshake-node {
+  flex: 1 1 auto;
+  justify-content: center;
+}

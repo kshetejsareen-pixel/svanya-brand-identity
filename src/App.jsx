@@ -48,36 +48,19 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
         <NamingSection onNext={goInterludeHandshake} />
         <DesignerInterlude
           id="interlude-handshake"
-          indexLabel="Studio Ideology · Physical to Digital"
+          indexLabel="How we work"
           headline={
             <>
-              Svanya arrived with finished dining room layouts and{' '}
-              <span className="gold-word is-upright">3D interior renders already in hand.</span>
+              We saw the room <em className="gold-word">before we drew a line.</em>
             </>
           }
-          body={
-            <>
-              Our studio ideology begins there: physical architecture and digital screens must
-              shake hands cleanly — so every colour, pattern, and detail flows straight from the
-              space and guests meet one cohesive brand at every point of contact.
-            </>
-          }
+          body="So the brand looks like the place."
           axioms={[
-            {
-              num: '01 · Material First',
-              copy: 'Colour, texture, and pattern come from physical renders — never invented for a slide deck.',
-            },
-            {
-              num: '02 · One Threshold',
-              copy: 'The glow behind a steel entrance flute obeys the same restraint as the glow on a screen.',
-            },
-            {
-              num: '03 · Zero Translation Loss',
-              copy: 'From signage to coasters, table mats, uniforms, and pixels, every surface speaks one dialect.',
-            },
+            { num: 'Look', copy: 'We studied the walls, the leather, the light.' },
+            { num: 'Match', copy: 'We used the same colours and shapes.' },
+            { num: 'Repeat', copy: 'Now everything feels like one house.' },
           ]}
-          pullQuote="The guest never notices where architecture ends and graphics begin."
-          nextLabel="Enter the Room & Materials ↓"
+          nextLabel="See the room ↓"
           onNext={goContext}
           tone="obsidian"
           frieze="p01"
@@ -86,37 +69,19 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
         <PurposeSection onNext={goInterludeVanguard} />
         <DesignerInterlude
           id="interlude-vanguard"
-          indexLabel="Studio Note II · Vanguard Positioning"
+          indexLabel="How we lead"
           headline={
             <>
-              To lead a city for the first time requires{' '}
-              <em className="gold-word">restraint, not noise.</em>
+              The first in town <em className="gold-word">need not shout.</em>
             </>
           }
-          body={
-            <>
-              Backed by two decades of Hotel SVN Lake Palace hospitality in Vizianagaram, Svanya did
-              not need loud spectacle to announce itself. Positioning an 84-cover pioneer dining
-              room meant choosing composure, generous quiet space, and assurance over category
-              cliché.
-            </>
-          }
+          body="Good food. A calm room. That is enough."
           axioms={[
-            {
-              num: '01 · Pioneer Calm',
-              copy: 'Confidence comes from introducing unfamiliar flavour cleanly rather than raising volume.',
-            },
-            {
-              num: '02 · Subtraction Over Ornament',
-              copy: 'What stays empty on dark velvet or matte card gives weight to every gold stroke.',
-            },
-            {
-              num: '03 · Earned Authority',
-              copy: 'Twenty years of parent-house trust compressed into quiet architectural proportion.',
-            },
+            { num: 'Calm', copy: 'New flavours, served gently.' },
+            { num: 'Space', copy: 'Less around it, so the gold can shine.' },
+            { num: 'Trust', copy: 'Twenty years of Hotel SVN Lake Palace.' },
           ]}
-          pullQuote="Luxury in an emerging market is never louder — only surer."
-          nextLabel="Step Into Market Position ↓"
+          nextLabel="See our place ↓"
           onNext={goPositioning}
           tone="burgundy"
           frieze="p02"
@@ -127,36 +92,19 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
         <TypographySection />
         <DesignerInterlude
           id="interlude-system"
-          indexLabel="Studio Note III · One Cohesive System"
+          indexLabel="How it fits"
           headline={
             <>
-              One geometry from <em className="gold-word">brass screen to browser.</em>
+              A few simple things, <em className="gold-word">used again and again.</em>
             </>
           }
-          body={
-            <>
-              Every touchpoint in the Brand World ahead — table objects, band-collared brigade
-              wardrobe, Food &amp; Beverage books, foil stationery, takeaway packaging, gifting
-              displays, social directions, and P01/P02 pattern weaves — draws from one shared
-              system: 50% Jet Black matte ground, 20% Forest Green, and open-at-2-o’clock gold foil.
-            </>
-          }
+          body="One brushstroke. Five colours. Two patterns."
           axioms={[
-            {
-              num: '01 · Colour Discipline',
-              copy: 'Black leads cleanly; foil remains metal and light rather than flat paint.',
-            },
-            {
-              num: '02 · Lattice Lineage',
-              copy: 'P01 fretwork and P02 rosette geometry stitch architecture directly into stationery.',
-            },
-            {
-              num: '03 · Living Stewardship',
-              copy: 'Specifications written tight enough to scale city after city without dilution.',
-            },
+            { num: 'Colour', copy: 'Black leads. Gold shines.' },
+            { num: 'Pattern', copy: 'Borrowed from the lobby screens.' },
+            { num: 'Care', copy: 'Simple enough for every city.' },
           ]}
-          pullQuote="System is simply care sustained across every surface a guest touches."
-          nextLabel="Enter the Brand World ↓"
+          nextLabel="See it all ↓"
           onNext={goBrandWorld}
           tone="obsidian"
           frieze="p01"
@@ -296,6 +244,9 @@ export default function App() {
 
       {/* Main Full-Scroll Editorial Flow with Base-Layer Solar Brush Canvas Behind Content */}
       <PageContent onToast={showToast} onZoom={setZoomItem} />
+
+      {/* Content dissolves before it reaches the index, so the two never collide */}
+      <div className={`index-veil ${scrolled ? 'on' : ''}`} aria-hidden="true" />
 
       {/* Clear Defined Index + Expandable Astrolabe Dial */}
       <AstrolabeIndex activeChapter={activeChapter} onJump={scrollTo} />
