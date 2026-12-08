@@ -1,17 +1,29 @@
 import { useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
 import { CircleLatticeHalo, PatternFrieze } from '../components/PatternSystem.jsx'
 import { DRIFT_TEST_ITEMS } from '../data/brandData.js'
-import { Cue, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, FilmChapterEnvelope, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 const ALL_VERIFIED = Object.fromEntries(DRIFT_TEST_ITEMS.map((item) => [item.id, true]))
 
 export default function CloseSection({ onTop, onExploreWorld }) {
   const [checked, setChecked] = useState(ALL_VERIFIED)
+  const reduce = useReducedMotion()
+  const finaleWrapRef = useRef(null)
   const finaleRef = useRef(null)
-  const finaleInView = useInView(finaleRef, { once: true, amount: 0.6 })
+  const finaleInView = useInView(finaleRef, { once: true, amount: 0.35 })
+  const finaleReady = reduce || finaleInView
+
+  const { scrollYProgress: finaleProgress } = useScroll({
+    target: finaleWrapRef,
+    offset: ['start end', 'end end'],
+  })
+
+  const cameraScale = useTransform(finaleProgress, [0, 0.6, 0.88, 1], [0.955, 0.992, 1, 1])
+  const cameraY = useTransform(finaleProgress, [0, 0.6, 0.88, 1], [24, 4, 0, 0])
+  const cameraOpacity = useTransform(finaleProgress, [0, 0.6, 0.88, 1], [0.45, 1, 1, 1])
 
   const toggle = (id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))
   const verifyAll = () => setChecked(ALL_VERIFIED)
@@ -21,7 +33,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
 
   return (
     <section id="close" className="chapter-section" style={{ paddingBottom: 140 }}>
-      <div className="chapter-inner">
+      <FilmChapterEnvelope className="chapter-inner" exitFade={false}>
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
@@ -140,6 +152,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
 
         {/* Closing Finale */}
         <div
+          ref={finaleWrapRef}
           className="close-finale-wrap"
           style={{ marginTop: 56, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}
         >
@@ -165,48 +178,53 @@ export default function CloseSection({ onTop, onExploreWorld }) {
             style={{ position: 'relative', width: 'min(290px, 58vw)', aspectRatio: '1020/1007' }}
           >
             <CircleLatticeHalo />
-            {finaleInView && <PaintArc delay={0.1} replayKey={100} />}
+            {finaleReady && <PaintArc delay={0.1} replayKey={100} />}
             <motion.div
               className="pa-inner-fit"
-              initial={{ opacity: 0, filter: 'blur(8px)' }}
-              animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
+              initial={reduce ? false : { opacity: 0, filter: 'blur(8px)' }}
+              animate={finaleReady ? { opacity: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.2, delay: 1.85, ease: [0.32, 0.72, 0, 1] }}
             >
               <div className="mask-el m-wname lus-surface lus-surface-crisp" />
             </motion.div>
             <motion.div
               className="pa-inner-fit"
-              initial={{ opacity: 0, filter: 'blur(8px)' }}
-              animate={finaleInView ? { opacity: 1, filter: 'blur(0px)' } : {}}
+              initial={reduce ? false : { opacity: 0, filter: 'blur(8px)' }}
+              animate={finaleReady ? { opacity: 1, filter: 'blur(0px)' } : {}}
               transition={{ duration: 1.2, delay: 2.2, ease: [0.32, 0.72, 0, 1] }}
             >
               <div className="mask-el m-desc lus-surface lus-surface-crisp" />
             </motion.div>
           </div>
 
-          <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram · Opening Night</span>
-          <SplitLineReveal as="h3" className="close-finale-headline" delay={0.12}>
-            The fire is lit. <em className="gold-word">The arc stays open.</em>
-          </SplitLineReveal>
-          <p className="close-finale-whisper">
-            Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
-          </p>
-          <div className="close-finale-meta">
-            84 Covers · Brass &amp; Charcoal · Hotel SVN Lake Palace
-          </div>
+          <motion.div
+            className="close-finale-camera"
+            style={reduce ? undefined : { scale: cameraScale, y: cameraY, opacity: cameraOpacity }}
+          >
+            <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram · Opening Night</span>
+            <SplitLineReveal as="h3" className="close-finale-headline" delay={0.12}>
+              The fire is lit. <em className="gold-word">The arc stays open.</em>
+            </SplitLineReveal>
+            <p className="close-finale-whisper">
+              Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
+            </p>
+            <div className="close-finale-meta">
+              84 Covers · Brass &amp; Charcoal · Hotel SVN Lake Palace
+            </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>
-            <button type="button" className="cta-gold" data-cursor="Top" onClick={onTop}>
-              <span>Return to Opening ↑</span>
-            </button>
-            {onExploreWorld && (
-              <button type="button" className="pill-btn" data-cursor="World" onClick={onExploreWorld}>
-                Revisit the Brand World ↑
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>
+              <button type="button" className="cta-gold" data-cursor="Top" onClick={onTop}>
+                <span>Return to Opening ↑</span>
               </button>
-            )}
-          </div>
+              {onExploreWorld && (
+                <button type="button" className="pill-btn" data-cursor="World" onClick={onExploreWorld}>
+                  Revisit the Brand World ↑
+                </button>
+              )}
+            </div>
+          </motion.div>
         </div>
-      </div>
+      </FilmChapterEnvelope>
       <PatternFrieze pattern="p02" className="pattern-frieze-close-footer" />
     </section>
   )

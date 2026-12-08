@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 
 export const P_SHARED =
   'M50 13.9A36.1 36.1 0 0 1 13.9 50M86.1 50A36.1 36.1 0 0 1 50 13.9M50 86.1A36.1 36.1 0 0 1 86.1 50M13.9 50A36.1 36.1 0 0 1 50 86.1M50 0L50 13.9M50 86.1L50 100M0 50H13.9M86.1 50H100M38.3 0L61.7 0M38.3 100L61.7 100M0 38.3L0 61.7M100 38.3L100 61.7'
@@ -65,16 +66,30 @@ export function PatternFrieze({ pattern = 'p01', className = '', style = {} }) {
  */
 export function CornerJaliAura({ pattern = 'p01', corner = 'tr', className = '', style = {} }) {
   const uid = useId().replace(/:/g, '')
+  const wrapRef = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ['start end', 'end start'],
+  })
+  const y = useTransform(scrollYProgress, [0, 1], corner === 'tr' ? [-18, 18] : [18, -18])
+  const scale = useTransform(scrollYProgress, [0, 1], [0.96, 1.05])
   const pat = getPattern(pattern)
   const patternId = `sv-corner-${pat.id}-${uid}`
 
   return (
     <div
+      ref={wrapRef}
       className={`corner-jali-aura is-${corner} ${className}`}
       style={style}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 380 380" width="380" height="380">
+      <motion.svg
+        viewBox="0 0 380 380"
+        width="380"
+        height="380"
+        style={reduce ? undefined : { y, scale }}
+      >
         <defs>
           <pattern id={patternId} width="95" height="95" patternUnits="userSpaceOnUse">
             <g transform="scale(0.95)">
@@ -89,7 +104,7 @@ export function CornerJaliAura({ pattern = 'p01', corner = 'tr', className = '',
           </pattern>
         </defs>
         <rect width="380" height="380" fill={`url(#${patternId})`} />
-      </svg>
+      </motion.svg>
     </div>
   )
 }
@@ -99,12 +114,25 @@ export function CornerJaliAura({ pattern = 'p01', corner = 'tr', className = '',
  */
 export function CircleLatticeHalo({ className = '', style = {} }) {
   const uid = useId().replace(/:/g, '')
+  const wrapRef = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ['start end', 'end start'],
+  })
+  const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1])
+  const rotate = useTransform(scrollYProgress, [0, 1], [-12, 0])
   const pat = getPattern('p02')
   const patternId = `sv-halo-p02-${uid}`
 
   return (
-    <div className={`close-lattice-halo ${className}`} style={style} aria-hidden="true">
-      <svg viewBox="0 0 440 440" width="440" height="440">
+    <div ref={wrapRef} className={`close-lattice-halo ${className}`} style={style} aria-hidden="true">
+      <motion.svg
+        viewBox="0 0 440 440"
+        width="440"
+        height="440"
+        style={reduce ? undefined : { scale, rotate }}
+      >
         <defs>
           <pattern id={patternId} width="88" height="88" patternUnits="userSpaceOnUse">
             <g transform="scale(0.88)">
@@ -119,7 +147,7 @@ export function CircleLatticeHalo({ className = '', style = {} }) {
           </pattern>
         </defs>
         <rect width="440" height="440" fill={`url(#${patternId})`} />
-      </svg>
+      </motion.svg>
     </div>
   )
 }

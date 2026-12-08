@@ -1,23 +1,41 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { LUX_EASE } from './MotionPrimitives.jsx'
+import { useRef } from 'react'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { LUX_EASE, REVEAL_VIEWPORT } from './MotionPrimitives.jsx'
 
 /**
  * Minimal flush-left section label + animated gold hairline underline
  * placed at the threshold of each segment.
  */
 export default function ChapterCrest({ label = '' }) {
+  const ref = useRef(null)
   const reduce = useReducedMotion()
+  const inView = useInView(ref, REVEAL_VIEWPORT)
+  const shown = reduce || inView
 
   return (
-    <div className="chapter-crest">
+    <div ref={ref} className="chapter-crest">
       <div className="chapter-crest-label-wrap">
         <span className="eyebrow">{label}</span>
         <motion.span
           className="chapter-crest-underline"
-          initial={reduce ? false : { scaleX: 0, opacity: 0.25 }}
-          whileInView={{ scaleX: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.9, delay: 0.16, ease: LUX_EASE }}
+          initial={false}
+          animate={
+            reduce
+              ? undefined
+              : {
+                  scaleX: shown ? 1 : 0,
+                  opacity: shown ? 1 : 0.25,
+                }
+          }
+          transition={
+            reduce
+              ? undefined
+              : {
+                  duration: shown ? 0.9 : 0.16,
+                  delay: shown ? 0.16 : 0,
+                  ease: shown ? LUX_EASE : 'linear',
+                }
+          }
           aria-hidden="true"
         />
       </div>

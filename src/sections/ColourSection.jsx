@@ -4,7 +4,7 @@ import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { JaliGlareOverlay, PatternFrieze } from '../components/PatternSystem.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
-import { AnimatedCounter, Cue, GoldHairline, LUX_EASE, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { AnimatedCounter, Cue, FilmChapterEnvelope, GoldHairline, LUX_EASE, ParallaxBleed, REVEAL_VIEWPORT, ScrubbedMarquee, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const LUSTRE_CRAFT_MODES = [
   {
@@ -81,11 +81,9 @@ export default function ColourSection({ onCopy }) {
           'Warm White Type Only #ECE5D8',
         ]}
       />
-      <div className="chapter-bleed" aria-hidden="true">
-        <img src="./img/r-pdr.jpg" alt="" loading="lazy" />
-      </div>
+      <ParallaxBleed src="./img/r-pdr.jpg" alt="" />
 
-      <div className="chapter-inner" style={{ paddingTop: 'clamp(72px, 9vh, 110px)' }}>
+      <FilmChapterEnvelope className="chapter-inner" style={{ paddingTop: 'clamp(72px, 9vh, 110px)' }}>
         {/* Header Row */}
         <div className="section-header-grid">
           <div>
@@ -192,7 +190,7 @@ export default function ColourSection({ onCopy }) {
                     style={{ background: c.id === 'antique' || c.id === 'champagne' ? '#D4AF37' : '#ECE5D8' }}
                     initial={{ scaleX: 0 }}
                     whileInView={{ scaleX: c.pct / 50 }}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={REVEAL_VIEWPORT}
                     transition={{ duration: 0.85, delay: 0.1 + idx * 0.08, ease: LUX_EASE }}
                   />
                 </div>
@@ -338,7 +336,7 @@ export default function ColourSection({ onCopy }) {
             />
           </motion.div>
         </Cue>
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }

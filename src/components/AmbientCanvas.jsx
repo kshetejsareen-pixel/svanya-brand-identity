@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { CUSPED_DIAMOND_D } from './PatternSystem.jsx'
+import { computeMoodWeights, measureGradeAnchors, smoothstep } from './cinemaGrade.js'
 
 // The home page's diamonds, carried through every scene: the same cusped diamond, size and slow
 // diagonal wave. They glow only where the page is empty and dim to a whisper behind words and the logo.
@@ -14,12 +15,23 @@ const RIPPLE_MS = 2200
 const TEXT_SELECTOR =
   'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-tester, .type-role-row, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"]'
 
-function smoothstep(edge0, edge1, x) {
-  const denom = edge1 - edge0
-  if (Math.abs(denom) < 1e-6) return x >= edge1 ? 1 : 0
-  const t = Math.max(0, Math.min(1, (x - edge0) / denom))
-  return t * t * (3 - 2 * t)
-}
+const MOOD_BASE_RGB = [
+  [194, 204, 218], // Cold Obsidian
+  [212, 118, 108], // Hearth Crimson
+  [212, 152, 86], // Smoked Cognac
+  [212, 175, 55], // Dark Gold
+  [206, 126, 58], // Midnight Ember
+]
+const MOOD_BRIGHT_RGB = [
+  [236, 240, 248],
+  [252, 206, 178],
+  [248, 214, 162],
+  [255, 243, 196],
+  [245, 196, 138],
+]
+const GOLD_BASE_RGB = [212, 175, 55]
+const GOLD_BRIGHT_RGB = [255, 243, 196]
+const MOOD_TINT_MIX = 0.38
 
 export default function AmbientCanvas() {
   const canvasRef = useRef(null)
@@ -39,11 +51,27 @@ export default function AmbientCanvas() {
     const smoothPtr = { x: -999, y: -999, gain: 0 }
     const bursts = []
 
-    // Cached #opening document bottom to avoid layout reads inside rAF
+    // Cached #opening document bottom & grade anchors to avoid layout reads inside rAF
     let heroDocBottom = h
+    let maxDoc = Math.max(1, document.documentElement.scrollHeight - h)
+    let gradeAnchors = [0.32, 0.48, 0.62, 0.88]
+    const moodWeights = [1, 0, 0, 0, 0]
+    const moodState = {
+      baseR: 212,
+      baseG: 175,
+      baseB: 55,
+      brightR: 255,
+      brightG: 243,
+      brightB: 196,
+      baseFill: 'rgb(212, 175, 55)',
+      brightFill: 'rgb(255, 243, 196)',
+    }
+
     const measureHero = () => {
       const heroEl = document.getElementById('opening')
       heroDocBottom = heroEl ? heroEl.offsetTop + heroEl.offsetHeight : window.innerHeight
+      maxDoc = Math.max(1, document.documentElement.scrollHeight - h)
+      gradeAnchors = measureGradeAnchors()
     }
 
     const makeParticle = () => ({
@@ -198,12 +226,18 @@ export default function AmbientCanvas() {
         smoothPtr.y,
         glowR
       )
-      grad.addColorStop(0, `rgba(255, 232, 168, ${(0.075 * k).toFixed(4)})`)
-      grad.addColorStop(0.2, `rgba(235, 204, 122, ${(0.052 * k).toFixed(4)})`)
-      grad.addColorStop(0.42, `rgba(218, 182, 82, ${(0.03 * k).toFixed(4)})`)
-      grad.addColorStop(0.66, `rgba(212, 175, 55, ${(0.014 * k).toFixed(4)})`)
-      grad.addColorStop(0.86, `rgba(212, 175, 55, ${(0.004 * k).toFixed(4)})`)
-      grad.addColorStop(1, 'rgba(212, 175, 55, 0)')
+      const mid1R = Math.round(moodState.brightR * 0.6 + moodState.baseR * 0.4)
+      const mid1G = Math.round(moodState.brightG * 0.6 + moodState.baseG * 0.4)
+      const mid1B = Math.round(moodState.brightB * 0.6 + moodState.baseB * 0.4)
+      const mid2R = Math.round(moodState.brightR * 0.2 + moodState.baseR * 0.8)
+      const mid2G = Math.round(moodState.brightG * 0.2 + moodState.baseG * 0.8)
+      const mid2B = Math.round(moodState.brightB * 0.2 + moodState.baseB * 0.8)
+      grad.addColorStop(0, `rgba(${moodState.brightR}, ${moodState.brightG}, ${moodState.brightB}, ${(0.075 * k).toFixed(4)})`)
+      grad.addColorStop(0.2, `rgba(${mid1R}, ${mid1G}, ${mid1B}, ${(0.052 * k).toFixed(4)})`)
+      grad.addColorStop(0.42, `rgba(${mid2R}, ${mid2G}, ${mid2B}, ${(0.03 * k).toFixed(4)})`)
+      grad.addColorStop(0.66, `rgba(${moodState.baseR}, ${moodState.baseG}, ${moodState.baseB}, ${(0.014 * k).toFixed(4)})`)
+      grad.addColorStop(0.86, `rgba(${moodState.baseR}, ${moodState.baseG}, ${moodState.baseB}, ${(0.004 * k).toFixed(4)})`)
+      grad.addColorStop(1, `rgba(${moodState.baseR}, ${moodState.baseG}, ${moodState.baseB}, 0)`)
 
       ctx.globalAlpha = 1
       ctx.fillStyle = grad
@@ -319,7 +353,7 @@ export default function AmbientCanvas() {
 
         const twinkle = 0.55 + 0.45 * Math.sin(nowMs * 0.0014 + p.phase)
         ctx.globalAlpha = p.alpha * twinkle * 0.78
-        ctx.fillStyle = p.warm ? '#FFF3C4' : '#D4AF37'
+        ctx.fillStyle = p.warm ? moodState.brightFill : moodState.baseFill
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
         ctx.fill()
@@ -347,7 +381,36 @@ export default function AmbientCanvas() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
 
-      const heroBotY = heroDocBottom - window.scrollY
+      const sy = window.scrollY
+      const progress = maxDoc > 0 ? Math.max(0, Math.min(1, sy / maxDoc)) : 0
+      computeMoodWeights(progress, gradeAnchors, moodWeights)
+
+      let mBaseR = 0
+      let mBaseG = 0
+      let mBaseB = 0
+      let mBrightR = 0
+      let mBrightG = 0
+      let mBrightB = 0
+      for (let i = 0; i < 5; i++) {
+        const wi = moodWeights[i]
+        mBaseR += MOOD_BASE_RGB[i][0] * wi
+        mBaseG += MOOD_BASE_RGB[i][1] * wi
+        mBaseB += MOOD_BASE_RGB[i][2] * wi
+        mBrightR += MOOD_BRIGHT_RGB[i][0] * wi
+        mBrightG += MOOD_BRIGHT_RGB[i][1] * wi
+        mBrightB += MOOD_BRIGHT_RGB[i][2] * wi
+      }
+      const invMix = 1 - MOOD_TINT_MIX
+      moodState.baseR = Math.round(GOLD_BASE_RGB[0] * invMix + mBaseR * MOOD_TINT_MIX)
+      moodState.baseG = Math.round(GOLD_BASE_RGB[1] * invMix + mBaseG * MOOD_TINT_MIX)
+      moodState.baseB = Math.round(GOLD_BASE_RGB[2] * invMix + mBaseB * MOOD_TINT_MIX)
+      moodState.brightR = Math.round(GOLD_BRIGHT_RGB[0] * invMix + mBrightR * MOOD_TINT_MIX)
+      moodState.brightG = Math.round(GOLD_BRIGHT_RGB[1] * invMix + mBrightG * MOOD_TINT_MIX)
+      moodState.brightB = Math.round(GOLD_BRIGHT_RGB[2] * invMix + mBrightB * MOOD_TINT_MIX)
+      moodState.baseFill = `rgb(${moodState.baseR}, ${moodState.baseG}, ${moodState.baseB})`
+      moodState.brightFill = `rgb(${moodState.brightR}, ${moodState.brightG}, ${moodState.brightB})`
+
+      const heroBotY = heroDocBottom - sy
       const heroClearAtY = (cy) => smoothstep(heroBotY - 140, heroBotY + 80, cy)
 
       drawPointerAmbientWash(heroClearAtY)
@@ -367,7 +430,7 @@ export default function AmbientCanvas() {
           continue
         }
         ctx.globalAlpha = b.life * 0.85
-        ctx.fillStyle = '#FFF3C4'
+        ctx.fillStyle = moodState.brightFill
         ctx.beginPath()
         ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2)
         ctx.fill()

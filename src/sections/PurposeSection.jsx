@@ -1,13 +1,95 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { CornerJaliAura, CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
-import { Cue, GoldHairline, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, FilmChapterEnvelope, GoldHairline, LUX_EASE, REVEAL_VIEWPORT, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 
 const scrollToPillar = (id) => {
   const el = document.getElementById(id)
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function PurposeRoom({ pillar, isReversed }) {
+  const roomRef = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: roomRef,
+    offset: ['start end', 'end start'],
+  })
+
+  const watermarkY = useTransform(scrollYProgress, [0, 1], [36, -36])
+  const diamondY = useTransform(scrollYProgress, [0, 1], [-14, 14])
+  const diamondRotate = useTransform(scrollYProgress, [0, 1], [-20, 20])
+
+  return (
+    <motion.article
+      ref={roomRef}
+      id={pillar.id}
+      className={`purpose-room is-room-${pillar.key} ${isReversed ? 'is-reversed' : ''}`}
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{ duration: 0.78, ease: LUX_EASE, delay: 0.06 }}
+    >
+      {/* Left Chamber (Right on Desktop Room 02): Numeral Watermark & Monumental Question */}
+      <div className="purpose-inquiry-chamber">
+        <motion.span
+          className="purpose-room-watermark"
+          aria-hidden="true"
+          style={reduce ? undefined : { y: watermarkY }}
+        >
+          {pillar.num}
+        </motion.span>
+
+        <div className="purpose-room-meta">
+          <span className="purpose-room-index">
+            {pillar.num} · {pillar.word}
+          </span>
+          <span className="purpose-room-dot" aria-hidden="true" />
+          <span className="purpose-room-kicker">{pillar.kicker}</span>
+        </div>
+
+        <h3 className="purpose-question-heading">{pillar.question}</h3>
+      </div>
+
+      {/* Center Axis: Cusped Brass Diamond Fulcrum */}
+      <div className="purpose-brass-axis" aria-hidden="true">
+        <span className="purpose-axis-line" />
+        <motion.svg
+          className="purpose-axis-diamond"
+          viewBox="0 0 100 100"
+          width="22"
+          height="22"
+          style={reduce ? undefined : { y: diamondY, rotate: diamondRotate }}
+        >
+          <path
+            d={CUSPED_DIAMOND_D}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4.2"
+          />
+        </motion.svg>
+        <span className="purpose-axis-line" />
+      </div>
+
+      {/* Right Chamber (Left on Desktop Room 02): Sharp Answer & Marker Coordinates */}
+      <div className="purpose-answer-chamber">
+        <h4 className="purpose-answer-heading">{pillar.headline}</h4>
+        <p className="purpose-proof-copy">{pillar.proof}</p>
+
+        <ul className="purpose-coordinates" aria-label={`${pillar.word} coordinates`}>
+          {pillar.coordinates.map((coord) => (
+            <li key={coord} className="purpose-coordinate-item">
+              <span className="purpose-coord-mark" aria-hidden="true" />
+              <span>{coord}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </motion.article>
+  )
 }
 
 /**
@@ -16,14 +98,12 @@ const scrollToPillar = (id) => {
  * Vizianagaram’s first modern Indian table and craft cocktail room.
  */
 export default function PurposeSection({ onNext }) {
-  const reduce = useReducedMotion()
-
   return (
     <section id="purpose" className="chapter-section purpose-threshold-section">
       <div className="purpose-ambient-band" aria-hidden="true" />
       <CornerJaliAura pattern="p02" corner="bl" />
 
-      <div className="chapter-inner">
+      <FilmChapterEnvelope className="chapter-inner">
         {/* Threshold Band: Crest, Display Thesis, Quiet Jump Links & Docked North Star */}
         <header className="section-header-grid purpose-threshold-head">
           <div>
@@ -80,66 +160,9 @@ export default function PurposeSection({ onNext }) {
 
         {/* Three Dedicated Vertical Architectural Rooms */}
         <div className="purpose-rooms">
-          {STRATEGY_PILLARS.map((pillar, idx) => {
-            const isReversed = idx === 1
-            return (
-              <motion.article
-                id={pillar.id}
-                key={pillar.key}
-                className={`purpose-room is-room-${pillar.key} ${isReversed ? 'is-reversed' : ''}`}
-                initial={reduce ? false : { opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.78, ease: LUX_EASE, delay: 0.06 }}
-              >
-                {/* Left Chamber (Right on Desktop Room 02): Numeral Watermark & Monumental Question */}
-                <div className="purpose-inquiry-chamber">
-                  <span className="purpose-room-watermark" aria-hidden="true">
-                    {pillar.num}
-                  </span>
-
-                  <div className="purpose-room-meta">
-                    <span className="purpose-room-index">
-                      {pillar.num} · {pillar.word}
-                    </span>
-                    <span className="purpose-room-dot" aria-hidden="true" />
-                    <span className="purpose-room-kicker">{pillar.kicker}</span>
-                  </div>
-
-                  <h3 className="purpose-question-heading">{pillar.question}</h3>
-                </div>
-
-                {/* Center Axis: Cusped Brass Diamond Fulcrum */}
-                <div className="purpose-brass-axis" aria-hidden="true">
-                  <span className="purpose-axis-line" />
-                  <svg className="purpose-axis-diamond" viewBox="0 0 100 100" width="22" height="22">
-                    <path
-                      d={CUSPED_DIAMOND_D}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="4.2"
-                    />
-                  </svg>
-                  <span className="purpose-axis-line" />
-                </div>
-
-                {/* Right Chamber (Left on Desktop Room 02): Sharp Answer & Marker Coordinates */}
-                <div className="purpose-answer-chamber">
-                  <h4 className="purpose-answer-heading">{pillar.headline}</h4>
-                  <p className="purpose-proof-copy">{pillar.proof}</p>
-
-                  <ul className="purpose-coordinates" aria-label={`${pillar.word} coordinates`}>
-                    {pillar.coordinates.map((coord) => (
-                      <li key={coord} className="purpose-coordinate-item">
-                        <span className="purpose-coord-mark" aria-hidden="true" />
-                        <span>{coord}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.article>
-            )
-          })}
+          {STRATEGY_PILLARS.map((pillar, idx) => (
+            <PurposeRoom key={pillar.key} pillar={pillar} isReversed={idx === 1} />
+          ))}
         </div>
 
         {/* Closing Operating Promise */}
@@ -158,7 +181,7 @@ export default function PurposeSection({ onNext }) {
             </button>
           </Cue>
         )}
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }

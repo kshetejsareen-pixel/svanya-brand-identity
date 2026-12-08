@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { CornerJaliAura } from '../components/PatternSystem.jsx'
-import { GoldHairline, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { FilmChapterEnvelope, GoldHairline, LUX_EASE, REVEAL_VIEWPORT, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 const LETTERS = [
   { char: 'S', label: 'S', svn: true, svnIndex: 0 },
@@ -161,7 +161,7 @@ export default function NamingSection({ onNext }) {
             className="naming-stage-crest"
             initial={reduce ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={REVEAL_VIEWPORT}
             transition={{ duration: 0.65, ease: LUX_EASE }}
           >
             <ChapterCrest label="The Name · Pronunciation & Philosophy" />
@@ -180,7 +180,7 @@ export default function NamingSection({ onNext }) {
             className="lexicon-plate"
             initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={REVEAL_VIEWPORT}
             transition={{ duration: 0.72, ease: LUX_EASE }}
           >
             <div className="lexicon-headword-center" data-ribbon-target="">
@@ -216,7 +216,7 @@ export default function NamingSection({ onNext }) {
                   className="lexicon-note-card"
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 0.65, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
                 >
                   <span className="lexicon-note-label">{item.label}</span>
@@ -235,7 +235,7 @@ export default function NamingSection({ onNext }) {
               className="philosophy-thesis"
               initial={reduce ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={REVEAL_VIEWPORT}
               transition={{ duration: 0.75, ease: LUX_EASE }}
             >
               <span className="eyebrow">Philosophy · From French “Soignée”</span>
@@ -255,7 +255,7 @@ export default function NamingSection({ onNext }) {
                   className="philosophy-pillar"
                   initial={reduce ? false : { opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 0.7, delay: 0.14 + idx * 0.12, ease: LUX_EASE }}
                 >
                   <span className="lexicon-sense-num">{pillar.num}</span>
@@ -273,7 +273,7 @@ export default function NamingSection({ onNext }) {
             className="stage-next-row"
             initial={reduce ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={REVEAL_VIEWPORT}
             transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
           >
             <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="Coining">
@@ -290,13 +290,13 @@ export default function NamingSection({ onNext }) {
       <section id="roots" className="chapter-section stage-act roots-stage-section">
         <div className="roots-antique-band" aria-hidden="true" />
         <CornerJaliAura pattern="p01" corner="tr" />
-        <div className="chapter-inner">
+        <FilmChapterEnvelope className="chapter-inner">
           {/* Beat 1: Headline + Coining Rationale */}
           <div className="roots-header-band">
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={REVEAL_VIEWPORT}
               transition={{ duration: 0.72, ease: LUX_EASE }}
             >
               <ChapterCrest label="Coining & Origin · Hotel SVN Lake Palace" />
@@ -310,7 +310,7 @@ export default function NamingSection({ onNext }) {
               style={{ marginTop: 18, maxWidth: '46em' }}
               initial={reduce ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={REVEAL_VIEWPORT}
               transition={{ duration: 0.72, delay: 0.16, ease: LUX_EASE }}
             >
               Its sound echoes <em>soignée</em>; its spelling belongs solely to <b>Hotel SVN Lake Palace</b> — carrying{' '}
@@ -328,7 +328,7 @@ export default function NamingSection({ onNext }) {
                 className="ledger-col"
                 initial={reduce ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={REVEAL_VIEWPORT}
                 transition={{ duration: 0.68, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
               >
                 <span className="eyebrow" style={{ marginBottom: 10 }}>{item.num}</span>
@@ -344,7 +344,7 @@ export default function NamingSection({ onNext }) {
             style={{ marginTop: 34 }}
             initial={reduce ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={REVEAL_VIEWPORT}
             transition={{ duration: 0.78, delay: 0.22, ease: LUX_EASE }}
           >
             <SvnPulse reduce={reduce} />
@@ -355,7 +355,7 @@ export default function NamingSection({ onNext }) {
             className="promise-open-quote"
             initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={REVEAL_VIEWPORT}
             transition={{ duration: 0.75, delay: 0.32, ease: LUX_EASE }}
           >
             <blockquote>
@@ -370,7 +370,7 @@ export default function NamingSection({ onNext }) {
               className="stage-next-row"
               initial={reduce ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={REVEAL_VIEWPORT}
               transition={{ duration: 0.65, delay: 0.4, ease: LUX_EASE }}
             >
               <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
@@ -379,7 +379,7 @@ export default function NamingSection({ onNext }) {
               </button>
             </motion.div>
           )}
-        </div>
+        </FilmChapterEnvelope>
       </section>
     </>
   )

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { TYPE_ROLES } from '../data/brandData.js'
-import { Cue, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, FilmChapterEnvelope, LUX_EASE, REVEAL_VIEWPORT, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 export default function TypographySection() {
   const [sampleText, setSampleText] = useState('Welcome to Svanya')
@@ -14,7 +14,7 @@ export default function TypographySection() {
 
   return (
     <section id="typography" className="chapter-section">
-      <div className="chapter-inner">
+      <FilmChapterEnvelope className="chapter-inner">
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
@@ -151,7 +151,7 @@ export default function TypographySection() {
                   className="type-role-row"
                   initial={{ opacity: 0, x: 18 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 0.55, delay: i * 0.06, ease: LUX_EASE }}
                   whileHover={{ x: 6 }}
                 >
@@ -170,7 +170,7 @@ export default function TypographySection() {
             </div>
           </div>
         </Cue>
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { CornerJaliAura } from '../components/PatternSystem.jsx'
-import { Cue, GoldHairline, RevealCard, SplitLineReveal, LUX_EASE } from '../components/MotionPrimitives.jsx'
+import { Cue, FilmChapterEnvelope, GoldHairline, RevealCard, SpecularSweep, SplitLineReveal, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { HERO_QUESTIONS, PERSONALITY_TRAITS } from '../data/brandData.js'
 
 const ROOM_ANCHORS = [
@@ -164,7 +164,7 @@ export default function PositioningSection({ onNext }) {
     <section id="positioning" className="chapter-section positioning-dedicated-section">
       <div className="positioning-umber-bg" aria-hidden="true" />
       <CornerJaliAura pattern="p01" corner="tr" />
-      <div className="chapter-inner">
+      <FilmChapterEnvelope className="chapter-inner">
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
@@ -255,18 +255,32 @@ export default function PositioningSection({ onNext }) {
                       <motion.div
                         key={`${pillar.id}-${currentPlate.id}`}
                         className="pos-pillar-img-wrap"
-                        initial={reduce ? false : { opacity: 0, scale: isContain ? 1 : 1.02 }}
-                        animate={{ opacity: 1, scale: 1 }}
+                        initial={
+                          reduce
+                            ? false
+                            : {
+                                opacity: 0,
+                                clipPath: isContain ? undefined : 'inset(10% 8% 10% 8%)',
+                              }
+                        }
+                        animate={{
+                          opacity: 1,
+                          clipPath: !reduce && !isContain ? 'inset(0% 0% 0% 0%)' : undefined,
+                        }}
                         exit={reduce ? undefined : { opacity: 0 }}
-                        transition={{ duration: 0.36, ease: LUX_EASE }}
+                        transition={{ duration: 0.54, ease: LUX_EASE }}
                       >
-                        <img
+                        <motion.img
                           src={currentPlate.src}
                           alt={currentPlate.alt}
                           className={isContain ? 'is-contain' : 'is-cover'}
                           loading="lazy"
                           decoding="async"
+                          initial={reduce || isContain ? false : { scale: 1.07 }}
+                          animate={{ scale: 1 }}
+                          transition={{ duration: 0.9, ease: LUX_EASE }}
                         />
+                        <SpecularSweep active={!reduce && !isContain} delay={0.08} />
                       </motion.div>
                     </AnimatePresence>
 
@@ -468,7 +482,7 @@ export default function PositioningSection({ onNext }) {
             </button>
           </Cue>
         )}
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }

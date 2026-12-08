@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-mot
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import Lustre2DStudy from '../components/Lustre2DStudy.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
-import { Cue, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
+import { Cue, FilmChapterEnvelope, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
 const SURFACES = [
   // The logo is always metal: gold lustre on every approved ground.
@@ -103,7 +103,7 @@ export default function MarkSection() {
 
   return (
     <section id="mark" className="chapter-section">
-      <div className="chapter-inner">
+      <FilmChapterEnvelope className="chapter-inner">
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
@@ -682,7 +682,7 @@ export default function MarkSection() {
             </div>
           </div>
         </Cue>
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }

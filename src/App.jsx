@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { CHAPTERS } from './data/brandData.js'
 import AmbientCanvas from './components/AmbientCanvas.jsx'
 import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
+import ScrollCinemaGrade from './components/ScrollCinemaGrade.jsx'
 import MagneticCursor from './components/MagneticCursor.jsx'
 import HeroToNamingBridge from './components/HeroToNamingBridge.jsx'
 import DesignerInterlude from './components/DesignerInterlude.jsx'
@@ -33,6 +34,7 @@ const Backdrop = memo(function Backdrop() {
     <>
       <FoilShaderCanvas />
       <AmbientCanvas />
+      <ScrollCinemaGrade />
       <div className="vignette-layer" aria-hidden="true" />
       <MagneticCursor />
     </>

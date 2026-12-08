@@ -4,6 +4,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
 } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
@@ -12,9 +13,12 @@ import { PATTERNS, PatternFrieze } from '../components/PatternSystem.jsx'
 import {
   AnimatedCounter,
   Cue,
+  FilmChapterEnvelope,
   GoldHairline,
   LUX_EASE,
+  ParallaxBleed,
   ScrubbedMarquee,
+  SpecularSweep,
   SplitLineReveal,
 } from '../components/MotionPrimitives.jsx'
 import {
@@ -46,6 +50,7 @@ const getVariantCode = (variant, idx) =>
 
 export default function BrandWorldSection({ onZoom }) {
   const uid = useId().replace(/:/g, '')
+  const reduce = useReducedMotion()
   const [activeCategory, setActiveCategory] = useState('all')
   const [viewMode, setViewMode] = useState('stage')
   const [searchQuery, setSearchQuery] = useState('')
@@ -368,9 +373,7 @@ export default function BrandWorldSection({ onZoom }) {
       className="chapter-section brand-world-section"
     >
       {/* Atmospheric architectural backdrop */}
-      <div className="chapter-bleed" aria-hidden="true">
-        <img src="./img/r-brass.jpg" alt="" loading="lazy" />
-      </div>
+      <ParallaxBleed src="./img/r-brass.jpg" alt="" />
 
       <PatternFrieze pattern="p01" className="pattern-frieze-bw-top" />
 
@@ -389,7 +392,7 @@ export default function BrandWorldSection({ onZoom }) {
         ]}
       />
 
-      <div className="chapter-inner">
+      <FilmChapterEnvelope className="chapter-inner">
         {/* Single Overture Header */}
         <div className="section-dock-head bw-overture-head">
           <div>
@@ -805,18 +808,22 @@ export default function BrandWorldSection({ onZoom }) {
                               className={`bw-stage-img ${displayFit === 'contain' ? 'is-contain' : ''}`}
                               style={{ objectPosition: displayPos }}
                               animate={
-                                displayFit === 'contain'
-                                  ? { scale: 1, x: '0%' }
-                                  : { scale: [1, 1.045, 1], x: ['0%', '-1%', '0%'] }
+                                reduce
+                                  ? undefined
+                                  : displayFit === 'contain'
+                                    ? { scale: 1, x: '0%' }
+                                    : { scale: [1, 1.045, 1], x: ['0%', '-1%', '0%'] }
                               }
                               transition={
-                                displayFit === 'contain'
-                                  ? { duration: 0.3 }
-                                  : {
-                                      duration: 14,
-                                      repeat: Infinity,
-                                      ease: 'easeInOut',
-                                    }
+                                reduce
+                                  ? undefined
+                                  : displayFit === 'contain'
+                                    ? { duration: 0.3 }
+                                    : {
+                                        duration: 14,
+                                        repeat: Infinity,
+                                        ease: 'easeInOut',
+                                      }
                               }
                             />
                           )}
@@ -836,6 +843,8 @@ export default function BrandWorldSection({ onZoom }) {
                         transition={{ duration: 0.65, ease: [0.65, 0, 0.35, 1] }}
                         aria-hidden="true"
                       />
+
+                      <SpecularSweep key={`sweep-${wipeTick}`} active={!reduce} delay={0.05} />
 
                       {/* Cursor-tracking glare */}
                       <motion.div
@@ -1504,7 +1513,7 @@ export default function BrandWorldSection({ onZoom }) {
             </AnimatePresence>
           )}
         </div>
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }

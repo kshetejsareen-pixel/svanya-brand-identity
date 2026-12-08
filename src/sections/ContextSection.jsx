@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { DESIGN_PHILOSOPHY_PILLARS, HANDSHAKE_BRIDGES } from '../data/brandData.js'
-import { Cue, GoldHairline, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, FilmChapterEnvelope, GoldHairline, LUX_EASE, ParallaxBleed, REVEAL_VIEWPORT, SpecularSweep, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
 export default function ContextSection({ onNext }) {
   const reduce = useReducedMotion()
@@ -11,13 +11,12 @@ export default function ContextSection({ onNext }) {
   const [drawKey, setDrawKey] = useState(0)
 
   const activeBridge = HANDSHAKE_BRIDGES.find((b) => b.id === activeBridgeId) || HANDSHAKE_BRIDGES[0]
+  const baseZoom = activeBridge.thumbZoom || 1
 
   return (
     <section id="context" className="chapter-section">
-      <div className="chapter-bleed" aria-hidden="true">
-        <img src="./img/r-hall.jpg" alt="" loading="lazy" />
-      </div>
-      <div className="chapter-inner">
+      <ParallaxBleed src="./img/r-hall.jpg" alt="" />
+      <FilmChapterEnvelope className="chapter-inner">
         <header className="context-chapter-header">
           <Cue delay={0.04} y={14}>
             <ChapterCrest label="Design Ethos · Physical to Digital" />
@@ -41,7 +40,7 @@ export default function ContextSection({ onNext }) {
               className="ledger-col"
               initial={reduce ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={REVEAL_VIEWPORT}
               transition={{ duration: 0.68, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
             >
               <span className="eyebrow" style={{ marginBottom: 10 }}>{item.num}</span>
@@ -93,23 +92,27 @@ export default function ContextSection({ onNext }) {
                   <motion.div
                     key={activeBridge.id}
                     className="handshake-active-media"
-                    initial={reduce ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                    initial={reduce ? false : { opacity: 0, clipPath: 'inset(10% 8% 10% 8%)' }}
+                    animate={{
+                      opacity: 1,
+                      clipPath: reduce ? undefined : 'inset(0% 0% 0% 0%)',
+                    }}
                     exit={reduce ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.32, ease: LUX_EASE }}
+                    transition={{ duration: 0.56, ease: LUX_EASE }}
                   >
-                    <img
+                    <motion.img
                       src={activeBridge.img}
                       alt={activeBridge.surface}
+                      initial={reduce ? false : { scale: baseZoom * 1.07 }}
+                      animate={{ scale: baseZoom }}
+                      transition={{ duration: 0.95, ease: LUX_EASE }}
                       style={
-                        activeBridge.thumbZoom
-                          ? {
-                              transform: `scale(${activeBridge.thumbZoom})`,
-                              transformOrigin: activeBridge.thumbFocus || '50% 50%',
-                            }
+                        activeBridge.thumbZoom || activeBridge.thumbFocus
+                          ? { transformOrigin: activeBridge.thumbFocus || '50% 50%' }
                           : undefined
                       }
                     />
+                    <SpecularSweep active={!reduce} delay={0.1} />
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -205,21 +208,21 @@ export default function ContextSection({ onNext }) {
                 vectorEffect="non-scaling-stroke"
                 initial={{ pathLength: 0, opacity: 0.2 }}
                 whileInView={{ pathLength: 1, opacity: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={REVEAL_VIEWPORT}
                 transition={{ duration: 2.2, ease: LUX_EASE }}
               >
                 <motion.rect
                   x="92" y="42" width="1866" height="833"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 1.6, ease: LUX_EASE }}
                 />
                 <motion.path
                   d="M92 78H1958M92 183H1958M92 857H484M1006 857H1958"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 1.8, delay: 0.2, ease: LUX_EASE }}
                 />
                 <path d="M92 187H1958" stroke="#E3C46A" strokeOpacity=".5" />
@@ -228,7 +231,7 @@ export default function ContextSection({ onNext }) {
                   d="M484 295H1006M546 295V875M553 295V875M580 295V875M908 295V875M935 295V875M942 295V875"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 1.8, delay: 0.4, ease: LUX_EASE }}
                 />
                 <rect x="610" y="320" width="272" height="545" strokeOpacity=".45" />
@@ -238,7 +241,7 @@ export default function ContextSection({ onNext }) {
                   strokeOpacity=".28"
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
+                  viewport={REVEAL_VIEWPORT}
                   transition={{ duration: 2.0, delay: 0.55, ease: LUX_EASE }}
                 />
                 <path d="M746 330V860M610 590H880" />
@@ -285,7 +288,7 @@ export default function ContextSection({ onNext }) {
             </button>
           </Cue>
         )}
-      </div>
+      </FilmChapterEnvelope>
     </section>
   )
 }
