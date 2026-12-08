@@ -1,86 +1,70 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { CornerJaliAura, CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
 import { Cue, GoldHairline, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 
+const scrollToPillar = (id) => {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 /**
- * Symphony in Motion (Scene 05 — Purpose, Mission & Vision):
- * - Header triad ("PURPOSE · MISSION · VISION") animates in synchronization with the left-to-right score.
- * - Positions Svanya as first-to-market in Vizianagaram, introducing dishes never plated in the city before.
+ * Scene 05 — Purpose, Mission & Vision:
+ * Three quiet, full-breathing architectural rooms inside #purpose, anchoring
+ * Vizianagaram’s first modern Indian table and craft cocktail room.
  */
 export default function PurposeSection({ onNext }) {
   const reduce = useReducedMotion()
-  const scoreRef = useRef(null)
-  const inView = useInView(scoreRef, { once: true, amount: 0.08 })
-  const [activeMovement, setActiveMovement] = useState(0)
-  const [userLocked, setUserLocked] = useState(false)
-
-  useEffect(() => {
-    if (reduce || !inView || userLocked) return undefined
-    const timer = window.setInterval(() => {
-      setActiveMovement((idx) => (idx + 1) % STRATEGY_PILLARS.length)
-    }, 4600)
-    return () => window.clearInterval(timer)
-  }, [reduce, inView, userLocked])
-
-  const selectMovement = (idx) => {
-    setUserLocked(true)
-    setActiveMovement(idx)
-  }
 
   return (
     <section id="purpose" className="chapter-section purpose-threshold-section">
       <div className="purpose-ambient-band" aria-hidden="true" />
       <CornerJaliAura pattern="p02" corner="bl" />
-      <div className="chapter-inner" ref={scoreRef}>
-        {/* Act Cue 1: Crest, Kinetic Header Triad (PURPOSE · MISSION · VISION), & Docked Open Arc */}
-        <div className="section-header-grid">
+
+      <div className="chapter-inner">
+        {/* Threshold Band: Crest, Display Thesis, Quiet Jump Links & Docked North Star */}
+        <header className="section-header-grid purpose-threshold-head">
           <div>
             <Cue delay={0.04} y={14}>
               <ChapterCrest label="Vanguard · First In Vizianagaram" />
             </Cue>
 
-            {/* Kinetic Synchronized Header Triad */}
-            <div className="symphony-header-triad" role="tablist" aria-label="Symphony page header">
-              {STRATEGY_PILLARS.map((pillar, idx) => {
-                const isOn = activeMovement === idx
-                return (
-                  <motion.button
-                    key={pillar.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={isOn}
-                    className={`triad-word-btn ${isOn ? 'on' : ''}`}
-                    initial={reduce ? false : { opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.65, delay: 0.08 + idx * 0.1, ease: LUX_EASE }}
-                    onClick={() => selectMovement(idx)}
-                  >
-                    <span className="triad-index">0{idx + 1}</span>
-                    <span className="triad-word">{pillar.word}</span>
-                    {isOn && (
-                      <motion.span
-                        layoutId="symphony-header-bar"
-                        className="triad-active-bar"
-                        transition={{ duration: 0.5, ease: LUX_EASE }}
-                      />
-                    )}
-                  </motion.button>
-                )
-              })}
-            </div>
-
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 70px)', marginTop: 18 }} delay={0.18}>
+            <SplitLineReveal
+              as="h2"
+              className="display-h1"
+              style={{ fontSize: 'clamp(40px, 5vw, 70px)' }}
+              delay={0.12}
+            >
               First to bring what the city <em className="gold-word">has never tasted</em>.
             </SplitLineReveal>
-            <Cue delay={0.26} y={16}>
-              <p className="lead-copy" style={{ marginTop: 16, maxWidth: '44em' }}>
-                Grounded in twenty years of Hotel SVN Lake Palace hospitality, Svanya brings Vizianagaram’s first modern Indian table.
+
+            <Cue delay={0.18} y={16}>
+              <p className="lead-copy" style={{ marginTop: 18, maxWidth: '42em' }}>
+                Anchored by twenty years of Hotel SVN Lake Palace hospitality, Svanya opens Vizianagaram’s first modern Indian table.
               </p>
+            </Cue>
+
+            <Cue delay={0.22} y={12}>
+              <nav className="purpose-jump-nav" aria-label="Purpose, Mission and Vision rooms">
+                {STRATEGY_PILLARS.map((pillar) => (
+                  <a
+                    key={pillar.key}
+                    href={`#${pillar.id}`}
+                    className="pill-btn purpose-jump-pill"
+                    data-cursor="Room"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      scrollToPillar(pillar.id)
+                    }}
+                  >
+                    <span className="purpose-jump-num">{pillar.num}</span>
+                    <span>{pillar.word}</span>
+                    <span className="purpose-jump-arrow" aria-hidden="true">↓</span>
+                  </a>
+                ))}
+              </nav>
             </Cue>
           </div>
 
@@ -90,134 +74,84 @@ export default function PurposeSection({ onNext }) {
               <DockedMark id="purpose-docked-mark" mode="arc" caption="The House North Star" />
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Act Cue 2: Harmonic Score Conductor Bar */}
-        <Cue delay={0.28} y={14} className="symphony-conductor-bar">
-          <div className="symphony-tempo-tag">
-            <span className="symphony-eq" aria-hidden="true">
-              <i /><i /><i /><i />
-            </span>
-            <span>Three Movements · Question &amp; Answer</span>
-          </div>
-          <div className="symphony-conductor-right">
-            <div className="symphony-score-legend">
-              {STRATEGY_PILLARS[activeMovement]?.movement} · {STRATEGY_PILLARS[activeMovement]?.word}
-            </div>
-            {userLocked && (
-              <button
-                type="button"
-                className="pill-btn symphony-resume-btn"
-                onClick={() => setUserLocked(false)}
-              >
-                Resume Score
-              </button>
-            )}
-          </div>
-        </Cue>
+        <GoldHairline flush delay={0.26} />
 
-        <GoldHairline delay={0.3} style={{ margin: '14px 0 8px' }} />
-
-        {/* Act Cue 3: Two-Chamber Inquiry & Answer Dialogue */}
-        <div className="purpose-dialogue-list">
+        {/* Three Dedicated Vertical Architectural Rooms */}
+        <div className="purpose-rooms">
           {STRATEGY_PILLARS.map((pillar, idx) => {
-            const isConducted = activeMovement === idx
+            const isReversed = idx === 1
             return (
               <motion.article
+                id={pillar.id}
                 key={pillar.key}
-                className={`purpose-dialogue-row symphony-row ${isConducted ? 'is-conducted' : ''}`}
-                initial={reduce ? false : { opacity: 0, y: 28 }}
+                className={`purpose-room is-room-${pillar.key} ${isReversed ? 'is-reversed' : ''}`}
+                initial={reduce ? false : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.78, ease: LUX_EASE, delay: 0.14 + idx * 0.12 }}
-                onClick={() => selectMovement(idx)}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.78, ease: LUX_EASE, delay: 0.06 }}
               >
-                {/* Left Chamber: Monumental Question */}
+                {/* Left Chamber (Right on Desktop Room 02): Numeral Watermark & Monumental Question */}
                 <div className="purpose-inquiry-chamber">
-                  <div className="purpose-inquiry-head">
-                    <span className="symphony-tempo-label">{pillar.movement}</span>
-                    <span className="purpose-pillar-badge">
-                      0{idx + 1} · {pillar.word}
+                  <span className="purpose-room-watermark" aria-hidden="true">
+                    {pillar.num}
+                  </span>
+
+                  <div className="purpose-room-meta">
+                    <span className="purpose-room-index">
+                      {pillar.num} · {pillar.word}
                     </span>
+                    <span className="purpose-room-dot" aria-hidden="true" />
+                    <span className="purpose-room-kicker">{pillar.kicker}</span>
                   </div>
 
-                  <span className="purpose-chamber-kicker">{pillar.questionLabel}</span>
                   <h3 className="purpose-question-heading">{pillar.question}</h3>
-
-                  <div className="symphony-stave-line" aria-hidden="true">
-                    <motion.span
-                      className="symphony-stave-fill"
-                      animate={{ scaleX: isConducted ? 1 : 0.32, opacity: isConducted ? 1 : 0.45 }}
-                      transition={{ duration: 0.85, ease: LUX_EASE }}
-                    />
-                  </div>
-
-                  <p className="purpose-question-framing">{pillar.questionFraming}</p>
                 </div>
 
-                {/* Center Axis: Brass Diamond Fulcrum */}
+                {/* Center Axis: Cusped Brass Diamond Fulcrum */}
                 <div className="purpose-brass-axis" aria-hidden="true">
                   <span className="purpose-axis-line" />
-                  <motion.svg
-                    className="purpose-axis-diamond"
-                    viewBox="0 0 100 100"
-                    width="24"
-                    height="24"
-                    animate={
-                      reduce
-                        ? undefined
-                        : {
-                            rotate: isConducted ? 45 : 0,
-                            scale: isConducted ? 1.08 : 0.94,
-                            opacity: isConducted ? 1 : 0.5,
-                          }
-                    }
-                    transition={{ duration: 0.7, ease: LUX_EASE }}
-                  >
+                  <svg className="purpose-axis-diamond" viewBox="0 0 100 100" width="22" height="22">
                     <path
                       d={CUSPED_DIAMOND_D}
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="4.2"
                     />
-                  </motion.svg>
+                  </svg>
                   <span className="purpose-axis-line" />
                 </div>
 
-                {/* Right Chamber: Answer & Discipline */}
+                {/* Right Chamber (Left on Desktop Room 02): Sharp Answer & Marker Coordinates */}
                 <div className="purpose-answer-chamber">
-                  <span className="purpose-chamber-kicker is-answer">{pillar.answerLabel}</span>
-                  <motion.h4
-                    className="purpose-answer-heading"
-                    animate={reduce ? undefined : { x: isConducted ? 4 : 0 }}
-                    transition={{ duration: 0.6, ease: LUX_EASE }}
-                  >
-                    {pillar.headline}
-                  </motion.h4>
-                  <p className="purpose-lead-note">{pillar.lead}</p>
-                  <p className="purpose-elaborated-body">{pillar.elaboration}</p>
+                  <h4 className="purpose-answer-heading">{pillar.headline}</h4>
+                  <p className="purpose-proof-copy">{pillar.proof}</p>
 
-                  <div className="purpose-measures-row">
-                    {pillar.measures.map((m) => (
-                      <span key={m} className="purpose-measure-pill">{m}</span>
+                  <ul className="purpose-coordinates" aria-label={`${pillar.word} coordinates`}>
+                    {pillar.coordinates.map((coord) => (
+                      <li key={coord} className="purpose-coordinate-item">
+                        <span className="purpose-coord-mark" aria-hidden="true" />
+                        <span>{coord}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </motion.article>
             )
           })}
         </div>
 
-        {/* Act Cue 4: Closing Fermata — House Operating Promise */}
-        <Cue className="purpose-mandate-open" delay={0.36} y={18}>
-          <span className="eyebrow">The Operating Promise · Fermata</span>
-          <div className="purpose-mandate-line">
+        {/* Closing Operating Promise */}
+        <Cue className="purpose-mandate-open" delay={0.14} y={18}>
+          <span className="eyebrow">The Operating Promise</span>
+          <p className="purpose-mandate-line">
             The kitchen <em>keeps its promise</em>.
-          </div>
+          </p>
         </Cue>
 
         {onNext && (
-          <Cue className="stage-next-row" delay={0.42} y={12}>
+          <Cue className="stage-next-row" delay={0.18} y={12}>
             <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
               <span>Step Into Market Position ↓</span>
