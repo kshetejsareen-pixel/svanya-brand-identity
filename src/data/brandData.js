@@ -60,11 +60,11 @@ export const STRATEGY_PILLARS = [
 export const HERO_QUESTIONS = [
   {
     id: 'A',
-    tag: 'Primary · Everyday Choice',
+    tag: 'First in City · Unseen Menu',
     question: '“Where can we eat really well tonight?”',
-    note: 'Owns the city’s default answer for dinner — even on an ordinary Tuesday.',
-    detail: 'Vizianagaram no longer needs weddings or out-of-town trips for ambitious food. Eighty-four covers built for weeknight habit and celebration alike.',
-    proofs: ['82–84 Calibrated Covers', 'Weeknight & Celebration Range', 'Consistent House Craft'],
+    note: 'Owns the city’s default answer for dinner — introducing dishes Vizianagaram has never had locally.',
+    detail: 'From truffle cream-cheese dumplings and sushi rolls to crust-sealed dum handis, guests no longer leave town for ambitious plates.',
+    proofs: ['82–84 Calibrated Covers', 'Unseen City Menu', 'Weeknight & Celebration'],
   },
   {
     id: 'B',
@@ -76,11 +76,11 @@ export const HERO_QUESTIONS = [
   },
   {
     id: 'C',
-    tag: 'Finale · Dedicated Last Course',
-    question: '“Where do we go for dessert?”',
-    note: 'Claims untouched city whitespace — turning dessert into a late-evening ritual.',
-    detail: 'Never an afterthought at the bottom of the bill. A dedicated dessert room plated to order — worth visiting on its own.',
-    proofs: ['Dedicated Dessert Room', 'Plated-To-Order Finishes', 'Late-Evening Habit'],
+    tag: 'Bar First · Craft Cocktails',
+    question: '“Where do we go for craft cocktails?”',
+    note: 'Opens Vizianagaram’s first high-end cocktail bar — turning evening drinks into a genuine ritual.',
+    detail: 'Botanical infusions, wine spritzes, and hand-cut crystal glassware served on brushed brass salvers under emerald bar light.',
+    proofs: ['City’s First Craft Bar', 'Burgundy Beverage Book', 'Brass Salver Service'],
   },
 ];
 
@@ -104,7 +104,7 @@ export const PERSONALITY_TRAITS = [
     examples: [
       { context: 'At the door', line: '“Good evening, welcome to Svanya. Near the live kitchen or a quieter corner?”' },
       { context: 'Helping order', line: '“The malai broccoli roasts in our clay tandoor and finishes with toasted almonds.”' },
-      { context: 'Dessert invite', line: '“Whenever you are ready, we bake warm jaggery tarts fresh to order.”' },
+      { context: 'At the bar', line: '“Our bartender muddles fresh citrus and mango for tonight’s white-wine spritz.”' },
     ],
   },
   {
