@@ -100,12 +100,17 @@ export default function FoilShaderCanvas() {
 
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+      renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'low-power',
+      })
     } catch {
       return
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.8))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.55))
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -133,7 +138,7 @@ export default function FoilShaderCanvas() {
     const resize = () => {
       const w = window.innerWidth
       const h = window.innerHeight
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.8))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.55))
       renderer.setSize(w, h, false)
       uniforms.uRes.value.set(w, h)
       if (reduce) renderStatic()
@@ -172,7 +177,13 @@ export default function FoilShaderCanvas() {
       raf = 0
       if (document.hidden) return
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000))
+      const elapsedMs = now - lastTime
+      if (elapsedMs < 32) {
+        if (!reduce) raf = requestAnimationFrame(tick)
+        return
+      }
+
+      const dt = Math.min(0.05, Math.max(0.001, elapsedMs / 1000))
       lastTime = now
       simTime += dt
 

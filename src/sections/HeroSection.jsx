@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import PaintArc, { STROKE_DURATION } from '../components/PaintArc.jsx'
 import { useFoilSync, useOrbitSync } from '../components/foilSync.js'
@@ -11,17 +11,18 @@ const SCRIPT_CYCLE = [
   { id: 'te', word: 'స్వాన్య', lang: 'te', cls: 'te' },
 ]
 
-// Scene 01 — The Opening. Every element enters like an actor:
-//   0.2s  lattice glow fades up (diagonal wave starts at 1s)
-//   0.4s  the brush paints the mark, alone
-//   2.7s  header, index, and orbit ring arrive
-//   2.8s  eyebrow, 3.0s title, 3.2s line, 3.5s buttons
-//   3.9s  side captions
-//   4.3s  credit rules draw, 4.5s designer credit, 4.8s studio + website: the credits arrive last
-const D = 0.4
+// Scene 01 — The Opening. Theatrical sequence on pure black:
+//   0.00s  pure #000000 black canvas (shaders, lattice, nav held off-stage)
+//   0.45s  the gold open-arc brush builds alone on the black stage
+//   2.65s  the background awakens (FoilShader, AmbientCanvas, jali lattice + glow)
+//   2.80s  wordmark & orbit ring emerge cleanly around the painted arc
+//   3.15s  header, Astrolabe index, eyebrow, title, subtitle & CTAs enter
+//   4.20s  side captions & signature credits settle last
+const D = 0.45
 const END = D + STROKE_DURATION
-const NAV_ARRIVAL = 2700
-const SETTLED = 5800
+const BG_AWAKEN = 2650
+const NAV_ARRIVAL = 3150
+const SETTLED = 6200
 
 const at = (s) => ({ '--d': `${s}s` })
 
@@ -116,26 +117,48 @@ export default function HeroSection({ onEnter }) {
     document.fonts.load("400 48px 'Tiro Telugu'", 'స్వాన్య').catch(() => {})
   }, [])
 
-  // Hold the header and index off stage until their cue on first arrival at the top of the page.
-  useEffect(() => {
-    if (reduce || window.scrollY > 40) return
+  // Hold background shaders, lattice, header, and index off-stage on initial load AND replay
+  // so every opening begins on a pure black canvas while the gold ring builds alone first.
+  useLayoutEffect(() => {
+    if (reduce || window.scrollY > 40) return undefined
     const root = document.documentElement
-    root.classList.add('hero-intro-hold')
-    let done = false
-    const release = () => {
-      if (done) return
-      done = true
+    root.classList.add('hero-black-hold', 'hero-intro-hold')
+    let bgDone = false
+    let navDone = false
+
+    const releaseBg = () => {
+      if (bgDone) return
+      bgDone = true
+      root.classList.remove('hero-black-hold')
+      clearTimeout(bgTimer)
+    }
+
+    const releaseNav = () => {
+      if (navDone) return
+      navDone = true
       root.classList.remove('hero-intro-hold')
-      clearTimeout(timer)
+      clearTimeout(navTimer)
+    }
+
+    const releaseAll = () => {
+      releaseBg()
+      releaseNav()
       window.removeEventListener('scroll', onScroll)
     }
+
     const onScroll = () => {
-      if (window.scrollY > 40) release()
+      if (window.scrollY > 40) releaseAll()
     }
-    const timer = setTimeout(release, NAV_ARRIVAL)
+
+    const bgTimer = setTimeout(releaseBg, BG_AWAKEN)
+    const navTimer = setTimeout(() => {
+      releaseNav()
+      window.removeEventListener('scroll', onScroll)
+    }, NAV_ARRIVAL)
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    return release
-  }, [reduce])
+    return releaseAll
+  }, [reduce, replayKey])
 
   useEffect(() => {
     setBeatIndex(0)
@@ -172,8 +195,13 @@ export default function HeroSection({ onEnter }) {
 
   return (
     <section id="opening" className="hero-section stage-act">
-      {/* Upright jali lattice with ambient sheen */}
-      <div className="hero-lattice-bg" aria-hidden="true">
+      {/* Upright jali lattice awakens cleanly after the gold arc builds on black */}
+      <div
+        key={`lat-${replayKey}`}
+        className="hero-lattice-bg h-lattice-fade"
+        style={at(2.7)}
+        aria-hidden="true"
+      >
         <svg width="100%" height="115%">
           <defs>
             <pattern id="hero-p01" width="120" height="120" patternUnits="userSpaceOnUse">
@@ -189,8 +217,8 @@ export default function HeroSection({ onEnter }) {
         <div className="hero-lattice-sheen" />
       </div>
 
-      {/* The inner diamonds glow in a slow diagonal wave, faded out behind the mark and all text */}
-      <div key={`glow-${replayKey}`} ref={glowRef} className="hero-lattice-glow h-fade" style={{ ...at(0.2), ...maskStyle }} aria-hidden="true">
+      {/* The inner diamonds glow in a slow diagonal wave once the background awakens */}
+      <div key={`glow-${replayKey}`} ref={glowRef} className="hero-lattice-glow h-glow-fade" style={{ ...at(2.9), ...maskStyle }} aria-hidden="true">
         <div className="hero-glow-wave">
           <svg width="100%" height="115%">
             <defs>
@@ -209,15 +237,16 @@ export default function HeroSection({ onEnter }) {
       </div>
 
 
-      <p key={`capl-${replayKey}`} className="hero-side-caption is-left h-fade" style={at(3.9)} data-glow-hole="text" aria-hidden="true">
+      <p key={`capl-${replayKey}`} className="hero-side-caption is-left h-fade" style={at(4.2)} data-glow-hole="text" aria-hidden="true">
         Svanya · Est. 2026
       </p>
-      <p key={`capr-${replayKey}`} className="hero-side-caption is-right h-fade" style={at(3.9)} data-glow-hole="text" aria-hidden="true">
+      <p key={`capr-${replayKey}`} className="hero-side-caption is-right h-fade" style={at(4.2)} data-glow-hole="text" aria-hidden="true">
         Vol. 01 · November 2026
       </p>
 
       <div className="hero-stage">
         <div className="hero-emblem-wrap">
+          {!reduce && <div key={`halo-${replayKey}`} className="hero-arc-halo" style={at(0.55)} aria-hidden="true" />}
           <div
             id="hero-stage-mark"
             className="hero-arc-box"
@@ -230,7 +259,7 @@ export default function HeroSection({ onEnter }) {
             {/* The ring stays home and dims with scroll while the mark travels */}
             <div id="hero-orbit-fade" className="pa-layer" style={{ pointerEvents: 'none' }}>
             {!reduce && (
-              <div key={`ring-${replayKey}`} className="hero-orbit-ring h-ring" style={at(2.7)}>
+              <div key={`ring-${replayKey}`} className="hero-orbit-ring h-ring" style={at(2.95)}>
                 <svg
                   ref={orbitSvgRef}
                   viewBox="0 0 400 400"
@@ -294,7 +323,7 @@ export default function HeroSection({ onEnter }) {
               aria-hidden="true"
               initial={reduce ? false : { opacity: 0, filter: 'blur(7px)' }}
               animate={{ opacity: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1.4, ease: HERO_EASE, delay: reduce ? 0 : END + 0.5 }}
+              transition={{ duration: 1.4, ease: HERO_EASE, delay: reduce ? 0 : END + 0.35 }}
             >
               <FoilMask cls="m-desc" />
             </motion.div>
@@ -303,17 +332,17 @@ export default function HeroSection({ onEnter }) {
         </div>
 
         <div key={`copy-${replayKey}`} className="hero-copy-block" data-glow-hole="text">
-          <span className="eyebrow hero-eyebrow h-rise" style={at(2.8)}>
+          <span className="eyebrow hero-eyebrow h-rise" style={at(3.25)}>
             Hotel SVN Lake Palace · Vizianagaram
           </span>
-          <h1 className="display-h1 hero-title h-rise" style={at(3.0)}>
+          <h1 className="display-h1 hero-title h-rise" style={at(3.45)}>
             Brand Identity <em>System</em>
           </h1>
-          <p className="hero-subtitle h-rise" style={at(3.2)}>
+          <p className="hero-subtitle h-rise" style={at(3.65)}>
             The name, the room, the open mark, and the table ahead.
           </p>
 
-          <div className="hero-actions h-rise" style={at(3.5)}>
+          <div className="hero-actions h-rise" style={at(3.9)}>
             <button type="button" className="cta-gold" data-cursor="Enter" onClick={onEnter}>
               <span>Begin the Journey</span>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
@@ -326,7 +355,10 @@ export default function HeroSection({ onEnter }) {
               className="pill-btn hero-replay"
               data-cursor="Replay"
               aria-label="Replay the opening scene"
-              onClick={() => setReplayKey((k) => k + 1)}
+              onClick={() => {
+                if (window.scrollY > 8) window.scrollTo({ top: 0, behavior: 'smooth' })
+                setReplayKey((k) => k + 1)
+              }}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
                 <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9L2.5 5.7M2.5 2.5v3.2h3.2" />
@@ -338,17 +370,17 @@ export default function HeroSection({ onEnter }) {
 
       {/* Signature credits: present, quiet, the last to arrive */}
       <div key={`cred-${replayKey}`} className="hero-credits" data-glow-hole="text">
-        <div className="hero-credit h-fade" style={at(4.8)}>
+        <div className="hero-credit h-fade" style={at(4.95)}>
           <p className="hero-credit-label">Presented by</p>
           <p className="hero-credit-value">K<span className="hero-amp">&amp;</span>A Studios</p>
         </div>
-        <span className="hero-credit-rule h-vline" style={at(4.3)} aria-hidden="true" />
-        <div className="hero-credit is-lead h-fade" style={at(4.5)}>
+        <span className="hero-credit-rule h-vline" style={at(4.45)} aria-hidden="true" />
+        <div className="hero-credit is-lead h-fade" style={at(4.65)}>
           <p className="hero-credit-label">Creative direction &amp; design</p>
           <p className="hero-credit-value">Kshetej Sareen</p>
         </div>
-        <span className="hero-credit-rule h-vline" style={at(4.3)} aria-hidden="true" />
-        <div className="hero-credit h-fade" style={at(4.8)}>
+        <span className="hero-credit-rule h-vline" style={at(4.45)} aria-hidden="true" />
+        <div className="hero-credit h-fade" style={at(4.95)}>
           <p className="hero-credit-label">Visit the studio</p>
           <a className="hero-credit-value is-link" href="https://kshetejsareen.com" target="_blank" rel="noopener noreferrer">
             kshetejsareen.com

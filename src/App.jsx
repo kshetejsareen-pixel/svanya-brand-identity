@@ -27,6 +27,12 @@ const scrollTo = (id) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+const getIsolateContext = () => {
+  if (typeof window === 'undefined') return false
+  const val = new URLSearchParams(window.location.search).get('isolate')
+  return val === '04' || val === 'context'
+}
+
 // Background layers and the page itself are memoised: the nav's scroll state
 // (scrolled / active scene) changes mid-scroll, and re-rendering every section on
 // those frames is what made the hand-off hitch. Now only the nav and index update.
@@ -42,7 +48,17 @@ const Backdrop = memo(function Backdrop() {
   )
 })
 
-const PageContent = memo(function PageContent({ onToast, onZoom }) {
+const PageContent = memo(function PageContent({ onToast, onZoom, isolateContext, onJump }) {
+  if (isolateContext) {
+    return (
+      <div className="scroll-stage-root" style={{ position: 'relative' }}>
+        <main className="page-shell">
+          <ContextSection onNext={() => onJump('purpose')} />
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="scroll-stage-root" style={{ position: 'relative' }}>
       <HeroToNamingBridge />
@@ -143,8 +159,11 @@ const goBrandWorld = () => scrollTo('brand-world')
 const goOpening = () => scrollTo('opening')
 
 export default function App() {
-  const [activeChapter, setActiveChapter] = useState(CHAPTERS[0].id)
-  const [scrolled, setScrolled] = useState(false)
+  const isolateContext = getIsolateContext()
+  const [activeChapter, setActiveChapter] = useState(
+    isolateContext ? 'context' : CHAPTERS[0].id,
+  )
+  const [scrolled, setScrolled] = useState(isolateContext)
   const [toast, setToast] = useState('')
   const [zoomItem, setZoomItem] = useState(null)
 
@@ -153,6 +172,20 @@ export default function App() {
 
   const showToast = setToast
 
+  const handleJump = (id) => {
+    if (isolateContext && !document.getElementById(id)) {
+      window.location.href = `${window.location.pathname}#${id}`
+      return
+    }
+    scrollTo(id)
+  }
+
+  useEffect(() => {
+    if (isolateContext || window.location.hash === '#context') {
+      document.documentElement.classList.remove('hero-intro-hold')
+    }
+  }, [isolateContext])
+
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(''), 2600)
@@ -160,6 +193,11 @@ export default function App() {
   }, [toast])
 
   useEffect(() => {
+    if (isolateContext) {
+      setActiveChapter('context')
+      setScrolled(true)
+      return undefined
+    }
     // One rAF-coalesced pass per frame for both nav states (no layout reads per event).
     let raf = 0
     const updateActive = () => {
@@ -210,7 +248,7 @@ export default function App() {
         <button
           type="button"
           className="nav-wordmark"
-          onClick={() => scrollTo('opening')}
+          onClick={() => handleJump('opening')}
           aria-label="Scroll to opening"
         >
           <motion.svg
@@ -260,13 +298,18 @@ export default function App() {
       </header>
 
       {/* Main Full-Scroll Editorial Flow with Base-Layer Solar Brush Canvas Behind Content */}
-      <PageContent onToast={showToast} onZoom={setZoomItem} />
+      <PageContent
+        onToast={showToast}
+        onZoom={setZoomItem}
+        isolateContext={isolateContext}
+        onJump={handleJump}
+      />
 
       {/* Content dissolves before it reaches the index, so the two never collide */}
       <div className={`index-veil ${scrolled ? 'on' : ''}`} aria-hidden="true" />
 
       {/* Clear Defined Index + Expandable Astrolabe Dial */}
-      <AstrolabeIndex activeChapter={activeChapter} onJump={scrollTo} />
+      <AstrolabeIndex activeChapter={activeChapter} onJump={handleJump} />
 
       {/* Toast Feedback */}
       <AnimatePresence>

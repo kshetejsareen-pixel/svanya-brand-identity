@@ -45,7 +45,7 @@ export default function AmbientCanvas() {
 
     let w = window.innerWidth
     let h = window.innerHeight
-    let dpr = Math.min(1.5, window.devicePixelRatio || 1)
+    let dpr = Math.min(1.25, window.devicePixelRatio || 1)
 
     const pointer = { x: -999, y: -999, active: false }
     const smoothPtr = { x: -999, y: -999, gain: 0 }
@@ -443,7 +443,13 @@ export default function AmbientCanvas() {
       raf = 0
       if (document.hidden) return
 
-      const dt = Math.min(48, Math.max(1, now - prev))
+      const elapsedMs = now - prev
+      if (elapsedMs < 32) {
+        if (!reduce) raf = requestAnimationFrame(frame)
+        return
+      }
+
+      const dt = Math.min(48, Math.max(1, elapsedMs))
       prev = now
       if (!reduce) simMs += dt
 
