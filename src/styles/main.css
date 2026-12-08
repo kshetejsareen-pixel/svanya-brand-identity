@@ -4392,10 +4392,12 @@ a {
 
 /* ---------- Scene 03 — Brand Ideology ---------- */
 .ideology-section {
+  position: relative;
+  min-height: 100svh;
+  overflow: visible;
+  overflow-x: clip;
   border-top: 1px solid rgba(212, 175, 55, 0.22);
   border-bottom: 1px solid rgba(212, 175, 55, 0.16);
-  padding-top: clamp(132px, 16vh, 180px);
-  padding-bottom: clamp(112px, 14vh, 156px);
 }
 
 .ideology-obsidian-bg {
@@ -4404,38 +4406,166 @@ a {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(64% 52% at 32% 38%, rgba(212, 175, 55, 0.085), transparent 70%),
-    linear-gradient(180deg, rgba(6, 6, 6, 0.94) 0%, rgba(10, 9, 8, 0.90) 50%, rgba(6, 6, 6, 0.94) 100%);
+    radial-gradient(58% 48% at 50% 50%, rgba(212, 175, 55, 0.065), transparent 72%),
+    linear-gradient(180deg, rgba(6, 6, 6, 0.95) 0%, rgba(8, 8, 7, 0.91) 50%, rgba(6, 6, 6, 0.95) 100%);
+}
+
+.ideology-frieze {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 40px;
+  z-index: 4;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .ideology-frieze {
+    height: 32px;
+  }
+}
+
+.ideology-stage {
+  position: relative;
+  z-index: 5;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(96px, 12vh, 132px) var(--gutter) clamp(108px, 14vh, 148px);
+  overflow: clip;
+}
+
+.ideology-optical-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+.ideology-portal-pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.ideology-ring-svg {
+  grid-area: 1 / 1;
+  display: block;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+
+.ideology-ring-svg.is-outer {
+  width: min(86vmin, 760px);
+  height: min(86vmin, 760px);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 18%, rgba(0, 0, 0, 0.85) 48%, transparent 74%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 18%, rgba(0, 0, 0, 0.85) 48%, transparent 74%);
+}
+
+.ideology-ring-svg.is-inner {
+  width: min(64vmin, 560px);
+  height: min(64vmin, 560px);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35) 14%, rgba(0, 0, 0, 0.9) 46%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35) 14%, rgba(0, 0, 0, 0.9) 46%, transparent 72%);
+}
+
+.ideology-focus-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 48% 36% at 50% 50%,
+    rgba(6, 6, 6, 0.82) 0%,
+    rgba(6, 6, 6, 0.56) 52%,
+    transparent 100%
+  );
 }
 
 .ideology-inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
 }
 
 .ideology-statement {
-  margin: 8px 0 0;
-  max-width: 21ch;
+  position: relative;
+  margin: 0;
+  max-width: min(34ch, 820px);
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(40px, 5.4vw, 82px);
-  line-height: 1.04;
-  letter-spacing: -0.018em;
+  font-style: normal;
+  font-size: clamp(26px, min(3.4vw, 4.9vh), 48px);
+  line-height: 1.24;
+  letter-spacing: -0.014em;
   color: var(--bone);
+  text-align: center;
   text-wrap: balance;
 }
 
-.ideology-sub {
-  margin: 0;
-  max-width: 44em;
-  font-size: clamp(16px, 1.35vw, 19px);
-  line-height: 1.72;
-  color: rgba(236, 229, 216, 0.84);
+.ideology-word {
+  display: inline-block;
+  will-change: transform, opacity;
+  transform-origin: 50% 55%;
 }
 
-.ideology-actions {
-  margin-top: clamp(32px, 4.5vh, 48px);
+.ideology-word-glyph {
+  display: inline-block;
+  will-change: transform;
+  transform-origin: 50% 55%;
+}
+
+@media (min-width: 961px) {
+  .ideology-section {
+    height: 150svh;
+    min-height: 150svh;
+  }
+
+  .ideology-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 100svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ideology-section {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .ideology-stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .ideology-portal-pulse,
+  .ideology-ring-svg,
+  .ideology-word,
+  .ideology-word-glyph {
+    will-change: auto;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* ---------- Purpose, Mission & Vision Sanctuary Triptych (Scene 05) ---------- */
