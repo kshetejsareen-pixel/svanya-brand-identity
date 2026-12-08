@@ -48,19 +48,35 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
         <NamingSection onNext={goInterludeHandshake} />
         <DesignerInterlude
           id="interlude-handshake"
-          indexLabel="How we work"
+          indexLabel="Studio Ideology · Physical to Digital"
           headline={
             <>
-              We saw the room <em className="gold-word">before we drew a line.</em>
+              Svanya arrived with finished floor plans and{' '}
+              <span className="gold-word is-upright">3D room renders already in hand.</span>
             </>
           }
-          body="So the brand looks like the place."
+          body={
+            <>
+              Physical rooms and digital screens must shake hands cleanly. Every colour, texture,
+              and line flows straight from the space itself.
+            </>
+          }
           axioms={[
-            { num: 'Look', copy: 'We studied the walls, the leather, the light.' },
-            { num: 'Match', copy: 'We used the same colours and shapes.' },
-            { num: 'Repeat', copy: 'Now everything feels like one house.' },
+            {
+              num: '01 · Room First',
+              copy: 'Every tone and pattern is drawn from 3D renders — never invented for a slide deck.',
+            },
+            {
+              num: '02 · One Light',
+              copy: 'The glow behind fluted steel obeys the same restraint as light on screen.',
+            },
+            {
+              num: '03 · One Dialect',
+              copy: 'Signage, coasters, brigade collars, and menus speak one cohesive visual language.',
+            },
           ]}
-          nextLabel="See the room ↓"
+          pullQuote="The guest never sees where architecture ends and graphics begin."
+          nextLabel="Enter the Room & Materials ↓"
           onNext={goContext}
           tone="obsidian"
           frieze="p01"
@@ -69,19 +85,35 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
         <PurposeSection onNext={goInterludeVanguard} />
         <DesignerInterlude
           id="interlude-vanguard"
-          indexLabel="How we lead"
+          indexLabel="Studio Note II · Vanguard Positioning"
           headline={
             <>
-              The first in town <em className="gold-word">need not shout.</em>
+              Leading a city for the first time asks for{' '}
+              <em className="gold-word">restraint, not noise.</em>
             </>
           }
-          body="Good food. A calm room. That is enough."
+          body={
+            <>
+              Backed by two decades of Hotel SVN Lake Palace hospitality, an 84-cover pioneer room
+              needs composure and generous quiet space — never spectacle.
+            </>
+          }
           axioms={[
-            { num: 'Calm', copy: 'New flavours, served gently.' },
-            { num: 'Space', copy: 'Less around it, so the gold can shine.' },
-            { num: 'Trust', copy: 'Twenty years of Hotel SVN Lake Palace.' },
+            {
+              num: '01 · Pioneer Calm',
+              copy: 'Introduce unfamiliar flavours with quiet confidence rather than raised volume.',
+            },
+            {
+              num: '02 · Space Carries Weight',
+              copy: 'What stays empty on matte black gives authority to every gold stroke.',
+            },
+            {
+              num: '03 · Earned Trust',
+              copy: 'Twenty years of parent-house goodwill, distilled into measured proportion.',
+            },
           ]}
-          nextLabel="See our place ↓"
+          pullQuote="In an emerging market, true confidence is never louder — only surer."
+          nextLabel="Step Into Market Position ↓"
           onNext={goPositioning}
           tone="burgundy"
           frieze="p02"
@@ -92,19 +124,35 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
         <TypographySection />
         <DesignerInterlude
           id="interlude-system"
-          indexLabel="How it fits"
+          indexLabel="Studio Note III · One Cohesive System"
           headline={
             <>
-              A few simple things, <em className="gold-word">used again and again.</em>
+              One geometry from <em className="gold-word">brass screen to browser.</em>
             </>
           }
-          body="One brushstroke. Five colours. Two patterns."
+          body={
+            <>
+              Every touchpoint ahead — from table mats and brigade collars to menus and P01/P02
+              patterns — obeys one shared system: 50% Jet Black, 20% Forest Green, and
+              open-at-2-o’clock foil.
+            </>
+          }
           axioms={[
-            { num: 'Colour', copy: 'Black leads. Gold shines.' },
-            { num: 'Pattern', copy: 'Borrowed from the lobby screens.' },
-            { num: 'Care', copy: 'Simple enough for every city.' },
+            {
+              num: '01 · Colour Ratio',
+              copy: 'Black leads at half; gold stays metal and light, never flat paint.',
+            },
+            {
+              num: '02 · Pattern Lineage',
+              copy: 'P01 fretwork and P02 lattice stitch lobby brass directly into print.',
+            },
+            {
+              num: '03 · Built to Travel',
+              copy: 'Specifications locked tight enough to open new cities without drift.',
+            },
           ]}
-          nextLabel="See it all ↓"
+          pullQuote="System is care sustained across every surface a guest touches."
+          nextLabel="Enter the Brand World ↓"
           onNext={goBrandWorld}
           tone="obsidian"
           frieze="p01"

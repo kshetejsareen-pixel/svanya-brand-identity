@@ -24,14 +24,14 @@ import {
 } from '../data/brandWorldData.js'
 
 const VIEW_MODES = [
-  { id: 'stage', label: 'One by one' },
-  { id: 'grid', label: 'All together' },
-  { id: 'index', label: 'List' },
+  { id: 'stage', label: 'Cinema Stage' },
+  { id: 'grid', label: 'Lookbook Grid' },
+  { id: 'index', label: 'Spec Ledger' },
 ]
 
 const LOOM_MOTIONS = [
-  { id: 'sheen', label: 'Shine' },
-  { id: 'weave', label: 'Weave' },
+  { id: 'sheen', label: 'Sheen' },
+  { id: 'weave', label: 'Joint Weave' },
   { id: 'drift', label: 'Drift' },
 ]
 
@@ -337,7 +337,7 @@ export default function BrandWorldSection({ onZoom }) {
     if (isLoomActive) {
       return (
         <span className="bw-reel-badge">
-          <i className="bw-reel-dot" /> Live pattern
+          <i className="bw-reel-dot" /> Live SVG Loom
         </span>
       )
     }
@@ -349,12 +349,12 @@ export default function BrandWorldSection({ onZoom }) {
       )
     }
     if (activeItem.layout === 'pair') {
-      return <span className="bw-stage-badge">Two cuts</span>
+      return <span className="bw-stage-badge">Paired Brigade Cuts</span>
     }
     if (activeVariants && activeVariants.length > 1) {
       return (
         <span className="bw-stage-badge">
-          {activeVariants.length} options
+          {activeVariants.length} Routes
         </span>
       )
     }
@@ -379,13 +379,13 @@ export default function BrandWorldSection({ onZoom }) {
         className="bw-scrub-marquee"
         items={[
           'Table & Service',
-          'Uniforms',
-          'Menus',
-          'Stationery',
-          'Packaging',
-          'Gifting',
-          'Social Media',
-          'Patterns',
+          'Brigade Wardrobe',
+          'Food & Beverage Books',
+          'Stationery & Foil',
+          'Packaging & Carry',
+          'Gifting & Objects',
+          'Social Media Directions',
+          'P01 & P02 Pattern Looms',
         ]}
       />
 
@@ -394,7 +394,7 @@ export default function BrandWorldSection({ onZoom }) {
         <div className="section-dock-head bw-overture-head">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Brand World" />
+              <ChapterCrest label="The Living Brand World" />
             </Cue>
             <SplitLineReveal
               as="h2"
@@ -406,7 +406,7 @@ export default function BrandWorldSection({ onZoom }) {
             </SplitLineReveal>
             <Cue delay={0.18} y={14}>
               <p className="lead-copy" style={{ marginTop: 14, maxWidth: '44em' }}>
-                Everything a guest will touch, wear, read or take home.
+                Every approved object, garment, menu, foil sheet, carrier, social grid, and live pattern weave.
               </p>
             </Cue>
             <Cue delay={0.24} y={12}>
@@ -415,26 +415,26 @@ export default function BrandWorldSection({ onZoom }) {
                   <span className="bw-metric-num">
                     <AnimatedCounter to={BRAND_WORLD_ITEMS.length} duration={0.5} />
                   </span>
-                  <span className="bw-metric-label">Pieces</span>
+                  <span className="bw-metric-label">Approved Works</span>
                 </div>
                 <div className="bw-metric-sep" />
                 <div className="bw-metric">
                   <span className="bw-metric-num">
                     <AnimatedCounter to={BRAND_WORLD_TOTAL_VIEWS} duration={0.55} />
                   </span>
-                  <span className="bw-metric-label">Pictures</span>
+                  <span className="bw-metric-label">Rendered Views</span>
                 </div>
                 <div className="bw-metric-sep" />
                 <div className="bw-metric">
                   <span className="bw-metric-num">
                     {BRAND_WORLD_CATEGORIES.length - 1}
                   </span>
-                  <span className="bw-metric-label">Groups</span>
+                  <span className="bw-metric-label">Disciplines</span>
                 </div>
                 <div className="bw-metric-sep" />
                 <div className="bw-metric">
                   <span className="bw-metric-num">{loomCount}</span>
-                  <span className="bw-metric-label">Live patterns</span>
+                  <span className="bw-metric-label">Live SVG Looms</span>
                 </div>
               </div>
             </Cue>
@@ -450,6 +450,7 @@ export default function BrandWorldSection({ onZoom }) {
               <DockedMark
                 id="brand-world-docked-mark"
                 mode="full"
+                caption="One mark across collar, cover & table"
               />
             </div>
           </div>
@@ -514,7 +515,7 @@ export default function BrandWorldSection({ onZoom }) {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search"
+                  placeholder="Filter foil, coaster, collar, menu..."
                   aria-label="Filter Brand World works"
                 />
                 {searchQuery && (
@@ -567,12 +568,13 @@ export default function BrandWorldSection({ onZoom }) {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.3, ease: LUX_EASE }}
               >
+                <span className="bw-world-sub">{currentCategoryMeta.subtitle}</span>
                 <p className="bw-world-desc">{currentCategoryMeta.desc}</p>
               </motion.div>
             </AnimatePresence>
             <div className="bw-world-count">
               {filteredItems.length}{' '}
-              {filteredItems.length === 1 ? 'piece' : 'pieces'}
+              {filteredItems.length === 1 ? 'work' : 'works'}
             </div>
           </div>
 
@@ -584,7 +586,7 @@ export default function BrandWorldSection({ onZoom }) {
               animate={{ opacity: 1, y: 0 }}
             >
               <p className="lead-copy" style={{ margin: '0 0 16px' }}>
-                Nothing matches &ldquo;{searchQuery}&rdquo; in{' '}
+                No curated works match &ldquo;{searchQuery}&rdquo; in{' '}
                 {currentCategoryMeta.label}.
               </p>
               <button
@@ -944,7 +946,7 @@ export default function BrandWorldSection({ onZoom }) {
                                       className="chip-tab-bg"
                                     />
                                   )}
-                                  <span>Live</span>
+                                  <span>Live SVG Loom</span>
                                 </button>
                               </div>
 
@@ -1014,7 +1016,7 @@ export default function BrandWorldSection({ onZoom }) {
                                         })
                                       }
                                     >
-                                      See it big
+                                      Inspect Foil Plate
                                     </button>
                                   </div>
                                 </div>
@@ -1023,7 +1025,7 @@ export default function BrandWorldSection({ onZoom }) {
                           ) : activeVariants ? (
                             <div className="bw-inspector-block">
                               <span className="bw-inspector-label">
-                                Options
+                                Routes &amp; Options
                               </span>
                               <div
                                 className="chip-tabs bw-variant-pills"
@@ -1064,7 +1066,7 @@ export default function BrandWorldSection({ onZoom }) {
                           {activeItem.layout === 'pair' && (
                             <div className="bw-inspector-block">
                               <span className="bw-inspector-label">
-                                Cut
+                                Brigade Cut
                               </span>
                               <div
                                 className="chip-tabs bw-cut-pills"
@@ -1098,7 +1100,7 @@ export default function BrandWorldSection({ onZoom }) {
 
                           {activeItem.rules?.length > 0 && (
                             <ul className="bw-rules-list">
-                              {activeItem.rules.slice(0, 2).map((rule, rIdx) => (
+                              {activeItem.rules.slice(0, 4).map((rule, rIdx) => (
                                 <li key={rIdx}>
                                   <span aria-hidden="true">·</span>
                                   <span>{rule}</span>
@@ -1159,7 +1161,7 @@ export default function BrandWorldSection({ onZoom }) {
                             className={`bw-tour-btn ${autoTour ? 'on' : ''}`}
                             onClick={() => setAutoTour((v) => !v)}
                           >
-                            {autoTour ? 'Pause' : 'Play all'}
+                            {autoTour ? 'Pause Tour' : 'Auto-Tour'}
                           </button>
                         </div>
 
@@ -1175,8 +1177,8 @@ export default function BrandWorldSection({ onZoom }) {
                           }
                         >
                           {isLoomActive
-                            ? 'See it big'
-                            : 'See it big'}
+                            ? 'Inspect Foil Plate'
+                            : 'Inspect Fullscreen'}
                         </button>
                       </div>
                     </div>
@@ -1251,15 +1253,15 @@ export default function BrandWorldSection({ onZoom }) {
 
                     <div className="bw-filmstrip-bar">
                       <span className="bw-filmstrip-status">
-                        {String(activeIndex + 1).padStart(2, '0')} of{' '}
-                        {filteredItems.length}
+                        Showing {String(activeIndex + 1).padStart(2, '0')} of{' '}
+                        {filteredItems.length} in Cinema Stage
                       </span>
                       <button
                         type="button"
                         className="pill-btn"
                         onClick={() => setViewMode('grid')}
                       >
-                        See all {filteredItems.length} →
+                        Browse All {filteredItems.length} in Lookbook Grid →
                       </button>
                     </div>
                   </div>
@@ -1296,7 +1298,7 @@ export default function BrandWorldSection({ onZoom }) {
                         : item.loomId
                           ? 'SVG'
                           : hasVariants && item.variants.length > 1
-                            ? `${item.variants.length} options`
+                            ? `${item.variants.length} Routes`
                             : item.layout === 'pair'
                               ? 'Paired'
                               : null

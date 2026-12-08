@@ -7553,13 +7553,6 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   opacity: 1;
 }
 
-/* No headline leaves one word alone on a line */
-.display-h1,
-.close-finale-headline,
-.philosophy-headline {
-  text-wrap: balance;
-}
-
 /* The Name: logo, word and "say it" row share one screen, clear of the index */
 @media (min-width: 961px) {
   .naming-center-dock-wrap {
@@ -7577,11 +7570,22 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   }
 }
 
-.type-lab-grid {
-  align-items: start;
-}
-
-.handshake-spec-stack-inner > .handshake-node {
-  flex: 1 1 auto;
-  justify-content: center;
+/* Interludes: the full copy and its button fit one laptop screen, clear of the index */
+@media (min-width: 961px) and (max-height: 960px) {
+  .designer-interlude {
+    padding-top: 104px;
+  }
+  .designer-interlude-headline {
+    max-width: 26ch;
+    font-size: clamp(36px, min(5vw, 7vh), 72px);
+  }
+  .designer-interlude-axioms {
+    margin-top: 28px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  .designer-interlude-footer {
+    margin-top: 24px;
+    gap: 18px;
+  }
 }

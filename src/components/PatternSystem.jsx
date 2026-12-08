@@ -11,14 +11,14 @@ export const PATTERNS = [
     id: 'p01',
     code: 'P01',
     name: 'Fretwork',
-    sub: 'From the lobby screens',
+    sub: 'Flat gold on black · drawn from lobby brass screens',
     d: 'M13.9 13.9L86.1 13.9L86.1 86.1L13.9 86.1Z' + P_SHARED,
   },
   {
     id: 'p02',
     code: 'P02',
     name: 'Circle Lattice',
-    sub: 'Circles on circles',
+    sub: 'Flat gold on black · concentric medallion repeat',
     d: 'M13.9 50A36.1 36.1 0 0 1 86.1 50A36.1 36.1 0 0 1 13.9 50Z' + P_SHARED,
   },
 ]

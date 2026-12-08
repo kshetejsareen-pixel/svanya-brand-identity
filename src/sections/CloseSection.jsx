@@ -25,15 +25,15 @@ export default function CloseSection({ onTop, onExploreWorld }) {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Finale" />
+              <ChapterCrest label="Stewardship" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              Are we still Svanya?
+              The Drift Test
             </SplitLineReveal>
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              Six quick checks, every six months.
+              Audit every six months — and before every city launch — to protect house standards.
             </p>
           </Cue>
         </div>
@@ -74,7 +74,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   {pct}%
                 </div>
                 <div style={{ fontSize: 13.5, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--mute)', marginTop: 4 }}>
-                  Still Svanya
+                  Coherence Score
                 </div>
               </div>
             </div>
@@ -83,7 +83,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
           <div>
             <div className="drift-controls-bar">
               <span className="drift-controls-status">
-                {count} / {DRIFT_TEST_ITEMS.length} 
+                {count} / {DRIFT_TEST_ITEMS.length} {count === DRIFT_TEST_ITEMS.length ? '· House Standard' : '· Criteria Active'}
               </span>
               <div className="drift-controls-actions">
                 <button
@@ -92,7 +92,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   onClick={verifyAll}
                   disabled={count === DRIFT_TEST_ITEMS.length}
                 >
-                  Check all
+                  Verify All
                 </button>
                 <span className="drift-ctrl-sep" aria-hidden="true">/</span>
                 <button
@@ -184,24 +184,24 @@ export default function CloseSection({ onTop, onExploreWorld }) {
             </motion.div>
           </div>
 
-          <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram</span>
+          <span className="eyebrow" style={{ marginTop: 24 }}>Vizianagaram · Opening Night</span>
           <SplitLineReveal as="h3" className="close-finale-headline" delay={0.12}>
             The fire is lit. <em className="gold-word">The arc stays open.</em>
           </SplitLineReveal>
           <p className="close-finale-whisper">
-            Your table is waiting.
+            Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
           </p>
           <div className="close-finale-meta">
-            Made for Hotel SVN Lake Palace
+            84 Covers · Brass &amp; Charcoal · Hotel SVN Lake Palace
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>
             <button type="button" className="cta-gold" data-cursor="Top" onClick={onTop}>
-              <span>Back to the start ↑</span>
+              <span>Return to Opening ↑</span>
             </button>
             {onExploreWorld && (
               <button type="button" className="pill-btn" data-cursor="World" onClick={onExploreWorld}>
-                See the Brand World ↑
+                Revisit the Brand World ↑
               </button>
             )}
           </div>

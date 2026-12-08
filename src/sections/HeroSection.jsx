@@ -310,7 +310,7 @@ export default function HeroSection({ onEnter }) {
             Brand Identity <em>System</em>
           </h1>
           <p className="hero-subtitle h-rise" style={at(3.2)}>
-            A quiet unfolding, in scenes: the name, the mark, the colour, and the table it was made for.
+            The name, the room, the open mark, and the table ahead.
           </p>
 
           <div className="hero-actions h-rise" style={at(3.5)}>

@@ -4,9 +4,9 @@ import { LUX_EASE } from './MotionPrimitives.jsx'
 import PaintArc from './PaintArc.jsx'
 
 const VARIANTS = [
-  { id: 'lockup', label: 'Full' },
-  { id: 'arc', label: 'Arc' },
-  { id: 'word', label: 'Name' },
+  { id: 'lockup', label: 'Primary Lockup' },
+  { id: 'arc', label: 'Arc Mark' },
+  { id: 'word', label: 'Wordmark' },
 ]
 
 export default function Lustre2DStudy() {
@@ -29,7 +29,7 @@ export default function Lustre2DStudy() {
   }
 
   return (
-    <div className="lustre-2d-shell" onPointerMove={handleMove} data-cursor="Shine">
+    <div className="lustre-2d-shell" onPointerMove={handleMove} data-cursor="Sheen 2D">
       {/* Flat 2D specularity sheen layer following cursor */}
       <div
         className="lustre-2d-raking-light"
@@ -66,7 +66,7 @@ export default function Lustre2DStudy() {
             className="pill-btn"
             onClick={() => setLight((m) => (m === 'candle' ? 'day' : 'candle'))}
           >
-            {light === 'candle' ? 'Candlelight' : 'Daylight'}
+            {light === 'candle' ? 'Warm' : 'Natural Foil'}
           </button>
           <button
             type="button"
@@ -78,7 +78,7 @@ export default function Lustre2DStudy() {
               setReplayKey((k) => k + 1)
             }}
           >
-            Paint it
+            Preview Stroke
           </button>
         </div>
       </div>
@@ -131,7 +131,8 @@ export default function Lustre2DStudy() {
       </div>
 
       <div className="lustre-2d-footer">
-        <span>Move across the logo</span>
+        <span>2D Foil &amp; Geometry Study</span>
+        <span>Move cursor across sheet to preview grazing light</span>
       </div>
     </div>
   )

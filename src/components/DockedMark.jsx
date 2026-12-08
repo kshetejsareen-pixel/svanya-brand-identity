@@ -13,6 +13,7 @@ import { useMarkPresence } from './markPresence.js'
 export default function DockedMark({
   id,
   mode = 'full',
+  caption = '',
   handoff = false,
 }) {
   const orbitId = useId()
@@ -86,6 +87,11 @@ export default function DockedMark({
         </div>
       </div>
 
+      {caption && (
+        <div id={id ? `${id}-caption` : undefined} className="docked-mark-caption">
+          {caption}
+        </div>
+      )}
     </div>
   )
 }
