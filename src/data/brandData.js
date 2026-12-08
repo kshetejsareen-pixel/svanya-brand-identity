@@ -1,15 +1,15 @@
 export const CHAPTERS = [
   { id: 'opening', label: 'Home', full: 'The Opening' },
-  { id: 'naming', label: 'The Name', full: 'Pronunciation & Philosophy' },
-  { id: 'roots', label: 'The Roots', full: 'Coining · Hotel SVN Lake Palace' },
-  { id: 'context', label: 'Design Ethos', full: 'Design Ethos · Physical to Digital' },
+  { id: 'naming', label: 'The Name', full: 'Pronunciation, Philosophy & SVN' },
+  { id: 'ideology', label: 'Ideology', full: 'Studio Ideology · Physical to Digital' },
+  { id: 'context', label: 'Materials', full: 'Room to Touchpoint' },
   { id: 'purpose', label: 'Purpose', full: 'Purpose, Mission & Vision' },
   { id: 'positioning', label: 'Positioning', full: 'Market Position' },
   { id: 'mark', label: 'The Mark', full: 'The Open Mark' },
   { id: 'colour', label: 'Colour', full: 'Colour System' },
   { id: 'typography', label: 'Type', full: 'Typography' },
   { id: 'brand-world', label: 'Brand World', full: 'The Living Brand World' },
-  { id: 'close', label: 'Finale', full: 'Stewardship & Opening Night' },
+  { id: 'close', label: 'Close', full: 'Stewardship & Opening Night' },
 ];
 
 export const STRATEGY_PILLARS = [
@@ -18,33 +18,30 @@ export const STRATEGY_PILLARS = [
     key: 'purpose',
     num: '01',
     word: 'Purpose',
-    kicker: 'Why We Exist',
-    question: 'Why does this house need to exist?',
-    headline: 'Bring unseen dishes home to Vizianagaram.',
-    proof: 'Live-hearth reductions, coastal technique, and bold courses plated in the city for the very first time.',
-    coordinates: ['Unseen City Menu', '20-Year SVN Trust', 'Vizianagaram First'],
+    titleLead: 'Bring unseen craft',
+    titleEm: 'home.',
+    copy: 'Live-fire technique and modern Indian dishes plated in Vizianagaram for the very first time.',
+    anchor: 'Vizianagaram First · 20-Year SVN Trust',
   },
   {
     id: 'mission-pillar',
     key: 'mission',
     num: '02',
     word: 'Mission',
-    kicker: 'How We Serve Daily',
-    question: 'How do we earn every table, every night?',
-    headline: 'Fire every plate cleanly. Pour first-in-city craft.',
-    proof: 'Eighty-four covers paced smoothly around an open-fire kitchen, the city’s first craft cocktails, and unhurried floor service.',
-    coordinates: ['82–84 Calibrated Covers', 'Open-Fire Kitchen', 'First Craft Cocktails'],
+    titleLead: 'Tend every plate',
+    titleEm: 'and pour.',
+    copy: 'Eighty-four covers paced calmly around an open hearth, craft cocktails, and unhurried table care.',
+    anchor: '82–84 Covers · Open Fire & Bar',
   },
   {
     id: 'vision-pillar',
     key: 'vision',
     num: '03',
     word: 'Vision',
-    kicker: 'Where It Travels',
-    question: 'Where does Vizianagaram’s table travel next?',
-    headline: 'Turn one city’s first into coastal Andhra’s benchmark table.',
-    proof: 'Every brass line, collar, and print spec is locked to open Kakinada and Srikakulam without drift.',
-    coordinates: ['Vizianagaram Flagship', 'Kakinada & Srikakulam', 'System-Locked Standard'],
+    titleLead: 'Set the coastal',
+    titleEm: 'benchmark.',
+    copy: 'One locked visual and service standard built to open Kakinada and Srikakulam without drift.',
+    anchor: 'Flagship to Coastal Andhra',
   },
 ];
 
@@ -178,33 +175,6 @@ export const MARK_PARTS = [
       'Never substitute taglines or slogans.',
       'Drop below 120 px scale.',
     ],
-  },
-];
-
-export const ROOM_SURFACES = [
-  { img: './img/r-lobby.jpg', zoom: 2.35, focus: '8% 18%', tone: 'Black', hex: '#0B0B0B', room: 'Fluted Wall Panelling', note: 'Charcoal timber fluting and brushed brass inlays.' },
-  { img: './img/r-sculpt.jpg', tone: 'Gold', hex: '#C9A227', room: 'Patinated Brass', note: 'Sculptural centerpiece catching warm room light.' },
-  { img: './img/r-hall.jpg', tone: 'Bone', hex: '#ECE5D8', room: 'Limestone & Linen', note: 'Hand-trowelled plaster and soft table napery.' },
-  { img: './img/r-pdr.jpg', tone: 'Oxblood', hex: '#470204', room: 'Private Dining', note: 'Deep wine-red lacquered dining alcove.' },
-  { img: './img/r-brass.jpg', tone: 'Brass', hex: '#A8845A', room: 'Fretwork Screens', note: 'Pierced bronze-brass architectural dividers.' },
-  { img: './img/r-seat2.jpg', tone: 'Cognac', hex: '#8A5327', room: 'Saddle Leather', note: 'Hand-stitched cognac leather banquettes.' },
-];
-
-export const DESIGN_PHILOSOPHY_PILLARS = [
-  {
-    num: '01 · Client Brief',
-    title: 'Finished room architecture',
-    body: 'Svanya arrived with floor plans and 3D renders set — fluted timber, brass, limestone, and leather.',
-  },
-  {
-    num: '02 · Studio Ideology',
-    title: 'Physical to digital handshake',
-    body: 'Room and screen share the same weight, darkness, and restraint — never two separate brands.',
-  },
-  {
-    num: '03 · Touchpoint Flow',
-    title: 'One house everywhere',
-    body: 'Doorway flutes, banquettes, menus, collars, and screens speak one cohesive dialect.',
   },
 ];
 

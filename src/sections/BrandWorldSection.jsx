@@ -67,6 +67,8 @@ export default function BrandWorldSection({ onZoom }) {
   const [tileScale, setTileScale] = useState(0.85)
   const [strokeW, setStrokeW] = useState(1.2)
   const [loomMotion, setLoomMotion] = useState('sheen')
+  const [haloOn, setHaloOn] = useState(true)
+  const [drawKey, setDrawKey] = useState(0)
 
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
@@ -81,6 +83,8 @@ export default function BrandWorldSection({ onZoom }) {
     setTileScale(0.85)
     setStrokeW(1.2)
     setLoomMotion('sheen')
+    setHaloOn(true)
+    setDrawKey((k) => k + 1)
   }, [selectedId])
 
   // Raking candlelight specular glare over the Cinema Stage
@@ -183,8 +187,12 @@ export default function BrandWorldSection({ onZoom }) {
     (activeItem?.layout === 'pair' ? '50% 15%' : '50% 50%')
 
   const isLoomActive = Boolean(activeItem?.loomId && patMode === 'loom')
+  const isBlueprintStage = Boolean(
+    activeItem?.blueprintId && (activeVariant?.mode === 'cad' || !activeVariant)
+  )
   const isStageContain =
     isLoomActive ||
+    isBlueprintStage ||
     displayFit === 'contain' ||
     (activeItem?.layout === 'pair' && wardrobeCut !== 'both')
 
@@ -330,7 +338,7 @@ export default function BrandWorldSection({ onZoom }) {
     const vFinish = variant?.finish || item.finish
     const vNote = variant?.desc || variant?.note || item.note
     onZoom({
-      img: variant?.src || item.src,
+      img: variant?.zoomSrc || variant?.src || item.src,
       videoSrc: item.videoSrc,
       title: `${item.tag} · ${item.title}${vTitle ? ` — ${vTitle}` : ''}`,
       note: `${vFinish} — ${vNote}`,
@@ -343,6 +351,13 @@ export default function BrandWorldSection({ onZoom }) {
       return (
         <span className="bw-reel-badge">
           <i className="bw-reel-dot" /> Live SVG Loom
+        </span>
+      )
+    }
+    if (isBlueprintStage) {
+      return (
+        <span className="bw-reel-badge">
+          <i className="bw-reel-dot" /> Live CAD Elevation
         </span>
       )
     }
@@ -382,6 +397,7 @@ export default function BrandWorldSection({ onZoom }) {
         className="bw-scrub-marquee"
         items={[
           'Table & Service',
+          'Signage & Façade',
           'Brigade Wardrobe',
           'Food & Beverage Books',
           'Stationery & Foil',
@@ -518,7 +534,7 @@ export default function BrandWorldSection({ onZoom }) {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter foil, coaster, collar, menu..."
+                  placeholder="Filter foil, facade, coaster, collar, menu..."
                   aria-label="Filter Brand World works"
                 />
                 {searchQuery && (
@@ -625,11 +641,17 @@ export default function BrandWorldSection({ onZoom }) {
                       data-cursor={
                         isLoomActive
                           ? 'Jali'
-                          : activeItem.type === 'video'
-                            ? 'Reel'
-                            : 'Expand'
+                          : isBlueprintStage
+                            ? 'Halo LED'
+                            : activeItem.type === 'video'
+                              ? 'Reel'
+                              : 'Expand'
                       }
                       onClick={() => {
+                        if (isBlueprintStage) {
+                          setHaloOn((v) => !v)
+                          return
+                        }
                         if (!isLoomActive) {
                           openModalForItem(activeItem, {
                             variant: activeVariant,
@@ -789,6 +811,211 @@ export default function BrandWorldSection({ onZoom }) {
                                 />
                               </div>
                             )
+                          ) : isBlueprintStage ? (
+                            <div className="bw-stage-blueprint-wrap">
+                              <div className="blueprint-frame">
+                                <svg
+                                  key={drawKey}
+                                  viewBox="0 0 2000 956"
+                                  aria-label="Entrance elevation drawing"
+                                >
+                                  <defs>
+                                    <pattern
+                                      id={`bw-bp-flute-${uid}`}
+                                      width="12"
+                                      height="10"
+                                      patternUnits="userSpaceOnUse"
+                                    >
+                                      <path
+                                        d="M6 0V10"
+                                        stroke="rgba(212, 175, 55,.16)"
+                                        strokeWidth="1"
+                                      />
+                                    </pattern>
+                                  </defs>
+                                  <rect
+                                    x="92"
+                                    y="183"
+                                    width="1866"
+                                    height="674"
+                                    fill={`url(#bw-bp-flute-${uid})`}
+                                  />
+                                  <g
+                                    fill="none"
+                                    stroke="#D4AF37"
+                                    strokeWidth="1.4"
+                                    vectorEffect="non-scaling-stroke"
+                                  >
+                                    <motion.rect
+                                      x="92"
+                                      y="42"
+                                      width="1866"
+                                      height="833"
+                                      initial={
+                                        reduce
+                                          ? false
+                                          : { pathLength: 0, opacity: 0.25 }
+                                      }
+                                      animate={{ pathLength: 1, opacity: 1 }}
+                                      transition={{
+                                        duration: 1.4,
+                                        ease: LUX_EASE,
+                                      }}
+                                    />
+                                    <motion.path
+                                      d="M92 78H1958M92 183H1958M92 857H484M1006 857H1958"
+                                      initial={
+                                        reduce
+                                          ? false
+                                          : { pathLength: 0, opacity: 0.25 }
+                                      }
+                                      animate={{ pathLength: 1, opacity: 1 }}
+                                      transition={{
+                                        duration: 1.6,
+                                        delay: 0.15,
+                                        ease: LUX_EASE,
+                                      }}
+                                    />
+                                    <path
+                                      d="M92 187H1958"
+                                      stroke="#E3C46A"
+                                      strokeOpacity=".5"
+                                    />
+                                    <rect
+                                      x="484"
+                                      y="259"
+                                      width="522"
+                                      height="616"
+                                      fill="#0B0B0B"
+                                    />
+                                    <motion.path
+                                      d="M484 295H1006M546 295V875M553 295V875M580 295V875M908 295V875M935 295V875M942 295V875"
+                                      initial={
+                                        reduce
+                                          ? false
+                                          : { pathLength: 0, opacity: 0.25 }
+                                      }
+                                      animate={{ pathLength: 1, opacity: 1 }}
+                                      transition={{
+                                        duration: 1.6,
+                                        delay: 0.3,
+                                        ease: LUX_EASE,
+                                      }}
+                                    />
+                                    <rect
+                                      x="610"
+                                      y="320"
+                                      width="272"
+                                      height="545"
+                                      strokeOpacity=".45"
+                                    />
+                                    <motion.path
+                                      d="M665 770V430A42 42 0 0 1 713 385A34 34 0 0 1 779 385A42 42 0 0 1 827 430V770A42 42 0 0 1 779 815A34 34 0 0 1 713 815A42 42 0 0 1 665 770Z"
+                                      strokeWidth="8"
+                                      strokeOpacity=".28"
+                                      initial={
+                                        reduce
+                                          ? false
+                                          : { pathLength: 0, opacity: 0.2 }
+                                      }
+                                      animate={{
+                                        pathLength: 1,
+                                        opacity: 0.28,
+                                      }}
+                                      transition={{
+                                        duration: 1.8,
+                                        delay: 0.45,
+                                        ease: LUX_EASE,
+                                      }}
+                                    />
+                                    <path d="M746 330V860M610 590H880" />
+                                    <circle
+                                      cx="746"
+                                      cy="590"
+                                      r="20"
+                                      fill="#0B0B0B"
+                                    />
+                                    <rect
+                                      x="507"
+                                      y="513"
+                                      width="15"
+                                      height="147"
+                                    />
+                                    <rect
+                                      x="967"
+                                      y="513"
+                                      width="15"
+                                      height="147"
+                                    />
+                                  </g>
+                                  <g
+                                    fill="none"
+                                    stroke="rgba(236,229,216,.45)"
+                                    strokeWidth="1"
+                                    vectorEffect="non-scaling-stroke"
+                                  >
+                                    <path d="M92 360H484M1006 360H1150M1402 360H1958M1006 440H1150M1150 290H1402M585 908H905M40 42V875M78 183V875M1792 78V183M1438 316V568M1474 316V875M1138 568V875" />
+                                    <path
+                                      d="M0 875H2000"
+                                      stroke="rgba(236,229,216,.6)"
+                                    />
+                                  </g>
+                                  <g
+                                    style={{
+                                      fontFamily: 'var(--sans)',
+                                      fontSize: 15,
+                                      fill: 'rgba(236,229,216,0.75)',
+                                      letterSpacing: '0.06em',
+                                    }}
+                                  >
+                                    <text x="288" y="348" textAnchor="middle">
+                                      5'-5"
+                                    </text>
+                                    <text x="1680" y="348" textAnchor="middle">
+                                      13'-2"
+                                    </text>
+                                    <text x="1078" y="428" textAnchor="middle">
+                                      2'-0"
+                                    </text>
+                                    <text x="1276" y="278" textAnchor="middle">
+                                      3'-6"
+                                    </text>
+                                    <text x="745" y="935" textAnchor="middle">
+                                      4'-6" leaf
+                                    </text>
+                                    <text
+                                      x="30"
+                                      y="470"
+                                      textAnchor="middle"
+                                      transform="rotate(-90 30 470)"
+                                    >
+                                      11'-0"
+                                    </text>
+                                    <text
+                                      x="1428"
+                                      y="442"
+                                      textAnchor="middle"
+                                      transform="rotate(-90 1428 442)"
+                                    >
+                                      3'-6"
+                                    </text>
+                                    <text
+                                      x="1490"
+                                      y="640"
+                                      textAnchor="middle"
+                                      transform="rotate(-90 1490 640)"
+                                    >
+                                      7'-9" AFF
+                                    </text>
+                                  </g>
+                                </svg>
+                                <div
+                                  className={`blueprint-logo-mount ${haloOn ? 'halo-on' : ''}`}
+                                >
+                                  <div className="mask-el m-lockup lus-surface" />
+                                </div>
+                              </div>
+                            </div>
                           ) : activeItem.type === 'video' &&
                             activeItem.videoSrc ? (
                             <video
@@ -901,8 +1128,10 @@ export default function BrandWorldSection({ onZoom }) {
 
                       {/* Inline Contextual Dossier Inspector */}
                       {(activeItem.loomId ||
+                        activeItem.blueprintId ||
                         activeVariants ||
                         activeItem.layout === 'pair' ||
+                        activeItem.specs?.length ||
                         activeItem.rules?.length) && (
                         <div className="bw-dossier-inspector">
                           {activeItem.loomId ? (
@@ -1052,7 +1281,12 @@ export default function BrandWorldSection({ onZoom }) {
                                       role="tab"
                                       aria-selected={isOn}
                                       className={`chip-tab ${isOn ? 'on' : ''}`}
-                                      onClick={() => setVariantIdx(idx)}
+                                      onClick={() => {
+                                        setVariantIdx(idx)
+                                        if (v.mode === 'cad') {
+                                          setDrawKey((k) => k + 1)
+                                        }
+                                      }}
                                     >
                                       {isOn && (
                                         <motion.span
@@ -1069,6 +1303,24 @@ export default function BrandWorldSection({ onZoom }) {
                                   )
                                 })}
                               </div>
+                              {isBlueprintStage && (
+                                <div className="bw-facade-controls">
+                                  <button
+                                    type="button"
+                                    className={`pill-btn ${haloOn ? 'primary' : ''}`}
+                                    onClick={() => setHaloOn((v) => !v)}
+                                  >
+                                    Halo: {haloOn ? 'ON' : 'OFF'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="pill-btn"
+                                    onClick={() => setDrawKey((k) => k + 1)}
+                                  >
+                                    Redraw Blueprint
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           ) : null}
 
@@ -1107,7 +1359,16 @@ export default function BrandWorldSection({ onZoom }) {
                             </div>
                           )}
 
-                          {activeItem.rules?.length > 0 && (
+                          {activeItem.specs?.length > 0 ? (
+                            <ul className="bw-facade-specs">
+                              {activeItem.specs.map((spec, sIdx) => (
+                                <li key={sIdx}>
+                                  <span>{spec.label}</span>
+                                  <strong>{spec.value}</strong>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : activeItem.rules?.length > 0 ? (
                             <ul className="bw-rules-list">
                               {activeItem.rules.slice(0, 4).map((rule, rIdx) => (
                                 <li key={rIdx}>
@@ -1116,7 +1377,7 @@ export default function BrandWorldSection({ onZoom }) {
                                 </li>
                               ))}
                             </ul>
-                          )}
+                          ) : null}
                         </div>
                       )}
 
@@ -1250,6 +1511,9 @@ export default function BrandWorldSection({ onZoom }) {
                               {item.loomId && (
                                 <span className="bw-mini-loom">SVG Loom</span>
                               )}
+                              {item.blueprintId && (
+                                <span className="bw-mini-loom">CAD Spec</span>
+                              )}
                             </div>
                             <div className="bw-filmstrip-meta">
                               <span>{item.tag}</span>
@@ -1306,11 +1570,13 @@ export default function BrandWorldSection({ onZoom }) {
                         ? 'MP4'
                         : item.loomId
                           ? 'SVG'
-                          : hasVariants && item.variants.length > 1
-                            ? `${item.variants.length} Routes`
-                            : item.layout === 'pair'
-                              ? 'Paired'
-                              : null
+                          : item.blueprintId
+                            ? 'CAD'
+                            : hasVariants && item.variants.length > 1
+                              ? `${item.variants.length} Routes`
+                              : item.layout === 'pair'
+                                ? 'Paired'
+                                : null
 
                     return (
                       <motion.article

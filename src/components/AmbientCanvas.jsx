@@ -17,14 +17,14 @@ const TEXT_SELECTOR =
 
 const MOOD_BASE_RGB = [
   [194, 204, 218], // Cold Obsidian
-  [212, 118, 108], // Hearth Crimson
+  [172, 194, 178], // Forest Sage-Silver
   [212, 152, 86], // Smoked Cognac
   [212, 175, 55], // Dark Gold
   [206, 126, 58], // Midnight Ember
 ]
 const MOOD_BRIGHT_RGB = [
   [236, 240, 248],
-  [252, 206, 178],
+  [226, 238, 224],
   [248, 214, 162],
   [255, 243, 196],
   [245, 196, 138],

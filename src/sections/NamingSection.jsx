@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
-import { CornerJaliAura } from '../components/PatternSystem.jsx'
-import { FilmChapterEnvelope, GoldHairline, LUX_EASE, REVEAL_VIEWPORT, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { GoldHairline, LUX_EASE, REVEAL_VIEWPORT } from '../components/MotionPrimitives.jsx'
 
 const LETTERS = [
   { char: 'S', label: 'S', svn: true, svnIndex: 0 },
@@ -45,31 +44,13 @@ const PHILOSOPHY_PILLARS = [
   },
 ]
 
-const COINING_PILLARS = [
-  {
-    num: '01 · Unwritten Word',
-    title: 'Zero borrowed baggage',
-    body: 'Coined clean from scratch — no dictionary clichés, no borrowed kitchen tropes.',
-  },
-  {
-    num: '02 · Parent House Spine',
-    title: 'Initials S, V & N carried verbatim',
-    body: 'The letters S, V, and N lock twenty years of Vizianagaram trust into the name.',
-  },
-  {
-    num: '03 · Earned Nightly',
-    title: 'Meaning proved at the table',
-    body: 'A blank word by design — given weight each night through fire, craft, and returning guests.',
-  },
-]
-
 function SvnPulse({ reduce }) {
   const [pulsePhase, setPulsePhase] = useState(0)
   const [inView, setInView] = useState(false)
   const wrapRef = useRef(null)
 
   useEffect(() => {
-    const target = document.getElementById('roots') || wrapRef.current
+    const target = wrapRef.current
     if (!target) return
     const io = new IntersectionObserver(
       (entries) => {
@@ -93,21 +74,8 @@ function SvnPulse({ reduce }) {
 
   return (
     <div ref={wrapRef} className="svn-pulse">
-      <div className="svn-open-head">
+      <div className="svn-open-head is-centered">
         <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace</span>
-        <div className="svn-legend-row">
-          {['S', 'V', 'N'].map((ltr, idx) => {
-            const active = reduce || pulsePhase === idx
-            return (
-              <span key={ltr} className={`svn-dot-pill ${active ? 'on' : ''}`}>
-                {ltr}
-              </span>
-            )
-          })}
-          <span className="svn-legend-copy">
-            Initials carried verbatim inside <em>Svanya</em>
-          </span>
-        </div>
       </div>
 
       <div className="svn-word-stage" aria-label="Svanya carrying S, V, and N verbatim">
@@ -142,18 +110,12 @@ function SvnPulse({ reduce }) {
 export default function NamingSection({ onNext }) {
   const reduce = useReducedMotion()
 
-  const goRoots = () => {
-    const el = document.getElementById('roots')
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
-    <>
-      {/* =========================================================
-          SCENE 02 — PRONUNCIATION & PHILOSOPHY:
-          Big Central Logo -> Dictionary Pronunciation -> Soignee Philosophy
-         ========================================================= */}
-      <section id="naming" className="chapter-section stage-act naming-lexicon-act">
+    /* =========================================================
+        SCENE 02 — PRONUNCIATION & PHILOSOPHY:
+        Big Central Logo -> Dictionary Pronunciation -> Soignee Philosophy
+       ========================================================= */
+    <section id="naming" className="chapter-section stage-act naming-lexicon-act">
         <div className="naming-forest-band" aria-hidden="true" />
         <div className="chapter-inner naming-stage-inner">
           {/* Crest Centered at Top */}
@@ -268,119 +230,31 @@ export default function NamingSection({ onNext }) {
             </div>
           </div>
 
-          {/* Beat 4: Guided Hand-off Cue into Scene 03 (Coining & Hotel SVN Roots) */}
-          <motion.div
-            className="stage-next-row"
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
-          >
-            <button type="button" className="stage-sun-next" onClick={goRoots} data-cursor="Coining">
-              <span className="stage-cue-pin" />
-              <span>Follow to Coining &amp; Hotel SVN Roots ↓</span>
-            </button>
-          </motion.div>
-        </div>
-      </section>
+          <GoldHairline ornament delay={0.18} style={{ margin: '44px 0 34px' }} />
 
-      {/* =========================================================
-          SCENE 03 — COINING & ROOTS: Why Coined + Hotel SVN Lake Palace
-         ========================================================= */}
-      <section id="roots" className="chapter-section stage-act roots-stage-section">
-        <div className="roots-antique-band" aria-hidden="true" />
-        <CornerJaliAura pattern="p01" corner="tr" />
-        <FilmChapterEnvelope className="chapter-inner">
-          {/* Beat 1: Headline + Coining Rationale */}
-          <div className="roots-header-band">
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.72, ease: LUX_EASE }}
-            >
-              <ChapterCrest label="Coining & Origin · Hotel SVN Lake Palace" />
-              <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 70px)' }} data-ribbon-target="">
-                Coined from scratch for <em className="gold-word">Hotel SVN Lake Palace</em>.
-              </SplitLineReveal>
-            </motion.div>
-
-            <motion.p
-              className="lead-copy"
-              style={{ marginTop: 18, maxWidth: '46em' }}
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.72, delay: 0.16, ease: LUX_EASE }}
-            >
-              Its sound echoes <em>soignée</em>; its spelling belongs solely to <b>Hotel SVN Lake Palace</b> — carrying{' '}
-              <b>S</b>, <b>V</b>, and <b>N</b> verbatim inside the name.
-            </motion.p>
-          </div>
-
-          <GoldHairline ornament delay={0.2} style={{ margin: '36px 0 10px' }} />
-
-          {/* Beat 2: Three-Column Coining Architecture Ledger */}
-          <div className="editorial-ledger-3">
-            {COINING_PILLARS.map((item, idx) => (
-              <motion.article
-                key={item.num}
-                className="ledger-col"
-                initial={reduce ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={REVEAL_VIEWPORT}
-                transition={{ duration: 0.68, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
-              >
-                <span className="eyebrow" style={{ marginBottom: 10 }}>{item.num}</span>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </motion.article>
-            ))}
-          </div>
-
-          {/* Beat 3: Full-Stage Monumental S·V·N Sequence */}
-          <motion.div
-            className="naming-svn-open-band"
-            style={{ marginTop: 34 }}
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.78, delay: 0.22, ease: LUX_EASE }}
-          >
+          <div className="naming-svn-open-band is-centered">
             <SvnPulse reduce={reduce} />
-          </motion.div>
+            <p className="lead-copy" style={{ margin: '18px auto 0', maxWidth: '40em', textAlign: 'center' }}>
+              From Hotel SVN Lake Palace comes an unwritten word — proved nightly at the table.
+            </p>
+          </div>
 
-          {/* Beat 4: Quiet Kitchen Promise Takeaway */}
-          <motion.div
-            className="promise-open-quote"
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.75, delay: 0.32, ease: LUX_EASE }}
-          >
-            <blockquote>
-              From Hotel SVN Lake Palace comes an unwritten word — made real only by a{' '}
-              <em>promise this kitchen keeps, night after night.</em>
-            </blockquote>
-          </motion.div>
-
-          {/* Beat 5: Guided Hand-off Cue into Scene 04 (Design Philosophy & Space) */}
+          {/* Guided Hand-off Cue into Scene 03 (Studio Ideology) */}
           {onNext && (
             <motion.div
               className="stage-next-row"
               initial={reduce ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.65, delay: 0.4, ease: LUX_EASE }}
+              transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
             >
-              <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
+              <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Ideology">
                 <span className="stage-cue-pin" />
-                <span>Follow to Design Ethos &amp; Space ↓</span>
+                <span>Follow to Studio Ideology ↓</span>
               </button>
             </motion.div>
           )}
-        </FilmChapterEnvelope>
+        </div>
       </section>
-    </>
   )
 }

@@ -12,6 +12,12 @@ export const BRAND_WORLD_CATEGORIES = [
     desc: 'Halo mats, brass napkin rings, arc coasters, butter paper, bill jackets, salvers, and tents.',
   },
   {
+    id: 'facade',
+    label: 'Signage & Façade',
+    subtitle: 'Architectural Elevation & Doorway Spec',
+    desc: 'Doorway CAD elevation, 3–5 mm gold PVD steel stand-off, and warm 3000K halo specifications.',
+  },
+  {
     id: 'wardrobe',
     label: 'Wardrobe',
     subtitle: 'FOH & BOH Brigade Lookbook',
@@ -148,6 +154,52 @@ export const BRAND_WORLD_ITEMS = [
     variants: [
       { code: 'A', label: "Chef's Tasting Tent", desc: 'Single-table tasting placard in matte black and gold.', src: './world/tbl-tent-a.jpg' },
       { code: 'B', label: 'Black & Forest Reserve Pair', desc: 'Reserved and seasonal table markers across black and forest stock.', src: './world/tbl-tent-b.jpg' },
+    ],
+  },
+
+  // ================= 02 · SIGNAGE & FAÇADE (1) =================
+  {
+    id: 'facade-entrance-wall',
+    category: 'facade',
+    blueprintId: 'entrance-wall',
+    tag: 'Architectural Façade',
+    title: 'The Entrance Wall — Doorway Elevation',
+    finish: '3–5 mm Gold PVD Steel · 30–40 mm Stand-Off · Warm Halo LED',
+    note: 'Mounted 2\'-0" right of the fluted doorway frame at 6\'-0" AFF — solid PVD steel backlit along dark fluted timber.',
+    src: './img/r-door.jpg',
+    type: 'blueprint',
+    variants: [
+      {
+        code: 'CAD',
+        label: 'Interactive CAD',
+        desc: 'Live doorway CAD elevation with interactive warm LED halo toggle and redraw pass.',
+        zoomSrc: './img/s-elev.jpg',
+        mode: 'cad',
+      },
+      {
+        code: 'Sheet',
+        label: 'Dimension Sheet',
+        desc: 'Scaled architectural drawing (3\'-6" × 3\'-6" centred at 6\'-0" AFF, 2\'-0" right of door frame).',
+        src: './img/s-elev.jpg',
+        fit: 'contain',
+        mode: 'sheet',
+      },
+      {
+        code: 'Room',
+        label: 'Doorway Render',
+        desc: 'Entrance vestibule sightline with pierced brass screens and doorway axis.',
+        src: './img/r-door.jpg',
+        fit: 'cover',
+        mode: 'room',
+      },
+    ],
+    specs: [
+      { label: 'Material', value: 'Gold PVD steel' },
+      { label: 'Cut', value: '3–5 mm cut-out letters & arc' },
+      { label: 'Lighting', value: 'Halo-lit, warm 3000K LED' },
+      { label: 'Stand-off', value: '30–40 mm from fluted wall' },
+      { label: 'Position', value: '2\'-0" right of door frame' },
+      { label: 'Scale', value: '3\'-6" × 3\'-6" centred at 6\'-0" AFF' },
     ],
   },
 
@@ -350,7 +402,7 @@ export const BRAND_WORLD_ITEMS = [
     category: 'menus',
     tag: 'Food Book · Opener',
     title: 'Food Book — Biryani Opener',
-    finish: 'Hairline Rules · Dedicated Finale',
+    finish: 'Hairline Rules · Rice & Dum Course',
     note: 'Heirloom rice and dum cookery set in calm, unhurried type.',
     src: './world/menu-food-14.jpg',
     type: 'image',

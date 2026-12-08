@@ -41,9 +41,7 @@ export default function DesignerInterlude({
   })
 
   const stageOpacity = useTransform(scrollYProgress, [0, 0.14, 0.66, 0.96], [0.45, 1, 1, 0.38])
-  const stageScale = useTransform(scrollYProgress, [0, 0.14, 0.66, 0.96], [0.985, 1, 1, 0.976])
   const veilY = useTransform(scrollYProgress, [0, 1], [-24, 24])
-  const friezeY = useTransform(scrollYProgress, [0, 1], [-14, 14])
   const diamondRotate = useTransform(scrollYProgress, [0.15, 0.42, 0.58, 0.85], [-28, 0, 24, 52])
   const diamondScale = useTransform(scrollYProgress, [0.15, 0.42, 0.58, 0.85], [0.86, 1.06, 1, 0.94])
   const headlineY = useTransform(scrollYProgress, [0.18, 0.42, 0.58, 0.88], [14, 0, 0, -10])
@@ -56,14 +54,12 @@ export default function DesignerInterlude({
         <motion.div className="designer-interlude-veil" style={activePin ? { y: veilY } : undefined} />
       </div>
 
-      <div className="designer-interlude-stage">
-        <motion.div className="designer-interlude-frieze-wrap" style={activePin ? { y: friezeY } : undefined}>
-          <PatternFrieze pattern={frieze} className="designer-interlude-frieze" />
-        </motion.div>
+      <PatternFrieze pattern={frieze} className="designer-interlude-frieze" />
 
+      <div className="designer-interlude-stage">
         <motion.div
           className="designer-interlude-inner"
-          style={activePin ? { opacity: stageOpacity, scale: stageScale } : undefined}
+          style={activePin ? { opacity: stageOpacity } : undefined}
         >
           <Cue delay={0.04} y={14}>
             <div className="designer-interlude-kicker">

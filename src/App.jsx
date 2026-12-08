@@ -11,6 +11,7 @@ import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
 import HeroSection from './sections/HeroSection.jsx'
 import NamingSection from './sections/NamingSection.jsx'
+import IdeologySection from './sections/IdeologySection.jsx'
 import ContextSection from './sections/ContextSection.jsx'
 import PurposeSection from './sections/PurposeSection.jsx'
 import PositioningSection from './sections/PositioningSection.jsx'
@@ -47,42 +48,8 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
       <HeroToNamingBridge />
       <main className="page-shell">
         <HeroSection onEnter={goNaming} />
-        <NamingSection onNext={goInterludeHandshake} />
-        <DesignerInterlude
-          id="interlude-handshake"
-          indexLabel="Studio Ideology · Physical to Digital"
-          headline={
-            <>
-              Svanya arrived with finished floor plans and{' '}
-              <span className="gold-word is-upright">3D room renders already in hand.</span>
-            </>
-          }
-          body={
-            <>
-              Physical rooms and digital screens must shake hands cleanly. Every colour, texture,
-              and line flows straight from the space itself.
-            </>
-          }
-          axioms={[
-            {
-              num: '01 · Room First',
-              copy: 'Every tone and pattern is drawn from 3D renders — never invented for a slide deck.',
-            },
-            {
-              num: '02 · One Light',
-              copy: 'The glow behind fluted steel obeys the same restraint as light on screen.',
-            },
-            {
-              num: '03 · One Dialect',
-              copy: 'Signage, coasters, brigade collars, and menus speak one cohesive visual language.',
-            },
-          ]}
-          pullQuote="The guest never sees where architecture ends and graphics begin."
-          nextLabel="Enter the Room & Materials ↓"
-          onNext={goContext}
-          tone="obsidian"
-          frieze="p01"
-        />
+        <NamingSection onNext={goIdeology} />
+        <IdeologySection onNext={goContext} />
         <ContextSection onNext={goPurpose} />
         <PurposeSection onNext={goInterludeVanguard} />
         <DesignerInterlude
@@ -166,7 +133,7 @@ const PageContent = memo(function PageContent({ onToast, onZoom }) {
   )
 })
 const goNaming = () => scrollTo('naming')
-const goInterludeHandshake = () => scrollTo('interlude-handshake')
+const goIdeology = () => scrollTo('ideology')
 const goContext = () => scrollTo('context')
 const goPurpose = () => scrollTo('purpose')
 const goInterludeVanguard = () => scrollTo('interlude-vanguard')
