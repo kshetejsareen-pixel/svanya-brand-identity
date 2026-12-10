@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import PaintArc, { STROKE_DURATION } from '../components/PaintArc.jsx'
 import { useFoilSync, useOrbitSync } from '../components/foilSync.js'
+import { onStableResize } from '../components/viewport.js'
 
 const HERO_EASE = [0.32, 0.72, 0, 1]
 
@@ -89,11 +90,11 @@ function useGlowHoles(glowRef, replayKey) {
     const t1 = setTimeout(update, 1200)
     const t2 = setTimeout(update, SETTLED)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(update)
-    window.addEventListener('resize', update)
+    const offResize = onStableResize(update)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
-      window.removeEventListener('resize', update)
+      offResize()
     }
   }, [glowRef, replayKey])
 

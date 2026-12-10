@@ -9,7 +9,7 @@ import {
 } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
-import { GoldHairline, LUX_EASE, RevealCard } from '../components/MotionPrimitives.jsx'
+import { GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
 
 const MARK_CHAPTERS = [
@@ -22,36 +22,6 @@ const MARK_FORMS = [
   { id: 'lockup', label: 'Seal' },
   { id: 'arc', label: 'Arc' },
   { id: 'word', label: 'Wordmark' },
-]
-
-const GROUND_PLATES = [
-  {
-    id: 'black',
-    ground: 'Jet Black',
-    hex: '#000000',
-    form: 'Primary Seal',
-    maskClass: 'm-lockup',
-    boxStyle: { width: 168, aspectRatio: '1020 / 1007' },
-    caption: 'Menus, entrance steel & black cotton · 25 mm minimum',
-  },
-  {
-    id: 'forest',
-    ground: 'Forest Green',
-    hex: '#0B2E20',
-    form: 'Open Arc',
-    maskClass: 'm-mark',
-    boxStyle: { width: 168, aspectRatio: '1020 / 1007' },
-    caption: 'Food book covers & dining dividers · 25 mm minimum',
-  },
-  {
-    id: 'burgundy',
-    ground: 'Burgundy',
-    hex: '#390517',
-    form: 'Wordmark Lockup',
-    maskClass: 'm-word',
-    boxStyle: { width: '82%', maxWidth: 236, aspectRatio: '1280 / 477' },
-    caption: 'Beverage covers & private dining seals · 30 mm minimum',
-  },
 ]
 
 // Coordinates inside 580 x 572 centered viewBox (-290..290, -286..286)
@@ -84,13 +54,13 @@ export default function MarkSection({ onNext }) {
   })
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 26,
-    mass: 0.34,
+    stiffness: 88,
+    damping: 22,
+    mass: 0.36,
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {
-    const next = v < 0.35 ? 0 : v < 0.72 ? 1 : 2
+    const next = v < 0.34 ? 0 : v < 0.70 ? 1 : 2
     setActiveChapter((prev) => (prev === next ? prev : next))
   })
 
@@ -114,39 +84,36 @@ export default function MarkSection({ onNext }) {
     e.currentTarget.style.setProperty('--my', `${y}%`)
   }
 
+  // Three distinct GPU-composited background moods cross-fading across I -> II -> III
+  // I: Forest Green + Black | II: Burgundy + Black | III: Antique Bronze + Jet Black
+  const bg1Op = useTransform(smoothProgress, [0, 0.24, 0.44, 1], [1, 1, 0, 0])
+  const bg2Op = useTransform(smoothProgress, [0.22, 0.40, 0.60, 0.78, 1], [0, 1, 1, 0, 0])
+  const bg3Op = useTransform(smoothProgress, [0.58, 0.76, 1], [0, 1, 1])
+
   // Right column three movements (Chapter I visible immediately at progress = 0)
-  const ch1Op = useTransform(smoothProgress, [0, 0.25, 0.36], [1, 1, 0])
-  const ch1Y = useTransform(smoothProgress, [0, 0.25, 0.36], [0, 0, -24])
+  const ch1Op = useTransform(smoothProgress, [0, 0.24, 0.36], [1, 1, 0])
+  const ch1Y = useTransform(smoothProgress, [0, 0.24, 0.36], [0, 0, -20])
 
-  const ch2Op = useTransform(smoothProgress, [0.3, 0.4, 0.64, 0.74], [0, 1, 1, 0])
-  const ch2Y = useTransform(smoothProgress, [0.3, 0.4, 0.64, 0.74], [24, 0, 0, -24])
+  const ch2Op = useTransform(smoothProgress, [0.28, 0.40, 0.60, 0.72], [0, 1, 1, 0])
+  const ch2Y = useTransform(smoothProgress, [0.28, 0.40, 0.60, 0.72], [20, 0, 0, -20])
 
-  const ch3Op = useTransform(smoothProgress, [0.68, 0.78, 1], [0, 1, 1])
-  const ch3Y = useTransform(smoothProgress, [0.68, 0.78, 1], [24, 0, 0])
+  const ch3Op = useTransform(smoothProgress, [0.66, 0.78, 1], [0, 1, 1])
+  const ch3Y = useTransform(smoothProgress, [0.66, 0.78, 1], [20, 0, 0])
 
-  // Camera pull-back & engraved construction lines over the SAME consolidated mark
-  const plateScale = useTransform(smoothProgress, [0, 0.62, 0.84, 1], [1.56, 1.52, 1, 1])
-  const raysOp = useTransform(smoothProgress, [0, 0.28, 0.42, 0.7, 0.85], [0.85, 0.85, 0.16, 0.22, 0.9])
-  const marginLinesOp = useTransform(smoothProgress, [0.66, 0.82, 1], [0, 1, 1])
+  // Smooth continuous pull-back from generous hero brushstroke into spacious x = 1/2 quiet margin
+  const plateScale = useTransform(smoothProgress, [0, 0.34, 0.68, 0.88, 1], [1.46, 1.32, 1.18, 1, 1])
+  const raysOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.62, 0.82, 1], [0.85, 0.85, 0.16, 0.18, 0.88, 0.88])
+  const marginLinesOp = useTransform(smoothProgress, [0.64, 0.82, 1], [0, 1, 1])
 
-  // Base scroll-driven layer opacities (overridden smoothly on hover/tap of any stroke)
+  const scrollArcOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.60, 0.78, 1], [1, 1, 0.44, 0.44, 1, 1])
+  const scrollWordOp = useTransform(smoothProgress, [0, 0.22, 0.42, 1], [0.34, 0.34, 1, 1])
+  const scrollDescOp = useTransform(smoothProgress, [0, 0.22, 0.42, 1], [0.28, 0.28, 1, 1])
+
+  // Hover isolation multiplier on individual anatomical callouts (0 React work during scroll)
   const hoveredPart = hoveredPartId ? MARK_PARTS.find((p) => p.id === hoveredPartId) : null
-
-  const chapterArcOp = hoveredPart
-    ? hoveredPart.maskFilter[0]
-    : activeChapter === 1
-      ? 0.42
-      : 1
-  const chapterWordOp = hoveredPart
-    ? hoveredPart.maskFilter[1]
-    : activeChapter === 0
-      ? 0.34
-      : 1
-  const chapterDescOp = hoveredPart
-    ? hoveredPart.maskFilter[2]
-    : activeChapter === 0
-      ? 0.3
-      : 1
+  const hoverArcOp = hoveredPart ? hoveredPart.maskFilter[0] : 1
+  const hoverWordOp = hoveredPart ? hoveredPart.maskFilter[1] : 1
+  const hoverDescOp = hoveredPart ? hoveredPart.maskFilter[2] : 1
 
   const arcParts = MARK_PARTS.slice(0, 2) // 01 The Arc, 02 The Opening
   const typeParts = MARK_PARTS.slice(2, 4) // 03 The Wordmark, 04 The Descriptor
@@ -331,32 +298,47 @@ export default function MarkSection({ onNext }) {
                 <>
                   <motion.div
                     className="pa-layer"
-                    animate={{ opacity: form === 'arc' ? 1 : chapterArcOp }}
-                    transition={{ duration: 0.38, ease: LUX_EASE }}
+                    style={staticLayout || form === 'arc' ? undefined : { opacity: scrollArcOp }}
                   >
-                    <PaintArc
-                      delay={0.08}
-                      replayKey={replayKey}
-                      still={!strokeArmed}
-                      foilStatic
-                    />
+                    <motion.div
+                      className="pa-layer"
+                      animate={{ opacity: form === 'arc' ? 1 : hoverArcOp }}
+                      transition={{ duration: 0.28, ease: LUX_EASE }}
+                    >
+                      <PaintArc
+                        delay={0.08}
+                        replayKey={replayKey}
+                        still={!strokeArmed}
+                        foilStatic
+                      />
+                    </motion.div>
                   </motion.div>
 
                   {form === 'lockup' && (
                     <>
                       <motion.div
                         className="pa-inner-fit"
-                        animate={{ opacity: chapterWordOp }}
-                        transition={{ duration: 0.38, ease: LUX_EASE }}
+                        style={staticLayout ? undefined : { opacity: scrollWordOp }}
                       >
-                        <div className="mask-el m-wname lus-surface foil-static" />
+                        <motion.div
+                          className="pa-layer"
+                          animate={{ opacity: hoverWordOp }}
+                          transition={{ duration: 0.28, ease: LUX_EASE }}
+                        >
+                          <div className="mask-el m-wname lus-surface foil-static" />
+                        </motion.div>
                       </motion.div>
                       <motion.div
                         className="pa-inner-fit"
-                        animate={{ opacity: chapterDescOp }}
-                        transition={{ duration: 0.38, ease: LUX_EASE }}
+                        style={staticLayout ? undefined : { opacity: scrollDescOp }}
                       >
-                        <div className="mask-el m-desc lus-surface foil-static" />
+                        <motion.div
+                          className="pa-layer"
+                          animate={{ opacity: hoverDescOp }}
+                          transition={{ duration: 0.28, ease: LUX_EASE }}
+                        >
+                          <div className="mask-el m-desc lus-surface foil-static" />
+                        </motion.div>
                       </motion.div>
                     </>
                   )}
@@ -432,6 +414,22 @@ export default function MarkSection({ onNext }) {
           </div>
         ) : (
           <div className="mark-sticky-stage" onPointerMove={handlePlatePointer}>
+            {/* Dedicated GPU-composited per-chapter chromatic grounds (I Forest -> II Burgundy -> III Antique Bronze/Black) */}
+            <motion.div
+              className="mark-stage-bg is-forest"
+              style={{ opacity: bg1Op }}
+              aria-hidden="true"
+            />
+            <motion.div
+              className="mark-stage-bg is-burgundy"
+              style={{ opacity: bg2Op }}
+              aria-hidden="true"
+            />
+            <motion.div
+              className="mark-stage-bg is-obsidian"
+              style={{ opacity: bg3Op }}
+              aria-hidden="true"
+            />
             {/* Full-bleed edge-to-edge ambient light reacting across the whole stage */}
             <div
               className="mark-plate-sheen"
@@ -528,33 +526,17 @@ export default function MarkSection({ onNext }) {
                     Half the mark <em className="gold-word">held clear on every edge.</em>
                   </h2>
                   <p className="mark-chapter-lead">
-                    Keep surrounding borders quiet by half the mark’s width. When space tightens below <b>25 mm</b>, retire the full seal for its simplified forms.
+                    Protect a quiet perimeter equal to half the mark’s width on all four edges (<b>x = ½</b>) — ratio <b>1020 : 1007</b>, never printed smaller than <b>25 mm</b>.
                   </p>
 
-                  {/* Art-Book Printed Scale Reductions (Zero Slider Widget) */}
-                  <div className="mark-scale-strip">
-                    <div className="mark-scale-step">
-                      <div className="mark-scale-icon is-seal">
-                        <div className="mask-el m-lockup lus-surface foil-static" aria-hidden="true" />
-                      </div>
-                      <span className="mark-scale-name">Primary Seal</span>
-                      <span className="mark-scale-dim">25 mm / 120 px +</span>
+                  {onNext && (
+                    <div className="mark-ch3-next">
+                      <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
+                        <span className="stage-cue-pin" />
+                        <span>Follow into Colour &amp; Light ↓</span>
+                      </button>
                     </div>
-                    <div className="mark-scale-step">
-                      <div className="mark-scale-icon is-arc">
-                        <div className="mask-el m-mark lus-surface foil-static" aria-hidden="true" />
-                      </div>
-                      <span className="mark-scale-name">Open Arc</span>
-                      <span className="mark-scale-dim">Below 25 mm</span>
-                    </div>
-                    <div className="mark-scale-step">
-                      <div className="mark-scale-icon is-word">
-                        <div className="mask-el m-word lus-surface foil-static" aria-hidden="true" />
-                      </div>
-                      <span className="mark-scale-name">Wordmark</span>
-                      <span className="mark-scale-dim">Horizontal trims</span>
-                    </div>
-                  </div>
+                  )}
                 </motion.div>
               </div>
             </div>
@@ -562,58 +544,16 @@ export default function MarkSection({ onNext }) {
         )}
       </div>
 
-      {/* MOVEMENT 2 · Three Dyed-Stock Plates Side by Side (Zero Theme Switcher) */}
-      <div className="chapter-inner mark-grounds-spread">
-        <GoldHairline flush style={{ marginBottom: 42 }} />
-
-        <div className="mark-grounds-head">
-          <div>
-            <span className="eyebrow">Plate IV · Three Surfaces, One Metal</span>
-            <h3 className="mark-grounds-title">
-              Gold on black, forest, <em className="gold-word">and burgundy.</em>
-            </h3>
-          </div>
-          <p className="mark-grounds-lead">
-            The seal never shifts hue. It always strikes as brass or hot gold foil across matte paper, stone, and fabric.
-          </p>
-        </div>
-
-        <div className="mark-grounds-gallery">
-          {GROUND_PLATES.map((item, idx) => (
-            <RevealCard key={item.id} delay={idx * 0.08} className="mark-ground-plate">
-              <div
-                className="mark-ground-paper"
-                style={{ background: item.hex }}
-              >
-                <div style={{ ...item.boxStyle, display: 'grid', placeItems: 'center' }}>
-                  <div
-                    className={`mask-el ${item.maskClass} lus-surface`}
-                    role="img"
-                    aria-label={`${item.form} pressed in gold on ${item.ground}`}
-                  />
-                </div>
-              </div>
-              <div className="mark-ground-caption">
-                <div className="mark-ground-meta">
-                  <span className="mark-ground-name">{item.ground}</span>
-                  <span className="mark-ground-hex">{item.hex}</span>
-                </div>
-                <div className="mark-ground-form">{item.form}</div>
-                <p className="mark-ground-note">{item.caption}</p>
-              </div>
-            </RevealCard>
-          ))}
-        </div>
-
-        {onNext && (
+      {reduce && onNext && (
+        <div className="chapter-inner" style={{ paddingBottom: 64 }}>
           <div className="stage-next-row">
             <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
               <span>Follow into Colour &amp; Light ↓</span>
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }

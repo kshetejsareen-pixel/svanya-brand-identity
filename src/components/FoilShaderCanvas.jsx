@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { useReducedMotion } from 'framer-motion'
+import { lvhPx, onStableResize } from './viewport.js'
 
 const VERT = /* glsl */ `
   varying vec2 vUv;
@@ -206,7 +207,7 @@ export default function FoilShaderCanvas() {
 
     const resize = () => {
       const w = window.innerWidth
-      const h = window.innerHeight
+      const h = lvhPx()
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.45))
       renderer.setSize(w, h, false)
       uniforms.uRes.value.set(w, h)
@@ -238,7 +239,7 @@ export default function FoilShaderCanvas() {
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
     resize()
-    window.addEventListener('resize', resize)
+    const offResize = onStableResize(resize)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onWake, { passive: true })
     window.addEventListener('scroll', onWake, { passive: true })
@@ -255,7 +256,7 @@ export default function FoilShaderCanvas() {
       cancelAnimationFrame(raf)
       mo.disconnect()
       docRO.disconnect()
-      window.removeEventListener('resize', resize)
+      offResize()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onWake)
       window.removeEventListener('scroll', onWake)

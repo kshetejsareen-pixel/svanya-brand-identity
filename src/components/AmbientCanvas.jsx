@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { CUSPED_DIAMOND_D } from './PatternSystem.jsx'
 import { computeMoodWeights, measureGradeAnchors, smoothstep } from './cinemaGrade.js'
+import { lvhPx, onStableResize } from './viewport.js'
 
 // The home page's diamonds, carried through every scene: the same cusped diamond, size and slow
 // diagonal wave. They glow only where the page is empty and dim to a whisper behind words and the logo.
@@ -13,7 +14,7 @@ const MAX_ALPHA = 0.62
 const PARALLAX = 0.1
 const RIPPLE_MS = 2200
 const TEXT_SELECTOR =
-  'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-tester, .type-role-row, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"], .purpose-band, .pos-room-row, .pos-feature-copy, .voice-trait-tab, .voice-studio-stage'
+  'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-ruler, .type-foot-caption, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"], .purpose-band, .pos-room-row, .pos-feature-copy, .voice-trait-tab, .voice-studio-stage'
 
 const MOOD_BASE_RGB = [
   [194, 204, 218], // Cold Obsidian
@@ -44,7 +45,7 @@ export default function AmbientCanvas() {
     if (!ctx) return
 
     let w = window.innerWidth
-    let h = window.innerHeight
+    let h = lvhPx()
     let dpr = Math.min(1.25, window.devicePixelRatio || 1)
 
     const pointer = { x: -999, y: -999, active: false }
@@ -116,25 +117,52 @@ export default function AmbientCanvas() {
 
     // Where the words and the logo are, in page coordinates. Measured only when the layout changes.
     let blocks = []
+    // Pinned (sticky) scenes mark their section with data-glow-live: their text stays on screen while
+    // the page scrolls under it, so page-coordinate measurements go stale. Those are re-read on scroll.
+    let liveEls = []
+    let liveBlocks = []
+    let liveSy = -1
+    const rectOf = (el, range) => {
+      if (el.matches('.mark-dock, [data-mark-dock], [data-glow-clear]')) return el.getBoundingClientRect()
+      range.selectNodeContents(el)
+      return range.getBoundingClientRect()
+    }
+    const padOf = (el, b) => (el.matches('.mark-dock, [data-mark-dock]') ? b.width * 0.2 : 0)
     const measureBlocks = () => {
       const sy = window.scrollY
       const range = document.createRange()
       const out = []
+      const live = []
       document.querySelectorAll('.page-shell > section:not(#opening)').forEach((sec) => {
+        if (sec.hasAttribute('data-glow-live')) {
+          sec.querySelectorAll(`${TEXT_SELECTOR}, [data-glow-clear]`).forEach((el) => live.push({ el, sec }))
+          return
+        }
         sec.querySelectorAll(TEXT_SELECTOR).forEach((el) => {
-          const isMark = el.matches('.mark-dock, [data-mark-dock]')
-          let b
-          if (isMark) b = el.getBoundingClientRect()
-          else {
-            range.selectNodeContents(el)
-            b = range.getBoundingClientRect()
-          }
+          const b = rectOf(el, range)
           if (b.width < 2 || b.height < 2) return
-          const pad = isMark ? b.width * 0.2 : 0
+          const pad = padOf(el, b)
           out.push({ l: b.left - pad, r: b.right + pad, t: b.top + sy - pad, b: b.bottom + sy + pad })
         })
       })
       blocks = out
+      liveEls = live
+      liveSy = -1
+    }
+    const measureLive = (sy) => {
+      const range = document.createRange()
+      const out = []
+      liveEls.forEach(({ el, sec }) => {
+        // Only the step currently on screen counts; the others are stacked invisibly in the same spot.
+        if (!sec.classList.contains('is-stacked') && el.closest('.type-step') && !el.closest('.type-step.is-active')) return
+        const b = rectOf(el, range)
+        if (b.width < 2 || b.height < 2) return
+        if (b.bottom < -400 || b.top > window.innerHeight + 400) return
+        const pad = padOf(el, b)
+        out.push({ l: b.left - pad, r: b.right + pad, t: b.top + sy - pad, b: b.bottom + sy + pad })
+      })
+      liveBlocks = out
+      liveSy = sy
     }
     let blockTimer = 0
     const queueBlocks = () => {
@@ -168,7 +196,7 @@ export default function AmbientCanvas() {
 
     const resize = () => {
       w = window.innerWidth
-      h = window.innerHeight
+      h = lvhPx()
       dpr = Math.min(1.25, window.devicePixelRatio || 1)
       canvas.width = w * dpr
       canvas.height = h * dpr
@@ -218,7 +246,7 @@ export default function AmbientCanvas() {
     const heroElInit = document.getElementById('opening')
     if (heroElInit) heroRO.observe(heroElInit)
 
-    window.addEventListener('resize', resize)
+    const offResize = onStableResize(resize)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -259,6 +287,7 @@ export default function AmbientCanvas() {
     }
 
     const visible = []
+    let liveAt = 0
     const drawDiamondField = (dt, nowMs, heroClearAtY) => {
       const sy = window.scrollY
       const base = sy * PARALLAX
@@ -271,9 +300,17 @@ export default function AmbientCanvas() {
       const near = cell * 0.36
       const far = cell * 1.05
 
+      if (liveEls.length && (sy !== liveSy || nowMs - liveAt > 120)) {
+        measureLive(sy)
+        liveAt = nowMs
+      }
       visible.length = 0
       for (let i = 0; i < blocks.length; i++) {
         const b = blocks[i]
+        if (b.b - sy > -far && b.t - sy < h + far) visible.push(b)
+      }
+      for (let i = 0; i < liveBlocks.length; i++) {
+        const b = liveBlocks[i]
         if (b.b - sy > -far && b.t - sy < h + far) visible.push(b)
       }
       for (let i = ripples.length - 1; i >= 0; i--) {
@@ -529,7 +566,7 @@ export default function AmbientCanvas() {
       window.removeEventListener('blur', onLeave)
       window.removeEventListener('focus', onScroll)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', resize)
+      offResize()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
     }

@@ -1,188 +1,166 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import DockedMark from '../components/DockedMark.jsx'
 import { TYPE_ROLES } from '../data/brandData.js'
-import { Cue, FilmChapterEnvelope, LUX_EASE, REVEAL_VIEWPORT, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { Cue, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+
+/**
+ * Scene 08 — Typography · "One Line, Six Sizes".
+ * One sentence steps down through the six type roles, largest to smallest, as you scroll.
+ * Only transform and opacity move on scroll; the active step is switched by class, so the
+ * motion is eased by CSS and reverses cleanly when scrolling back up.
+ */
+const STEP_ORDER = ['headline', 'subhead', 'voice', 'label', 'body-sample', 'detail']
+const STEPS = STEP_ORDER.map((cls) => TYPE_ROLES.find((r) => r.cls === cls)).filter(Boolean)
+const LINE = TYPE_ROLES.find((r) => r.cls === 'voice')?.sample ?? ''
+const LAST = STEPS.length - 1
+
+/** True on narrow screens and for reduced motion: show all six sizes stacked, no pinning. */
+function useStackedLayout(reduce) {
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 960px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 960px)')
+    const onChange = (e) => setNarrow(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return Boolean(reduce) || narrow
+}
 
 export default function TypographySection({ onNext }) {
-  const [sampleText, setSampleText] = useState('Welcome to Svanya')
-  const [fontSize, setFontSize] = useState(64)
-  const [tracking, setTracking] = useState(-1)
-  const [italic, setItalic] = useState(false)
-  const [foilMode, setFoilMode] = useState(true)
+  const reduce = useReducedMotion()
+  const stacked = useStackedLayout(reduce)
+  const trackRef = useRef(null)
+  const [active, setActive] = useState(0)
+
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  })
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next = Math.min(LAST, Math.max(0, Math.floor(v * STEPS.length)))
+    setActive((prev) => (prev === next ? prev : next))
+  })
+
+  const jumpTo = (i) => {
+    const el = trackRef.current
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY
+    const span = Math.max(0, el.offsetHeight - window.innerHeight)
+    window.scrollTo({ top: top + span * ((i + 0.5) / STEPS.length), behavior: 'smooth' })
+  }
+
+  const current = STEPS[active]
 
   return (
-    <section id="typography" className="chapter-section">
-      <FilmChapterEnvelope className="chapter-inner">
-        <div className="section-header-grid">
-          <div>
-            <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Typography" />
+    <section
+      id="typography"
+      ref={trackRef}
+      className={`chapter-section type-cascade${stacked ? ' is-stacked' : ''}`}
+      data-glow-live
+    >
+      <div className="type-cascade-stage">
+        <div className="chapter-inner type-cascade-inner">
+          <div className="section-header-grid type-cascade-head">
+            <div>
+              <Cue delay={0.04} y={14}>
+                <ChapterCrest label="Typography" />
+              </Cue>
+              <SplitLineReveal
+                as="h2"
+                className="display-h1"
+                style={{ fontSize: 'clamp(34px, 3.8vw, 58px)' }}
+                delay={0.12}
+              >
+                Two voices. Zero noise.
+              </SplitLineReveal>
+            </div>
+            <Cue delay={0.22} y={16}>
+              <p className="lead-copy" style={{ marginTop: 0 }}>
+                <b>The Seasons</b> (shown via Cormorant Garamond) sets heads and one italic voice line.{' '}
+                <b>Hanken Grotesk</b> sets dishes, ₹ figures, and notes.
+              </p>
             </Cue>
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              Two voices. Zero noise.
-            </SplitLineReveal>
-          </div>
-          <Cue delay={0.22} y={16}>
-            <p className="lead-copy" style={{ marginTop: 0 }}>
-              <b>The Seasons</b> (shown via Cormorant Garamond) sets heads and one italic voice line.{' '}
-              <b>Hanken Grotesk</b> sets dishes, ₹ figures, and notes.
-            </p>
-          </Cue>
-        </div>
-
-        {/* Big Animated Specimen Pair */}
-        <Cue delay={0.12} y={20} className="type-specimen-pair">
-          <motion.div whileHover={{ y: -3 }}>
-            <span className="eyebrow">Display Face · The Seasons</span>
-            <div
-              style={{
-                fontFamily: 'var(--serif)',
-                fontWeight: 300,
-                fontSize: 'clamp(56px, 7vw, 108px)',
-                lineHeight: 0.92,
-                marginTop: 14,
-              }}
-            >
-              Aa Ss <span className="lus-text" style={{ fontStyle: 'italic' }}>Italic</span>
-            </div>
-            <p className="lead-copy" style={{ fontSize: 13.5 }}>
-              High-contrast serif echoing the brush stroke. Light for heads; Italic once per surface.
-            </p>
-            <a className="pill-btn" style={{ marginTop: 14 }} href="./fonts/CormorantGaramond-Variable.ttf" download>
-              Download Cormorant TTF
-            </a>
-          </motion.div>
-
-          <motion.div whileHover={{ y: -3 }} className="type-specimen-col-alt">
-            <span className="eyebrow">Utility Face · Hanken Grotesk</span>
-            <div
-              style={{
-                fontFamily: 'var(--sans)',
-                fontWeight: 400,
-                fontSize: 'clamp(52px, 6.2vw, 94px)',
-                letterSpacing: '-0.03em',
-                lineHeight: 0.95,
-                marginTop: 14,
-              }}
-            >
-              Aa Gg <span style={{ color: 'var(--gold-light)', fontWeight: 500 }}>₹780</span>
-            </div>
-            <p className="lead-copy" style={{ fontSize: 13.5 }}>
-              Open counters and tabular figures shaped for clear reading by candlelight at 9–11 pt.
-            </p>
-            <a className="pill-btn" style={{ marginTop: 14 }} href="./fonts/HankenGrotesk-Variable.ttf" download>
-              Download Hanken TTF
-            </a>
-          </motion.div>
-        </Cue>
-
-        {/* Live Interactive Type Tester + 6-Role Hierarchy */}
-        <Cue delay={0.14} y={20} className="type-lab-grid">
-          <div className="type-tester">
-            <div className="type-tester-head">
-              <span className="eyebrow">Live Specimen Tester</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                <button type="button" className="pill-btn" onClick={() => setItalic((v) => !v)}>
-                  {italic ? 'Italic: ON' : 'Italic: OFF'}
-                </button>
-                <button type="button" className="pill-btn" onClick={() => setFoilMode((v) => !v)}>
-                  {foilMode ? 'Gold Foil' : 'Bone Ink'}
-                </button>
-              </div>
-            </div>
-
-            <input
-              type="text"
-              value={sampleText}
-              onChange={(e) => setSampleText(e.target.value)}
-              className="type-editable"
-              style={{
-                '--spec-size': `${fontSize}px`,
-                letterSpacing: `${tracking * 0.01}em`,
-                fontStyle: italic ? 'italic' : 'normal',
-                fontWeight: 300,
-                lineHeight: 1.05,
-                color: foilMode ? 'var(--gold-light)' : 'var(--bone)',
-                textShadow: foilMode ? '0 0 28px rgba(227, 196, 106, 0.32)' : 'none',
-              }}
-              aria-label="Live typography tester"
-            />
-
-            <div className="type-sliders-grid">
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--mute)', marginBottom: 6 }}>
-                  <span>Size</span>
-                  <span>{fontSize} px</span>
-                </div>
-                <input
-                  className="range-gold"
-                  type="range"
-                  min={28}
-                  max={96}
-                  value={fontSize}
-                  onChange={(e) => setFontSize(Number(e.target.value))}
-                />
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--mute)', marginBottom: 6 }}>
-                  <span>Tracking</span>
-                  <span>{tracking}%</span>
-                </div>
-                <input
-                  className="range-gold"
-                  type="range"
-                  min={-4}
-                  max={14}
-                  value={tracking}
-                  onChange={(e) => setTracking(Number(e.target.value))}
-                />
-              </div>
-            </div>
           </div>
 
-          <div>
-            <div style={{ borderTop: '1px solid var(--line)' }}>
-              {TYPE_ROLES.map((r, i) => (
-                <motion.div
-                  key={r.role}
-                  className="type-role-row"
-                  initial={{ opacity: 0, x: 18 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={REVEAL_VIEWPORT}
-                  transition={{ duration: 0.55, delay: i * 0.06, ease: LUX_EASE }}
-                  whileHover={{ x: 6 }}
+          <div className="type-cascade-body">
+            <ol className="type-ruler" aria-label="The six type sizes">
+              {STEPS.map((r, i) => (
+                <li key={r.cls}>
+                  <button
+                    type="button"
+                    className={`type-ruler-tick${i === active ? ' is-on' : ''}${i < active ? ' is-passed' : ''}`}
+                    onClick={() => jumpTo(i)}
+                    aria-current={i === active ? 'step' : undefined}
+                    data-cursor="Size"
+                  >
+                    <span className="type-ruler-bar" aria-hidden="true" />
+                    <span className="type-ruler-num">{r.num}</span>
+                    <span className="type-ruler-text">
+                      <b>{r.role}</b>
+                      <i>{r.size}</i>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <div className="type-cascade-line">
+              {/* A calm patch: the diamond glow stays clear of this area so the small sizes stay legible. */}
+              <div className="type-reading-plate" data-glow-clear aria-hidden="true" />
+              {STEPS.map((r, i) => (
+                <div
+                  key={r.cls}
+                  className={`type-step is-${r.cls} ${i === active ? 'is-active' : i < active ? 'is-past' : 'is-next'}`}
                 >
-                  <div className="type-role-meta">
-                    <span style={{ color: 'var(--bone)', fontWeight: 500 }}>{r.role}</span>
-                    <span style={{ color: 'var(--gold-light)', fontVariantNumeric: 'tabular-nums' }}>{r.size}</span>
-                  </div>
-                  <span className={`type-role-sample is-${r.cls}`}>{r.sample}</span>
-                  <span className="type-role-spec" style={{ color: 'var(--mute)' }}>{r.spec}</span>
-                </motion.div>
+                  <span className="type-step-meta">
+                    {r.num} · {r.role} · {r.size} · {r.spec}
+                  </span>
+                  <p className={`type-layer is-${r.cls}`} aria-hidden={i > 0 ? true : undefined}>
+                    {LINE}
+                    {r.cls === 'detail' && <span className="type-layer-detail">{r.sample}</span>}
+                  </p>
+                </div>
               ))}
             </div>
+          </div>
 
-            <div className="type-dock-wrap">
-              <div id="typography-stage-dock" className="mark-dock" style={{ width: 170, height: 170 }}>
-                <div className="mark-dock-vitrine" />
-                <DockedMark id="typography-docked-mark" mode="word" caption="The Seasons Light · hand-spaced" />
-              </div>
+          <div className="type-cascade-foot">
+            <div className="type-foot-caption" aria-live="polite">
+              <span key={active} className="type-foot-cap-in">
+                <span className="type-foot-role">
+                  {current.num} · {current.role}
+                </span>
+                <span className="type-foot-size">{current.size}</span>
+                <span>{current.spec}</span>
+              </span>
+            </div>
+            <div className="type-foot-actions">
+              <a className="pill-btn" href="./fonts/CormorantGaramond-Variable.ttf" download>
+                Download Cormorant TTF
+              </a>
+              <a className="pill-btn" href="./fonts/HankenGrotesk-Variable.ttf" download>
+                Download Hanken TTF
+              </a>
+              {onNext && (
+                <button
+                  type="button"
+                  className={`stage-sun-next type-foot-next${active === LAST || stacked ? ' is-ready' : ''}`}
+                  onClick={onNext}
+                  data-cursor="Next Act"
+                  tabIndex={active === LAST || stacked ? 0 : -1}
+                >
+                  <span className="stage-cue-pin" />
+                  <span>Discover the City Firsts ↓</span>
+                </button>
+              )}
             </div>
           </div>
-        </Cue>
-
-        {onNext && (
-          <Cue delay={0.18} y={12} className="stage-next-row">
-            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
-              <span className="stage-cue-pin" />
-              <span>Discover the City Firsts ↓</span>
-            </button>
-          </Cue>
-        )}
-      </FilmChapterEnvelope>
+        </div>
+      </div>
     </section>
   )
 }

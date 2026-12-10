@@ -97,7 +97,7 @@ const PageContent = memo(function PageContent({
         <PurposeSection onNext={goContext} />
         <ContextSection onNext={goMark} variant={variant} />
         <MarkSection onNext={goColour} />
-        <ColourSection onCopy={onToast} />
+        <ColourSection onCopy={onToast} onNext={goTypography} />
         <TypographySection onNext={goPositioning} />
         <PositioningSection onNext={goBrandWorld} />
         <BrandWorldSection onZoom={onZoom} />
@@ -113,6 +113,7 @@ const goPurpose = () => scrollTo('purpose')
 const goPositioning = () => scrollTo('positioning')
 const goMark = () => scrollTo('mark')
 const goColour = () => scrollTo('colour')
+const goTypography = () => scrollTo('typography')
 const goBrandWorld = () => scrollTo('brand-world')
 const goOpening = () => scrollTo('opening')
 
@@ -191,7 +192,8 @@ export default function App() {
     const quietBackdrop =
       activeChapter === 'ideology' ||
       activeChapter === 'context' ||
-      activeChapter === 'mark'
+      activeChapter === 'mark' ||
+      activeChapter === 'colour'
     document.documentElement.classList.toggle('scene-04-quiet-bg', quietBackdrop)
     return () => document.documentElement.classList.remove('scene-04-quiet-bg')
   }, [activeChapter])

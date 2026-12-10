@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { motion, useMotionValue, useReducedMotion, useScroll } from 'framer-motion'
 import { computeMoodWeights, measureGradeAnchors } from './cinemaGrade.js'
+import { onStableResize } from './viewport.js'
 
 export default function ScrollCinemaGrade() {
   const reduce = useReducedMotion()
@@ -45,12 +46,12 @@ export default function ScrollCinemaGrade() {
     const unsubscribe = scrollYProgress.on('change', sync)
     const ro = new ResizeObserver(remeasure)
     ro.observe(document.body)
-    window.addEventListener('resize', remeasure)
+    const offResize = onStableResize(remeasure)
 
     return () => {
       unsubscribe()
       ro.disconnect()
-      window.removeEventListener('resize', remeasure)
+      offResize()
     }
   }, [reduce, scrollYProgress, scratch, w0, w1, w2, w3, w4])
 

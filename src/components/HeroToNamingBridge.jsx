@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { useFoilSync, useOrbitSync } from './foilSync.js'
 import { sendRipple } from './markPresence.js'
+import { onStableResize, svhPx } from './viewport.js'
 
 /**
  * The one flight on the site: Opening -> The Name.
@@ -75,7 +76,7 @@ export default function HeroToNamingBridge() {
     const build = () => {
       if (dead) return
       const sy = window.scrollY
-      const vh = window.innerHeight
+      const vh = svhPx()
       const a = heroDock.getBoundingClientRect()
       const b = dock.getBoundingClientRect()
       if (!a.width || !b.width) return
@@ -181,7 +182,7 @@ export default function HeroToNamingBridge() {
 
     build()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', rebuild)
+    const offResize = onStableResize(rebuild)
     window.addEventListener('load', rebuild)
     const ro = new ResizeObserver(rebuild)
     ro.observe(heroDock)
@@ -207,7 +208,7 @@ export default function HeroToNamingBridge() {
       mo.disconnect()
       mo2.disconnect()
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', rebuild)
+      offResize()
       window.removeEventListener('load', rebuild)
     }
   }, [reduce])
