@@ -120,14 +120,16 @@ export default function PositioningSection({ onNext }) {
                   delay={0.08 + idx * 0.06}
                   className={`pos-room-row is-tone-${item.tone}`}
                 >
-                  <div className="pos-room-row-head">
-                    <span className="pos-room-num">{item.num}</span>
-                    <span className="pos-room-label">{item.label}</span>
-                    {item.badge && <span className="pos-room-badge">{item.badge}</span>}
-                  </div>
-                  <div className="pos-room-row-body">
-                    <strong className="pos-room-value">{item.value}</strong>
-                    <p className="pos-room-note">{item.note}</p>
+                  <span className="pos-room-num">{item.num}</span>
+                  <div className="pos-room-main">
+                    <div className="pos-room-row-head">
+                      <span className="pos-room-label">{item.label}</span>
+                      {item.badge && <span className="pos-room-badge">{item.badge}</span>}
+                    </div>
+                    <div className="pos-room-row-body">
+                      <strong className="pos-room-value">{item.value}</strong>
+                      <p className="pos-room-note">{item.note}</p>
+                    </div>
                   </div>
                 </RevealCard>
                 <GoldHairline flush delay={0.1} />
@@ -157,71 +159,48 @@ export default function PositioningSection({ onNext }) {
             </Cue>
           </div>
 
-          {/* Spread 01 — The Kitchen */}
-          <article className="pos-feature-spread">
-            <div className="pos-feature-media">
-              <CurtainImage
-                src="./img/m-d4-dum.jpg"
-                alt="Steaming copper dum handi and modern Indian plates over dark stone"
-                className="pos-feature-frame"
-                ratio="16 / 10"
-              />
-            </div>
-
-            <Cue delay={0.12} y={18} className="pos-feature-copy">
-              <span className="eyebrow" style={{ marginBottom: 12 }}>
-                City First · 01 · The Kitchen
-              </span>
-              <h4 className="pos-feature-title">
+          {/* The two City Firsts, set as a typographic diptych */}
+          <div className="pos-diptych">
+            <Cue delay={0.1} y={22} className="pos-first is-forest" as="article">
+              <span className="pos-first-num" aria-hidden="true">01</span>
+              <span className="eyebrow pos-first-eyebrow">City First · 01 · The Kitchen</span>
+              <h4 className="pos-first-title">
                 Flavours Vizianagaram has <em className="gold-word">never tasted locally.</em>
               </h4>
-              <p className="pos-feature-lead">
+              <p className="pos-first-lead">
                 Dishes the city once travelled for — slow-simmered dals, open-fire breads, and modern Indian plates finished fresh at your table.
               </p>
-              <ul className="pos-feature-cues">
+              <ul className="pos-first-cues">
                 {KITCHEN_CUES.map((c) => (
-                  <li key={c.k} className="pos-feature-cue">
-                    <span className="pos-feature-cue-k">{c.k}</span>
-                    <span className="pos-feature-cue-v">{c.v}</span>
+                  <li key={c.k} className="pos-first-cue">
+                    <span className="pos-first-cue-k">{c.k}</span>
+                    <span className="pos-first-cue-v">{c.v}</span>
                   </li>
                 ))}
               </ul>
             </Cue>
-          </article>
 
-          {/* Spread 02 — The Cocktail Bar */}
-          <article className="pos-feature-spread is-flipped is-tone-burgundy">
-            <Cue delay={0.12} y={18} className="pos-feature-copy">
-              <span className="eyebrow" style={{ marginBottom: 12 }}>
-                City First · 02 · The Cocktail Bar
-              </span>
-              <h4 className="pos-feature-title">
+            <Cue delay={0.2} y={22} className="pos-first is-burgundy" as="article">
+              <span className="pos-first-num" aria-hidden="true">02</span>
+              <span className="eyebrow pos-first-eyebrow">City First · 02 · The Cocktail Bar</span>
+              <h4 className="pos-first-title">
                 High-end craft cocktails, <em className="gold-word">poured for the first time.</em>
               </h4>
-              <p className="pos-feature-lead">
+              <p className="pos-first-lead">
                 House-steeped botanical cordials, clear hand-cut ice, and cut crystal glassware served under warm emerald bar light.
               </p>
-              <ul className="pos-feature-cues">
+              <ul className="pos-first-cues">
                 {BAR_CUES.map((c) => (
-                  <li key={c.k} className="pos-feature-cue">
-                    <span className="pos-feature-cue-k">{c.k}</span>
-                    <span className="pos-feature-cue-v">{c.v}</span>
+                  <li key={c.k} className="pos-first-cue">
+                    <span className="pos-first-cue-k">{c.k}</span>
+                    <span className="pos-first-cue-v">{c.v}</span>
                   </li>
                 ))}
               </ul>
             </Cue>
+          </div>
 
-            <div className="pos-feature-media">
-              <CurtainImage
-                src="./img/m-d4-bar.jpg"
-                alt="Handcrafted cocktails on black stone with brass candlelight"
-                className="pos-feature-frame"
-                ratio="16 / 10"
-              />
-            </div>
-          </article>
-
-          {/* Spread 03 — The Room Panorama */}
+          {/* The Room: one wide cinematic band, caption set over the image */}
           <article className="pos-panorama-spread">
             <div className="pos-panorama-media">
               <CurtainImage
@@ -232,14 +211,13 @@ export default function PositioningSection({ onNext }) {
                 focus="50% 48%"
               />
               <div className="pos-panorama-vignette" aria-hidden="true" />
+              <Cue delay={0.14} y={16} className="pos-panorama-caption">
+                <h4 className="pos-panorama-title">Eighty-four seats. Open flame in sight.</h4>
+                <p className="pos-panorama-copy">
+                  Close enough to watch rotis blister and feel the hearth’s warmth — calm enough that conversation never competes with the room.
+                </p>
+              </Cue>
             </div>
-
-            <Cue delay={0.14} y={16} className="pos-panorama-caption">
-              <h4 className="pos-panorama-title">Eighty-four seats. Open flame in sight.</h4>
-              <p className="pos-panorama-copy">
-                Close enough to watch rotis blister and feel the hearth’s warmth — calm enough that conversation never competes with the room.
-              </p>
-            </Cue>
           </article>
         </div>
 
