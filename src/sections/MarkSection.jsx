@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -102,12 +103,42 @@ export default function MarkSection({ onNext }) {
   const ch3Op = useTransform(smoothProgress, [0.66, 0.78, 1], [0, 1, 1])
   const ch3Y = useTransform(smoothProgress, [0.66, 0.78, 1], [20, 0, 0])
 
-  // Smooth continuous pull-back from generous hero brushstroke into spacious x = 1/2 quiet margin
-  const plateScale = useTransform(smoothProgress, [0, 0.34, 0.68, 0.88, 1], [1.78, 1.66, 1.52, 1.12, 1.12])
+  // The mark holds its generous size through Acts I and II (no shrink), then eases back only as far as
+  // the x = 1/2 quiet-margin guide allows in Act III (the guide box is twice the mark, so it caps the size).
+  // Act III's size is whatever lets the guide box clear the header and the tabs by ~22px on every screen
+  // (capped at 1.24 where there is room).
+  const act3Scale = useMotionValue(1.24)
+  const plateScale = useTransform([smoothProgress, act3Scale], ([v, a]) => {
+    if (v <= 0.68) return 1.78
+    if (v >= 0.88) return a
+    return 1.78 + (a - 1.78) * ((v - 0.68) / 0.2)
+  })
+
+  useEffect(() => {
+    const root = trackRef.current
+    if (!root || reduce) return undefined
+    const fit = () => {
+      const hud = root.querySelector('.mark-hud-top')
+      const forms = root.querySelector('.mark-marginalia-forms')
+      const rig = root.querySelector('.mark-plate-rig')
+      if (!hud || !forms || !rig) return
+      // The rig sits at the centre of its plate, so the guide can only grow as far as the nearer edge allows.
+      const rr = rig.getBoundingClientRect()
+      const centre = rr.top + rr.height / 2
+      const avail = 2 * Math.min(centre - hud.getBoundingClientRect().bottom, forms.getBoundingClientRect().top - centre)
+      const boxAtUnitScale = (rig.offsetHeight * 494) / 572
+      act3Scale.set(Math.max(0.9, Math.min(1.24, (avail - 44) / boxAtUnitScale)))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(root)
+    return () => ro.disconnect()
+  }, [reduce, act3Scale])
   const raysOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.62, 0.82, 1], [0.85, 0.85, 0.16, 0.18, 0.88, 0.88])
   const marginLinesOp = useTransform(smoothProgress, [0.64, 0.82, 1], [0, 1, 1])
 
-  const scrollArcOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.60, 0.78, 1], [1, 1, 0.44, 0.44, 1, 1])
+  // Act II: the arc recedes almost entirely so the name (Svanya + descriptor) is what you read
+  const scrollArcOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.60, 0.78, 1], [1, 1, 0.12, 0.12, 1, 1])
   const scrollWordOp = useTransform(smoothProgress, [0, 0.22, 0.42, 1], [0.34, 0.34, 1, 1])
   const scrollDescOp = useTransform(smoothProgress, [0, 0.22, 0.42, 1], [0.28, 0.28, 1, 1])
 
@@ -220,7 +251,7 @@ export default function MarkSection({ onNext }) {
               style={staticLayout ? { opacity: 0.8 } : { opacity: marginLinesOp }}
             >
               <line x1="-268" y1="0" x2="268" y2="0" stroke="rgba(236, 229, 216, 0.1)" strokeWidth="0.7" strokeDasharray="3 4" />
-              <line x1="0" y1="-264" x2="0" y2="264" stroke="rgba(236, 229, 216, 0.1)" strokeWidth="0.7" strokeDasharray="3 4" />
+              <line x1="0" y1="-214" x2="0" y2="214" stroke="rgba(236, 229, 216, 0.1)" strokeWidth="0.7" strokeDasharray="3 4" />
 
               {/* Core mark tangent box */}
               <rect
@@ -255,9 +286,9 @@ export default function MarkSection({ onNext }) {
 
               {/* Quiet caliper annotations */}
               <text
-                x="0"
-                y="-258"
-                textAnchor="middle"
+                x="-232"
+                y="-226"
+                textAnchor="start"
                 fill="rgba(227, 196, 106, 0.85)"
                 fontSize="11"
                 fontFamily="var(--serif)"
@@ -266,9 +297,9 @@ export default function MarkSection({ onNext }) {
                 x = ½ mark breathing room on every edge
               </text>
               <text
-                x="0"
-                y="268"
-                textAnchor="middle"
+                x="-232"
+                y="234"
+                textAnchor="start"
                 fill="rgba(236, 229, 216, 0.68)"
                 fontSize="10.5"
                 fontFamily="var(--sans)"

@@ -13,10 +13,18 @@ export default function MagneticCursor() {
   const sx = useSpring(mx, { stiffness: 320, damping: 28, mass: 0.45 })
   const sy = useSpring(my, { stiffness: 320, damping: 28, mass: 0.45 })
 
+  // Track the pointer type live: the CSS hides the native pointer whenever a fine pointer is
+  // present, so this must follow the same media query or neither pointer would be drawn.
   useEffect(() => {
-    const isFine = window.matchMedia('(pointer: fine)').matches
-    setFine(isFine)
-    if (!isFine || reduce) return
+    const mq = window.matchMedia('(pointer: fine)')
+    const sync = () => setFine(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (!fine || reduce) return undefined
 
     const onMove = (e) => {
       mx.set(e.clientX)
@@ -49,7 +57,7 @@ export default function MagneticCursor() {
       document.removeEventListener('pointerover', onOver)
       document.removeEventListener('pointerleave', onLeave)
     }
-  }, [mx, my, reduce])
+  }, [mx, my, reduce, fine])
 
   if (!fine || reduce) return null
 

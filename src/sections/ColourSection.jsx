@@ -1,65 +1,161 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  animate,
   motion,
+  useInView,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from 'framer-motion'
-import { useBeatProgress } from '../components/useBeatProgress.js'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
 
 const FLOW_BEATS = [
-  { id: 'darkness', label: 'I · Shadow', frac: 0.04 },
-  { id: 'currents', label: 'II · Five Currents', frac: 0.50 },
-  { id: 'lustre', label: 'III · Brass & Ink', frac: 0.92 },
+  { id: 'palette', label: 'I · The Palette', frac: 0.02 },
+  { id: 'pairings', label: 'II · Pairings', frac: 0.2 },
 ]
 
+// The plates load one after another as the scene opens (time-based, 0 → 1); each hex chip follows its plate.
+const PILL_WINDOWS = {
+  black: [0, 0.24],
+  forest: [0.15, 0.39],
+  champagne: [0.3, 0.54],
+  burgundy: [0.45, 0.69],
+  antique: [0.6, 0.84],
+}
+const CHIP_LAG = 0.12
+
+// The Svanya lockup travels left to right; on every plate it takes the ink that pairs with it.
+const PAIRINGS = [
+  { ink: 'gold', label: 'Champagne foil on Jet Black' },
+  { ink: 'white', label: 'Warm White on Forest Green' },
+  { ink: 'black', label: 'Jet Black on Champagne foil' },
+  { ink: 'gold', label: 'Champagne foil on Burgundy' },
+  { ink: 'white', label: 'Warm White on Antique Gold' },
+]
+// The logo's journey is tied to the scroll position and never rests: it starts over the first plate at T0
+// and reaches the last plate at T1, in one continuous glide.
+const T0 = 0.12
+const T1 = 0.94
+
+// Ambient background: gold dust motes drifting up, fixed values so they never jump on re-render.
+const DUST = Array.from({ length: 26 }, (_, i) => {
+  const r = (n) => {
+    const v = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453
+    return v - Math.floor(v)
+  }
+  return {
+    id: i,
+    x: Math.round(r(1) * 100),
+    size: 1.5 + r(2) * 2.6,
+    dur: 16 + r(3) * 18,
+    delay: -r(4) * 30,
+    drift: Math.round((r(5) - 0.5) * 90),
+    glow: 0.35 + r(6) * 0.5,
+  }
+})
+
+// Each plate's glow is a lifted version of its colour, so even Jet Black can throw light.
+const HALO_HEX = { black: '#4a4a4a', forest: '#1c6b4b', champagne: '#d4af37', burgundy: '#8a1239', antique: '#7a6e2c' }
+
 /**
- * Generates a C1-continuous 3-cycle SVG wave path (4320 user units) so shifting
- * translate3d(0 -> -1440px) covers 0..1440 at every frame even with negative phase offsets.
+ * A soft pool of one plate's own colour behind the row. It brightens as the logo passes over that plate,
+ * so the whole stage seems to be lit by the colour the logo is crossing.
  */
-function wavePoints(yBase, amp, phaseOffset = 0) {
-  const segs = []
-  const dx1 = 130
-  const dx2 = 230
-  for (let rep = 0; rep < 3; rep++) {
-    const x0 = rep * 1440 + phaseOffset
-    segs.push(
-      `C ${x0 + dx1} ${yBase - 0.56 * amp} ${x0 + dx2} ${yBase - amp} ${x0 + 360} ${yBase - amp}`,
-      `C ${x0 + 360 + dx1} ${yBase - amp} ${x0 + 360 + dx2} ${yBase - 0.56 * amp} ${x0 + 720} ${yBase}`,
-      `C ${x0 + 720 + dx1} ${yBase + 0.56 * amp} ${x0 + 720 + dx2} ${yBase + amp} ${x0 + 1080} ${yBase + amp}`,
-      `C ${x0 + 1080 + dx1} ${yBase + amp} ${x0 + 1080 + dx2} ${yBase + 0.56 * amp} ${x0 + 1440} ${yBase}`,
-    )
-  }
-  return segs
-}
-
-function buildWaveLine(yBase, amp, phaseOffset = 0) {
-  return `M ${phaseOffset} ${yBase} ${wavePoints(yBase, amp, phaseOffset).join(' ')}`
-}
-
-function buildWaveRibbon(yTop, ampTop, yBot, ampBot, phaseTop = 0, phaseBot = 0) {
-  const topSegs = wavePoints(yTop, ampTop, phaseTop).join(' ')
-  const revSegs = []
-  for (let rep = 2; rep >= 0; rep--) {
-    const x0 = rep * 1440 + phaseBot
-    revSegs.push(
-      `C ${x0 + 1440 - 130} ${yBot + 0.56 * ampBot} ${x0 + 1080 + 130} ${yBot + ampBot} ${x0 + 1080} ${yBot + ampBot}`,
-      `C ${x0 + 1080 - 130} ${yBot + ampBot} ${x0 + 720 + 130} ${yBot + 0.56 * ampBot} ${x0 + 720} ${yBot}`,
-      `C ${x0 + 720 - 130} ${yBot - 0.56 * ampBot} ${x0 + 360 + 130} ${yBot - ampBot} ${x0 + 360} ${yBot - ampBot}`,
-      `C ${x0 + 360 - 130} ${yBot - ampBot} ${x0 + 130} ${yBot - 0.56 * ampBot} ${x0} ${yBot}`,
-    )
-  }
-  return `M ${phaseTop} ${yTop} ${topSegs} L ${3 * 1440 + phaseBot} ${yBot} ${revSegs.join(' ')} Z`
+function PlateHalo({ hex, centre, pitch, logoX, logoOp }) {
+  const op = useTransform([logoX, logoOp], ([x, o]) => 0.16 + o * 0.62 * Math.max(0, 1 - Math.abs(x - centre) / (pitch * 1.15)))
+  return <motion.span className="pf-halo" style={{ left: centre, background: `radial-gradient(closest-side, ${hex}, transparent)`, opacity: op }} />
 }
 
 /**
- * Scene 07 — Colour & Light ("The Five Currents"):
- * Full-screen kinetic silk & lacquer streams pouring through 50% Jet Black openness.
- * Stream breadth encodes ratio discipline (20% Forest : 10% Burgundy : 5% Antique)
- * while 15% Champagne Gold flows strictly as luminous metallic threads and seals.
+ * One copy of the travelling lockup, cropped to a single plate's visible face and inked for that plate.
+ * Stacked side by side, the copies read as one logo whose colour changes exactly where it crosses
+ * from one plate onto the next.
+ */
+function TravelClip({ ink, left, width, logoX, markW, scale }) {
+  const x = useTransform(logoX, (v) => v - left)
+  return (
+    <div className="pf-clip" style={{ left, width }}>
+      <motion.div className="pf-travel-mark" style={{ x, scale, width: markW, marginLeft: -markW / 2 }}>
+        <span className={`mask-el m-lockup pf-ink is-${ink}`} />
+      </motion.div>
+    </div>
+  )
+}
+
+/**
+ * One overlapping pill and the hex chip beneath it. Later pills sit on top of earlier ones and cast
+ * a soft shadow back across them, so the row reads as a fan of lacquered plates.
+ */
+function PillColumn({ colour, index, progress, sheenProgress, flat, dim, lit, onFocus, onBlur, onPick, children }) {
+  const [a, b] = PILL_WINDOWS[colour.id]
+  const isFoil = colour.id === 'champagne'
+  const colOp = useTransform(progress, [a, b], [0, 1])
+  const colY = useTransform(progress, [a, b], [64, 0])
+  const colScale = useTransform(progress, [a, b], [0.94, 1])
+  const chipOp = useTransform(progress, [a + CHIP_LAG, b + CHIP_LAG], [0, 1])
+  const chipScale = useTransform(progress, [a + CHIP_LAG, b + CHIP_LAG], [0.55, 1])
+  const sheenX = useTransform(sheenProgress, [0.42, 0.64], ['-130%', '130%'])
+
+  const rise = flat ? { opacity: 1, y: 0, scale: 1 } : { opacity: colOp, y: colY, scale: colScale }
+
+  return (
+    <div
+      className={`pf-col is-${colour.id} ${dim ? 'is-dim' : ''} ${lit ? 'is-lit' : ''}`}
+      style={{ '--i': index, zIndex: index + 1 }}
+    >
+      <div className="pf-slot">
+        <span className="pf-ghost" aria-hidden="true" />
+        <motion.div className="pf-rise" style={rise}>
+          <button
+            type="button"
+            className={`pf-pill ${isFoil ? 'is-foil' : ''}`}
+            onMouseEnter={onFocus}
+            onMouseLeave={onBlur}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            onClick={onPick}
+            aria-label={`${colour.name} ${colour.hex}, ${colour.pct} percent. Copy hex.`}
+            data-cursor={`Copy ${colour.hex}`}
+          >
+            {isFoil && (
+              <motion.span
+                className="pf-sheen"
+                aria-hidden="true"
+                style={flat ? { x: '10%' } : { x: sheenX }}
+              />
+            )}
+            {children}
+          </button>
+        </motion.div>
+      </div>
+      <motion.div
+        className="pf-chip-wrap"
+        style={flat ? { opacity: 1, scale: 1 } : { opacity: chipOp, scale: chipScale }}
+        aria-hidden="true"
+      >
+        <span
+          className={`pf-chip ${isFoil ? 'is-foil' : ''}`}
+          style={isFoil ? undefined : { background: colour.hex }}
+        >
+          {colour.hex}
+        </span>
+        <span className="pf-chip-label">
+          <b>{colour.pct}%</b>
+          {colour.short}
+        </span>
+      </motion.div>
+    </div>
+  )
+}
+
+/**
+ * Scene 07 — Colour & Light ("The Palette" → "Pairings"):
+ * Overlapping lacquer plates whose widths are the real proportions (50 / 20 / 15 / 10 / 5),
+ * with a hex chip under each. Champagne Gold is foil, never a flat block.
  */
 export default function ColourSection({ onCopy, onNext }) {
   const trackRef = useRef(null)
@@ -67,12 +163,11 @@ export default function ColourSection({ onCopy, onNext }) {
   const reduce = useReducedMotion()
   const [activeBeat, setActiveBeat] = useState(0)
   const [focusId, setFocusId] = useState(null)
+  const [pairIdx, setPairIdx] = useState(0)
+  const travelRef = useRef({ centres: [], lefts: [], width: 0 })
+  const [geo, setGeo] = useState(null)
 
   const black = COLOUR_PROPORTIONS[0] // 50% Jet Black #000000
-  const forest = COLOUR_PROPORTIONS[1] // 20% Forest Green #0B2E20
-  const champagne = COLOUR_PROPORTIONS[2] // 15% Champagne Gold #D4AF37
-  const burgundy = COLOUR_PROPORTIONS[3] // 10% Burgundy #390517
-  const antique = COLOUR_PROPORTIONS[4] // 5% Antique Gold #3E3A1D
 
   const activeTone = useMemo(() => {
     if (focusId === 'warm-white') {
@@ -85,60 +180,95 @@ export default function ColourSection({ onCopy, onNext }) {
         rule: 'Set directly across dark grounds for calm candlelight legibility — never used as a background card.',
       }
     }
-    return COLOUR_PROPORTIONS.find((c) => c.id === focusId) || black
-  }, [focusId, black])
-
-  // Precompute seamless 4320px flowing wave paths centered behind the floating proofs
-  const waves = useMemo(() => {
-    // 20% Forest Green (~170u band), 10% Burgundy (~88u band), 5% Antique Gold (~46u patina wake)
-    const forestRibbon = buildWaveRibbon(82, 50, 252, 42, 0, -90)
-    const burgundyRibbon = buildWaveRibbon(240, 40, 328, 34, -140, -210)
-    const antiqueRibbon = buildWaveRibbon(324, 30, 370, 24, -210, -260)
-
-    // 15% Champagne Gold luminous hairline threads gliding strictly along the crests
-    const goldCrestTop = buildWaveLine(82, 50, 0)
-    const goldCrestMid = buildWaveLine(242, 40, -140)
-    const goldCrestLow = buildWaveLine(370, 24, -260)
-
-    return {
-      forestRibbon,
-      burgundyRibbon,
-      antiqueRibbon,
-      goldCrestTop,
-      goldCrestMid,
-      goldCrestLow,
-    }
-  }, [])
+    const shownId = focusId || (activeBeat === 1 ? COLOUR_PROPORTIONS[pairIdx].id : null)
+    return COLOUR_PROPORTIONS.find((c) => c.id === shownId) || black
+  }, [focusId, black, activeBeat, pairIdx])
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
   })
 
-  // Each beat plays through once started: shadow, the five currents, then brass and ink.
-  const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.56, 1], {
-    bounds: [0.31, 0.67],
-    stepwise: true,
-    lock: { ref: trackRef, holdAt: [0.1, 0.5, 0.9] },
-  })
+  // The logo's journey follows the scroll itself. A soft spring smooths it, so it keeps pace with the
+  // wheel or finger: quick scrolling sends it racing across, slow scrolling lets it drift.
+  const travel = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.6 })
 
-  useMotionValueEvent(smoothProgress, 'change', (v) => {
-    const next = v < 0.31 ? 0 : v < 0.67 ? 1 : 2
-    setActiveBeat((prev) => (prev === next ? prev : next))
-  })
+  // The plates load one after another as soon as the scene is on screen.
+  const enter = useMotionValue(0)
+  const inView = useInView(stageRef, { amount: 0.55, once: true })
+  // Ambient motion only runs while the scene is actually on screen
+  const live = useInView(stageRef, { amount: 0.05 })
+  useEffect(() => {
+    if (!inView) return undefined
+    const c = animate(enter, 1, { duration: 3.4, ease: [0.22, 0.61, 0.36, 1] })
+    return () => c.stop()
+  }, [inView, enter])
 
-  // Choreography transforms: Pour ribbons across Beat II -> ignite Champagne threads & Ink in Beat III
-  const whisperOp = useTransform(smoothProgress, [0, 0.18, 0.34], [1, 0.85, 0])
-  const forestOp = useTransform(smoothProgress, [0.16, 0.38, 1], [0.14, 1, 1])
-  const forestSlide = useTransform(smoothProgress, [0.16, 0.42, 1], ['-5%', '0%', '0%'])
+  // Place the logo for a scroll position: one continuous glide from the first plate to the last.
+  const place = (p) => {
+    setActiveBeat((prev) => {
+      const next = p < 0.1 ? 0 : 1
+      return prev === next ? prev : next
+    })
+    const { centres, lefts } = travelRef.current
+    if (centres.length !== 5) return
+    const u = Math.max(0, Math.min(1, (p - T0) / (T1 - T0)))
+    const x = centres[0] + (centres[4] - centres[0]) * u
+    logoX.set(x)
+    let idx = 0
+    for (let i = 4; i >= 0; i -= 1) {
+      if (x >= lefts[i]) {
+        idx = i
+        break
+      }
+    }
+    setPairIdx((prev) => (prev === idx ? prev : idx))
+  }
+  const placeRef = useRef(place)
+  placeRef.current = place
+  useMotionValueEvent(travel, 'change', (p) => placeRef.current(p))
 
-  const burgundyOp = useTransform(smoothProgress, [0.24, 0.48, 1], [0.06, 1, 1])
-  const burgundySlide = useTransform(smoothProgress, [0.24, 0.50, 1], ['5%', '0%', '0%'])
+  // On phones the scene is a plain page (no pinned scroll), so show every plate at rest.
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 960px)')
+    const on = () => setCompact(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  const flat = reduce || compact
 
-  const antiqueOp = useTransform(smoothProgress, [0.32, 0.56, 1], [0, 1, 1])
-  const goldThreadOp = useTransform(smoothProgress, [0.46, 0.72, 1], [0.22, 1, 1])
-  const sealOp = useTransform(smoothProgress, [0.30, 0.54, 1], [0, 1, 1])
-  const inkRowOp = useTransform(smoothProgress, [0.60, 0.78, 1], [0.35, 1, 1])
+  const logoX = useMotionValue(0)
+  const logoOp = useTransform(travel, [0.04, 0.1], [0, 1])
+  const logoScale = useTransform(travel, [0.04, 0.1], [0.92, 1])
+  const inkRowOp = useTransform(enter, [0.5, 1], [0.35, 1])
+
+  // Where each plate's visible face is centred, measured from the live layout so it follows resizes.
+  useEffect(() => {
+    const stageEl = stageRef.current
+    const row = stageEl && stageEl.querySelector('.pf-stage')
+    if (!row || flat) return undefined
+    const measure = () => {
+      const base = row.getBoundingClientRect()
+      const cols = [...row.querySelectorAll('.pf-col')]
+      const lefts = cols.map((c) => c.getBoundingClientRect().left - base.left)
+      const rights = cols.map((c) => c.getBoundingClientRect().right - base.left)
+      const centres = cols.map((_, i) => (i < cols.length - 1 ? (lefts[i] + lefts[i + 1]) / 2 : (lefts[i] + rights[i]) / 2))
+      const slot = row.querySelector('.pf-slot')
+      const slotH = slot ? slot.getBoundingClientRect().height : 0
+      // The lockup must fit inside a plate, so it shrinks with the plate's height too.
+      const width = Math.max(72, Math.min(250, (lefts[1] - lefts[0]) * 0.84, slotH - 56))
+      travelRef.current = { centres, lefts, width }
+      row.style.setProperty('--travel-h', `${slotH}px`)
+      setGeo({ lefts, rights, centres, width })
+      placeRef.current(travel.get())
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(row)
+    return () => ro.disconnect()
+  }, [flat, travel])
 
   // Smooth rAF sconce highlight tracking pointer angle on metallic gold elements only
   useEffect(() => {
@@ -195,8 +325,6 @@ export default function ColourSection({ onCopy, onNext }) {
     if (onCopy) onCopy(`${name} · ${hex} copied`)
   }
 
-  const dimIfOther = (id) => (focusId && focusId !== id ? 0.34 : 1)
-
   return (
     <section
       id="colour"
@@ -207,12 +335,34 @@ export default function ColourSection({ onCopy, onNext }) {
         {/* Matte surface pointer aura — kept subtle so pigment currents stay velvety flat */}
         <div className="curr-sconce-aura" aria-hidden="true" />
 
+        {/* Living background: drifting colour pools, a slow light sweep and rising gold dust */}
+        <div className={`pf-ambient ${live ? '' : 'is-paused'}`} aria-hidden="true">
+          <span className="pf-orb is-forest" />
+          <span className="pf-orb is-burgundy" />
+          <span className="pf-orb is-gold" />
+          <span className="pf-sweep" />
+          {DUST.map((d) => (
+            <i
+              key={d.id}
+              className="pf-dust"
+              style={{
+                '--x': `${d.x}%`,
+                '--s': `${d.size}px`,
+                '--d': `${d.dur}s`,
+                '--dl': `${d.delay}s`,
+                '--dx': `${d.drift}px`,
+                '--g': d.glow,
+              }}
+            />
+          ))}
+        </div>
+
         {/* TOP HUD & TYPOGRAPHY */}
         <div className="curr-hud-row">
           <div className="curr-head-left">
-            <ChapterCrest label="Colour & Light · The Five Currents" />
+            <ChapterCrest label="Colour & Light · The Palette" />
             <h2 className="curr-headline">
-              Black holds the room. <em className="gold-word">Five currents shape every surface.</em>
+              <em className="gold-word">Five colours shape every surface.</em>
             </h2>
           </div>
 
@@ -236,189 +386,103 @@ export default function ColourSection({ onCopy, onNext }) {
               <div className="curr-beat-track" aria-hidden="true">
                 <motion.div
                   className="curr-beat-fill"
-                  style={reduce ? { scaleX: 1 } : { scaleX: smoothProgress }}
+                  style={reduce ? { scaleX: 1 } : { scaleX: travel }}
                 />
               </div>
             </div>
             <p className="curr-lead">
-              Hover or click any flowing stream to isolate its craft rule and copy its hex.
+              Hover or click any plate to isolate its craft rule and copy its hex.
             </p>
           </div>
         </div>
 
-        {/* CENTER STAGE: FULL-BLEED ANIMATED SILK & BRASS STREAMS */}
+        {/* CENTER STAGE: overlapping lacquer plates in true proportion, hex chips beneath */}
         <div className="curr-flow-stage">
-          {!reduce && (
-            <motion.div
-              className="curr-opening-whisper"
-              style={{ opacity: whisperOp }}
-              aria-hidden="true"
-            >
-              50% Jet Black Openness · Scroll to release the pigment currents
-            </motion.div>
-          )}
-
-          <svg
-            viewBox="0 0 1440 440"
-            preserveAspectRatio="none"
-            className="curr-flow-svg"
-            aria-label="Interactive flowing diagram of Svanya brand colours in proportion"
-          >
-            <defs>
-              <linearGradient id="curr-gold-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#9C7521" />
-                <stop offset="28%" stopColor="#D4AF37" />
-                <stop offset="50%" stopColor="#FFF3C4" />
-                <stop offset="72%" stopColor="#D4AF37" />
-                <stop offset="100%" stopColor="#7C5C15" />
-              </linearGradient>
-            </defs>
-
-            {/* 20% Forest Green #0B2E20 Seamless Wide Silk Tide */}
-            <motion.g
-              style={
-                reduce
-                  ? { opacity: dimIfOther('forest') }
-                  : { opacity: forestOp, x: forestSlide }
-              }
-            >
-              <g className="curr-wave-lane is-slow">
-                <path
-                  d={waves.forestRibbon}
-                  fill={forest.hex}
-                  fillOpacity={dimIfOther('forest')}
-                  className="curr-stream-path"
-                  onMouseEnter={() => setFocusId('forest')}
-                  onMouseLeave={() => setFocusId(null)}
-                  onClick={() => triggerCopy('forest', forest.name, forest.hex)}
-                  data-cursor={`Copy ${forest.hex}`}
-                />
-              </g>
-            </motion.g>
-
-            {/* 10% Burgundy #390517 Seamless Reserve Undertow (half width of Forest) */}
-            <motion.g
-              style={
-                reduce
-                  ? { opacity: dimIfOther('burgundy') }
-                  : { opacity: burgundyOp, x: burgundySlide }
-              }
-            >
-              <g className="curr-wave-lane is-mid">
-                <path
-                  d={waves.burgundyRibbon}
-                  fill={burgundy.hex}
-                  fillOpacity={dimIfOther('burgundy')}
-                  className="curr-stream-path"
-                  onMouseEnter={() => setFocusId('burgundy')}
-                  onMouseLeave={() => setFocusId(null)}
-                  onClick={() => triggerCopy('burgundy', burgundy.name, burgundy.hex)}
-                  data-cursor={`Copy ${burgundy.hex}`}
-                />
-              </g>
-            </motion.g>
-
-            {/* 5% Antique Gold #3E3A1D Patina Wake (half width of Burgundy) */}
-            <motion.g
-              style={
-                reduce
-                  ? { opacity: dimIfOther('antique') }
-                  : { opacity: antiqueOp }
-              }
-            >
-              <g className="curr-wave-lane is-fast">
-                <path
-                  d={waves.antiqueRibbon}
-                  fill={antique.hex}
-                  fillOpacity={dimIfOther('antique')}
-                  className="curr-stream-path"
-                  onMouseEnter={() => setFocusId('antique')}
-                  onMouseLeave={() => setFocusId(null)}
-                  onClick={() => triggerCopy('antique', antique.name, antique.hex)}
-                  data-cursor={`Copy ${antique.hex}`}
-                />
-              </g>
-            </motion.g>
-
-            {/* 15% Champagne Gold #D4AF37 Lustre Hairline Threads — never a solid fill */}
-            <motion.g
-              style={
-                reduce
-                  ? { opacity: dimIfOther('champagne') }
-                  : { opacity: goldThreadOp }
-              }
-            >
-              <g className="curr-wave-lane is-slow">
-                <path
-                  d={waves.goldCrestTop}
-                  fill="none"
-                  stroke="url(#curr-gold-grad)"
-                  strokeWidth={focusId === 'champagne' ? 3.2 : 1.75}
-                  strokeOpacity={dimIfOther('champagne')}
-                  vectorEffect="non-scaling-stroke"
-                  className="curr-stream-path"
-                  onMouseEnter={() => setFocusId('champagne')}
-                  onMouseLeave={() => setFocusId(null)}
-                  onClick={() => triggerCopy('champagne', champagne.name, champagne.hex)}
-                  data-cursor={`Copy ${champagne.hex}`}
-                />
-              </g>
-              <g className="curr-wave-lane is-mid">
-                <path
-                  d={waves.goldCrestMid}
-                  fill="none"
-                  stroke="url(#curr-gold-grad)"
-                  strokeWidth={focusId === 'champagne' ? 2.8 : 1.35}
-                  strokeOpacity={dimIfOther('champagne') * 0.88}
-                  vectorEffect="non-scaling-stroke"
-                  className="curr-stream-path"
-                  onMouseEnter={() => setFocusId('champagne')}
-                  onMouseLeave={() => setFocusId(null)}
-                  onClick={() => triggerCopy('champagne', champagne.name, champagne.hex)}
-                  data-cursor={`Copy ${champagne.hex}`}
-                />
-              </g>
-              <g className="curr-wave-lane is-fast">
-                <path
-                  d={waves.goldCrestLow}
-                  fill="none"
-                  stroke="#E3C46A"
-                  strokeWidth={focusId === 'champagne' ? 2.2 : 1.0}
-                  strokeOpacity={dimIfOther('champagne') * 0.72}
-                  vectorEffect="non-scaling-stroke"
-                  className="curr-stream-path"
-                  onMouseEnter={() => setFocusId('champagne')}
-                  onMouseLeave={() => setFocusId(null)}
-                  onClick={() => triggerCopy('champagne', champagne.name, champagne.hex)}
-                  data-cursor={`Copy ${champagne.hex}`}
-                />
-              </g>
-            </motion.g>
-          </svg>
-
-          {/* Pinned Unboxed Gold Marks & Warm White Specimen Proof riding cleanly over the flowing streams */}
-          <motion.div
-            className="curr-floating-proofs"
-            style={reduce ? { opacity: 1 } : { opacity: sealOp }}
-            aria-hidden="true"
-          >
-            <div className="curr-proof-arc">
-              <div className="mask-el m-mark curr-foil-mark" />
-            </div>
-
-            <div className="curr-proof-center">
-              <div className="curr-proof-seal">
-                <div className="mask-el m-lockup curr-foil-mark" />
+          <div className="pf-stage" role="group" aria-label="Svanya brand colours in proportion">
+            {!flat && geo && (
+              <div className="pf-halos" aria-hidden="true">
+                {COLOUR_PROPORTIONS.map((c, i) => (
+                  <PlateHalo
+                    key={c.id}
+                    hex={HALO_HEX[c.id]}
+                    centre={geo.centres[i]}
+                    pitch={geo.lefts[1] - geo.lefts[0]}
+                    logoX={logoX}
+                    logoOp={logoOp}
+                  />
+                ))}
               </div>
-              <span className="curr-proof-quote">
-                “Warm White ink and Champagne foil stay clear as every house ground passes beneath.”
-              </span>
-            </div>
+            )}
+            {COLOUR_PROPORTIONS.map((c, i) => (
+              <PillColumn
+                key={c.id}
+                colour={c}
+                index={i}
+                progress={enter}
+                sheenProgress={travel}
+                flat={flat}
+                dim={focusId && focusId !== c.id}
+                lit={activeBeat === 1 && pairIdx === i}
+                onFocus={() => setFocusId(c.id)}
+                onBlur={() => setFocusId(null)}
+                onPick={() => triggerCopy(c.id, c.name, c.hex)}
+              >
+                {flat && c.id === 'black' && (
+                  <motion.span
+                    className="pf-logo is-lockup"
+                    aria-hidden="true"
+                    style={flat ? { opacity: 1, scale: 1 } : { opacity: logoOp, scale: logoScale }}
+                  >
+                    <span className="mask-el m-lockup curr-foil-mark" />
+                  </motion.span>
+                )}
+                {flat && c.id === 'forest' && (
+                  <motion.span
+                    className="pf-logo is-arc"
+                    aria-hidden="true"
+                    style={flat ? { opacity: 1, scale: 1 } : { opacity: logoOp, scale: logoScale }}
+                  >
+                    <span className="mask-el m-mark curr-foil-mark" />
+                  </motion.span>
+                )}
+              </PillColumn>
+            ))}
 
-            <div className="curr-proof-word">
-              <div className="mask-el m-word curr-foil-mark" />
-            </div>
-          </motion.div>
+            {/* One lockup that follows the scroll across the plates; each plate shows its own slice, in its own ink */}
+            {!flat && geo && (
+              <motion.div className="pf-travel" aria-hidden="true" style={{ opacity: logoOp }}>
+                {PAIRINGS.map((pr, i) => (
+                  <TravelClip
+                    key={pr.label}
+                    ink={pr.ink}
+                    left={geo.lefts[i]}
+                    width={(i < 4 ? geo.lefts[i + 1] : geo.rights[i]) - geo.lefts[i]}
+                    logoX={logoX}
+                    markW={geo.width}
+                    scale={logoScale}
+                  />
+                ))}
+              </motion.div>
+            )}
+          </div>
+
+          {/* Phones: the plates are too narrow for their own chips, so the chips sit in one even row */}
+          <div className="pf-legend" aria-hidden="true">
+            {COLOUR_PROPORTIONS.map((c) => (
+              <span className="pf-legend-item" key={c.id}>
+                <span
+                  className={`pf-chip ${c.id === 'champagne' ? 'is-foil' : ''}`}
+                  style={c.id === 'champagne' ? undefined : { background: c.hex }}
+                >
+                  {c.hex}
+                </span>
+                <span className="pf-chip-label">
+                  <b>{c.pct}%</b>
+                  {c.short}
+                </span>
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* BOTTOM BACKBONE BAR: Interactive 5-Current Pills + Warm White Ink + Live Craft Readout + Next CTA */}
@@ -432,38 +496,14 @@ export default function ColourSection({ onCopy, onNext }) {
               {activeTone.pct === 'Ink' ? 'INK ONLY' : `${activeTone.pct}%`} · {activeTone.name} ·{' '}
               <b>{activeTone.hex}</b>
             </span>
-            <p className="curr-rule-line">{activeTone.rule}</p>
+            <p className="curr-rule-line">
+              {!focusId && activeBeat === 1 ? `${PAIRINGS[pairIdx].label} — ` : ''}
+              {activeTone.rule}
+            </p>
           </div>
 
           <div className="curr-controls-row">
-            {/* Interactive Flowing Stream Index */}
-            <div className="curr-chip-list" role="group" aria-label="Svanya colour palette">
-              {COLOUR_PROPORTIONS.map((c) => {
-                const isActive = focusId === c.id
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={`curr-chip ${isActive ? 'is-active' : ''}`}
-                    onMouseEnter={() => setFocusId(c.id)}
-                    onMouseLeave={() => setFocusId(null)}
-                    onFocus={() => setFocusId(c.id)}
-                    onBlur={() => setFocusId(null)}
-                    onClick={() => triggerCopy(c.id, c.name, c.hex)}
-                    data-cursor={`Copy ${c.hex}`}
-                  >
-                    <span
-                      className={`curr-chip-dot ${c.id === 'champagne' ? 'is-foil' : ''}`}
-                      style={c.id === 'champagne' ? undefined : { background: c.hex }}
-                      aria-hidden="true"
-                    />
-                    <span className="curr-chip-pct">{c.pct}%</span>
-                    <span className="curr-chip-name">{c.short}</span>
-                    <span className="curr-chip-hex">{c.hex}</span>
-                  </button>
-                )
-              })}
-
+            <div className="curr-chip-list" role="group" aria-label="Type ink">
               {/* Warm White Ink-Only Chip */}
               <button
                 type="button"
