@@ -17,6 +17,7 @@ import PositioningSection from './sections/PositioningSection.jsx'
 import MarkSection from './sections/MarkSection.jsx'
 import ColourSection from './sections/ColourSection.jsx'
 import TypographySection from './sections/TypographySection.jsx'
+import SceneChoreographer from './components/SceneChoreographer.jsx'
 import BrandWorldSection from './sections/BrandWorldSection.jsx'
 import CloseSection from './sections/CloseSection.jsx'
 
@@ -103,6 +104,7 @@ const PageContent = memo(function PageContent({
         <BrandWorldSection onZoom={onZoom} />
         <CloseSection onTop={goOpening} onExploreWorld={goBrandWorld} />
       </main>
+      <SceneChoreographer />
     </div>
   )
 })

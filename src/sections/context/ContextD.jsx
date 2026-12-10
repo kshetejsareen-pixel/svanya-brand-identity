@@ -10,6 +10,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { useBeatProgress } from '../../components/useBeatProgress.js'
+import SceneAmbient from '../../components/SceneAmbient.jsx'
 import ChapterCrest from '../../components/ChapterCrest.jsx'
 import { CUSPED_DIAMOND_D } from '../../components/PatternSystem.jsx'
 import { useFoilSync } from '../../components/foilSync.js'
@@ -461,6 +462,7 @@ export default function ContextD({ onNext }) {
         </motion.div>
 
         {/* Dedicated Top & Longer Bottom Gradients */}
+        <SceneAmbient variant="scan" />
         <div className="cxd-top-gradient" aria-hidden="true" />
         <div className="cxd-bottom-gradient" aria-hidden="true" />
 

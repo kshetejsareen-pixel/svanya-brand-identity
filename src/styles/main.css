@@ -10881,3 +10881,107 @@ html.perf-idle .curr-wave-lane {
   .voice-studio { grid-template-columns: 1fr; }
   .voice-stanza-item, .voice-stanza-row { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* =====================================================================
+   Site choreography layer — arrival script, exit hand-over, quiet ambient life
+   ===================================================================== */
+.cho { opacity: 0; }
+.is-arrived .cho {
+  opacity: 1;
+  animation: choIn var(--cho-dur, 1s) cubic-bezier(0.22, 1, 0.36, 1) var(--cho-d, 0s) backwards;
+}
+@keyframes choIn {
+  from { opacity: 0; translate: 0 var(--cho-y, 14px); }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* A scene's last screen hands over: its content dims as the bottom edge rises. */
+.page-shell > section.cho-exit > :not([aria-hidden="true"]) {
+  opacity: calc(1 - var(--exit, 0) * 0.84);
+}
+
+.scene-ambient { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sa-el { position: absolute; display: block; }
+
+/* dust: warm motes drifting upward */
+.scene-ambient.is-dust .sa-el {
+  left: var(--x);
+  bottom: -10px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #f3d878;
+  box-shadow: 0 0 calc(var(--s) * 4) rgba(243, 216, 120, 0.6);
+  opacity: 0;
+  animation: saRise var(--d) linear infinite;
+  animation-delay: var(--dl);
+}
+@keyframes saRise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  14% { opacity: calc(var(--g) * 0.55); }
+  60% { opacity: calc(var(--g) * 0.3); }
+  100% { transform: translate3d(var(--dx), -104vh, 0); opacity: 0; }
+}
+
+/* twinkle: fixed sparks that kindle and fade */
+.scene-ambient.is-twinkle .sa-el {
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 calc(var(--s) * 5) rgba(255, 243, 196, 0.8);
+  opacity: 0;
+  animation: saTwinkle var(--d) ease-in-out infinite;
+  animation-delay: var(--dl);
+}
+@keyframes saTwinkle {
+  0%, 62%, 100% { opacity: 0; transform: scale(0.5); }
+  78% { opacity: calc(var(--g) * 0.9); transform: scale(1.25); }
+}
+
+/* scan: wide soft bands of light drifting across */
+.scene-ambient.is-scan .sa-el {
+  top: -10%;
+  left: calc(var(--x) - 20%);
+  width: 14%;
+  height: 120%;
+  background: linear-gradient(90deg, transparent, rgba(255, 243, 196, 0.07), transparent);
+  transform: skewX(-12deg);
+  animation: saScan calc(var(--d) * 0.8) ease-in-out infinite alternate;
+  animation-delay: var(--dl);
+}
+@keyframes saScan {
+  from { transform: translate3d(-18vw, 0, 0) skewX(-12deg); }
+  to { transform: translate3d(34vw, 0, 0) skewX(-12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cho { opacity: 1; }
+  .is-arrived .cho { animation: none; }
+  .sa-el { animation: none !important; opacity: 0.25; }
+  .page-shell > section.cho-exit > :not([aria-hidden="true"]) { opacity: 1; }
+}
+
+/* Scene 08 · while it rests, a slow reading light passes down the six sizes */
+.type-cascade-line { position: relative; }
+.type-cascade-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(255, 243, 196, 0.055) 50%, transparent);
+  transform: translate3d(0, -100%, 0);
+  animation: typeRead 11s cubic-bezier(0.45, 0.05, 0.35, 1) 3.4s infinite;
+  pointer-events: none;
+}
+@keyframes typeRead {
+  0% { transform: translate3d(0, -100%, 0); opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { transform: translate3d(0, 520%, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .type-cascade-line::after { animation: none; display: none; } }

@@ -16,6 +16,18 @@ export const HERO_EASE = [0.32, 0.72, 0, 1]
 export const REVEAL_VIEWPORT = { once: false, amount: 'some', margin: '48px 0px 48px 0px' }
 
 /**
+ * Scripted delays are measured from the moment the scene arrived (SceneChoreographer stamps it), so a
+ * script plays in order on arrival, while an item revealed later by scrolling shows without waiting.
+ */
+export function remainingDelay(el, delay) {
+  if (!delay || !el || typeof el.closest !== 'function') return delay || 0
+  const sec = el.closest('.page-shell > section')
+  const at = sec && Number(sec.dataset.arrivedAt)
+  if (!at) return delay
+  return Math.max(0, delay - (performance.now() - at) / 1000)
+}
+
+/**
  * Cinema Cue: stages individual "actors" (title, lead, rule, props, quotes) along a time-ordered film beat.
  * Uses subtle translation + opacity with reversible viewport triggers and zero layout thrash.
  */
@@ -65,7 +77,7 @@ export const Cue = forwardRef(function Cue(
           ? undefined
           : {
               duration: shown ? duration : 0.16,
-              delay: shown ? delay : 0,
+              delay: shown ? remainingDelay(localRef.current, delay) : 0,
               ease: shown ? LUX_EASE : 'linear',
             }
       }
@@ -169,7 +181,8 @@ export function CurtainImage({
   const openClip =
     iris === 'circle' ? 'circle(78% at 50% 50%)' : 'inset(0% 0% 0% 0% round 0px)'
 
-  const clampedDelay = Math.min(delay, 0.25)
+  // Scripted scenes pass real delays, so the stagger is no longer squeezed into a quarter second.
+  const clampedDelay = shown ? remainingDelay(frameRef.current, delay) : 0
 
   return (
     <motion.div
@@ -239,7 +252,7 @@ export function SplitLineReveal({ children, delay = 0, as = 'div', className = '
             ? undefined
             : {
                 duration: shown ? 1.15 : 0.16,
-                delay: shown ? delay : 0,
+                delay: shown ? remainingDelay(wrapRef.current, delay) : 0,
                 ease: shown ? LUX_EASE : 'linear',
               }
         }
@@ -269,7 +282,7 @@ export function RevealCard({ children, className = '', style = {}, delay = 0, ..
           ? undefined
           : {
               duration: shown ? 0.92 : 0.16,
-              delay: shown ? Math.min(delay, 0.25) : 0,
+              delay: shown ? remainingDelay(localRef.current, delay) : 0,
               ease: shown ? LUX_EASE : 'linear',
             }
       }
@@ -280,11 +293,12 @@ export function RevealCard({ children, className = '', style = {}, delay = 0, ..
   )
 }
 
-export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = false }) {
+export function GoldHairline({ delay: delayProp = 0, style = {}, ornament = false, flush = false }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
   const inView = useInView(ref, REVEAL_VIEWPORT)
   const shown = reduce || inView
+  const delay = shown ? remainingDelay(ref.current, delayProp) : delayProp
 
   if (ornament) {
     return (

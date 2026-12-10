@@ -10,6 +10,7 @@ import {
 import { useBeatProgress } from '../components/useBeatProgress.js'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
+import SceneAmbient from '../components/SceneAmbient.jsx'
 import { GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
 
@@ -472,6 +473,7 @@ export default function MarkSection({ onNext }) {
               }}
               aria-hidden="true"
             />
+            <SceneAmbient variant="twinkle" />
             <div className="mark-hud-top">
               <ChapterCrest label="The Mark" />
               <div className="mark-chapter-nav" role="tablist" aria-label="Mark study chapters">

@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { useBeatProgress } from '../components/useBeatProgress.js'
 import { CUSPED_DIAMOND_D, PatternFrieze } from '../components/PatternSystem.jsx'
 import { smoothstep } from '../components/cinemaGrade.js'
+import SceneAmbient from '../components/SceneAmbient.jsx'
 
 const STATEMENT_WORDS =
   'Built from finished interiors outward\u00A0— turning architecture into identity so physical space and screen speak as one.'.split(
@@ -486,6 +487,7 @@ export default function IdeologySection() {
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
+        <SceneAmbient variant="dust" />
         <IdeologyOpticalCanvas
           scrollYProgress={smoothProgress}
           pointerRef={pointerRef}

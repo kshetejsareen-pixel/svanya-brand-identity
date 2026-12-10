@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
-import { GoldHairline, LUX_EASE, REVEAL_VIEWPORT } from '../components/MotionPrimitives.jsx'
+import { Cue, GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 
 const LETTERS = [
   { char: 'S', label: 'S', svn: true, svnIndex: 0 },
@@ -107,9 +107,17 @@ function SvnPulse({ reduce }) {
   )
 }
 
+// Scene 02 script (seconds after arrival). One lead at a time:
+//   0.00  the logo lands from the Opening (lead)
+//   0.60  crest
+//   1.00  dictionary plate frame
+//   1.35  headword "svan·ya" (lead)
+//   2.10  Say it like  ->  2.50  Inspired by  ->  2.90  House meaning
+//   3.30  pronunciation notes, one after another
+const T = { crest: 0.6, plate: 1.0, head: 1.35, rows: 2.1, rowStep: 0.4, notes: 3.3 }
+
 export default function NamingSection({ onNext }) {
   const reduce = useReducedMotion()
-
   return (
     /* =========================================================
         SCENE 02 — PRONUNCIATION & PHILOSOPHY:
@@ -119,15 +127,9 @@ export default function NamingSection({ onNext }) {
         <div className="naming-forest-band" aria-hidden="true" />
         <div className="chapter-inner naming-stage-inner">
           {/* Crest Centered at Top */}
-          <motion.div
-            className="naming-stage-crest"
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.65, ease: LUX_EASE }}
-          >
+          <Cue className="naming-stage-crest" delay={T.crest} y={14} duration={0.9}>
             <ChapterCrest label="The Name · Pronunciation & Philosophy" />
-          </motion.div>
+          </Cue>
 
           {/* Beat 1: Monumental Centered Logo Dock (Hero flies & expands cleanly here) */}
           <div className="naming-center-dock-wrap">
@@ -138,68 +140,49 @@ export default function NamingSection({ onNext }) {
           </div>
 
           {/* Beat 2: Proper Dictionary-Styled Pronunciation Entry Centered Below Logo */}
-          <motion.div
-            className="lexicon-plate"
-            initial={reduce ? false : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={REVEAL_VIEWPORT}
-            transition={{ duration: 0.72, ease: LUX_EASE }}
-          >
-            <div className="lexicon-headword-center" data-ribbon-target="">
+          <Cue className="lexicon-plate" delay={T.plate} y={20} duration={0.9}>
+            <Cue className="lexicon-headword-center" data-ribbon-target="" delay={T.head} y={26} duration={1.25}>
               <span className="lexicon-dict-index">Entry · House Name</span>
               <h2 className="lexicon-headword">
                 svan<span className="lexicon-syllable-dot">·</span>
                 <em className="gold-word">ya</em>
               </h2>
-            </div>
+            </Cue>
 
             <div className="lexicon-phonetic-ledger" aria-label="Hospitality pronunciation guide">
-              <div className="lexicon-phon-item">
+              <Cue className="lexicon-phon-item" delay={T.rows} y={16} duration={0.85}>
                 <span className="lexicon-phon-tag">Say It Like</span>
                 <span className="lexicon-respell">Svaan · ya</span>
-              </div>
-              <div className="lexicon-phon-item">
+              </Cue>
+              <Cue className="lexicon-phon-item" delay={T.rows + T.rowStep} y={16} duration={0.85}>
                 <span className="lexicon-phon-tag">Inspired By</span>
                 <span className="lexicon-origin-inline">
                   French “Soignée” — tended with care
                 </span>
-              </div>
-              <div className="lexicon-phon-item">
+              </Cue>
+              <Cue className="lexicon-phon-item" delay={T.rows + 2 * T.rowStep} y={16} duration={0.85}>
                 <span className="lexicon-phon-tag">House Meaning</span>
                 <span className="lexicon-pos-inline">Quiet hospitality at every table</span>
-              </div>
+              </Cue>
             </div>
 
             {/* Structured Dictionary Pronunciation Notes */}
             <div className="lexicon-notes-grid">
               {PRONUNCIATION_NOTES.map((item, idx) => (
-                <motion.div
-                  key={item.label}
-                  className="lexicon-note-card"
-                  initial={reduce ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={REVEAL_VIEWPORT}
-                  transition={{ duration: 0.65, delay: 0.1 + idx * 0.1, ease: LUX_EASE }}
-                >
+                <Cue key={item.label} className="lexicon-note-card" delay={T.notes + idx * 0.24} y={16} duration={0.85}>
                   <span className="lexicon-note-label">{item.label}</span>
                   <div className="lexicon-note-key">{item.key}</div>
                   <p className="lexicon-note-copy">{item.note}</p>
-                </motion.div>
+                </Cue>
               ))}
             </div>
-          </motion.div>
+          </Cue>
 
           <GoldHairline ornament delay={0.18} style={{ margin: '44px 0 40px' }} />
 
           {/* Beat 3: Svanya's Philosophy — Derived from French Soignee & Tied to Hospitality */}
           <div className="philosophy-act">
-            <motion.div
-              className="philosophy-thesis"
-              initial={reduce ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.75, ease: LUX_EASE }}
-            >
+            <Cue className="philosophy-thesis" y={20} duration={0.95}>
               <span className="eyebrow">Philosophy · From French “Soignée”</span>
               <h3 className="philosophy-headline">
                 To be <em className="gold-word">soignée</em> is to care in every detail — until hospitality feels effortless.
@@ -208,24 +191,17 @@ export default function NamingSection({ onNext }) {
                 In classic kitchens, <em>soignée</em> marks work finished with quiet devotion. <b>Svanya</b> brings that
                 standard to Vizianagaram — open-fire craft, calm warmth, and attentive pacing.
               </p>
-            </motion.div>
+            </Cue>
 
             <div className="philosophy-pillars-grid">
               {PHILOSOPHY_PILLARS.map((pillar, idx) => (
-                <motion.article
-                  key={pillar.num}
-                  className="philosophy-pillar"
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={REVEAL_VIEWPORT}
-                  transition={{ duration: 0.7, delay: 0.14 + idx * 0.12, ease: LUX_EASE }}
-                >
+                <Cue as="article" key={pillar.num} className="philosophy-pillar" delay={0.2 + idx * 0.35} y={18} duration={0.9}>
                   <span className="lexicon-sense-num">{pillar.num}</span>
                   <div>
                     <p className="lexicon-sense-lead">{pillar.lead}</p>
                     <p className="lexicon-sense-copy">{pillar.copy}</p>
                   </div>
-                </motion.article>
+                </Cue>
               ))}
             </div>
           </div>
@@ -241,18 +217,12 @@ export default function NamingSection({ onNext }) {
 
           {/* Guided Hand-off Cue into Scene 03 (Studio Ideology) */}
           {onNext && (
-            <motion.div
-              className="stage-next-row"
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={REVEAL_VIEWPORT}
-              transition={{ duration: 0.65, delay: 0.35, ease: LUX_EASE }}
-            >
+            <Cue className="stage-next-row" delay={0.35} y={14}>
               <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Ideology">
                 <span className="stage-cue-pin" />
                 <span>Follow to Studio Ideology ↓</span>
               </button>
-            </motion.div>
+            </Cue>
           )}
         </div>
       </section>

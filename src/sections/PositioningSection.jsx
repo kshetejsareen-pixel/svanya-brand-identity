@@ -59,6 +59,12 @@ const BAR_CUES = [
   { k: 'Evening Ritual', v: 'Burgundy bar covers and brass tray service' },
 ]
 
+// Scene 09 script (seconds after arrival), one lead at a time:
+//   0.10 crest -> 0.30 headline (lead) -> 0.95 lead copy
+//   1.20 ledger rule -> 1.45 / 1.85 / 2.25 / 2.65 the four room facts, each closed by its own hairline
+// Below the fold each act arrives as it is reached: heading first, then its panels in turn.
+const T = { crest: 0.1, head: 0.3, lead: 0.95, rule: 1.2, row0: 1.45, rowStep: 0.4 }
+
 export default function PositioningSection({ onNext }) {
   const [selectedQ, setSelectedQ] = useState('A')
   const [userLocked, setUserLocked] = useState(false)
@@ -89,14 +95,14 @@ export default function PositioningSection({ onNext }) {
       <FilmChapterEnvelope className="chapter-inner">
         <div className="section-header-grid">
           <div>
-            <Cue delay={0.04} y={14}>
+            <Cue delay={T.crest} y={14}>
               <ChapterCrest label="First to the City · Market Position" />
             </Cue>
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={T.head}>
               What Vizianagaram has <em className="gold-word">never tasted or poured.</em>
             </SplitLineReveal>
           </div>
-          <Cue delay={0.22} y={16}>
+          <Cue delay={T.lead} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
               Introducing modern Indian plates and craft cocktails to the city for the first time — in an eighty-four-seat room anchored by twenty years of SVN trust.
             </p>
@@ -113,11 +119,11 @@ export default function PositioningSection({ onNext }) {
           </div>
 
           <div className="pos-room-ledger">
-            <GoldHairline flush delay={0.08} />
+            <GoldHairline flush delay={T.rule} />
             {ROOM_LEDGER.map((item, idx) => (
               <Fragment key={item.num}>
                 <RevealCard
-                  delay={0.08 + idx * 0.06}
+                  delay={T.row0 + idx * T.rowStep}
                   className={`pos-room-row is-tone-${item.tone}`}
                 >
                   <span className="pos-room-num">{item.num}</span>
@@ -132,7 +138,7 @@ export default function PositioningSection({ onNext }) {
                     </div>
                   </div>
                 </RevealCard>
-                <GoldHairline flush delay={0.1} />
+                <GoldHairline flush delay={T.row0 + idx * T.rowStep + 0.3} />
               </Fragment>
             ))}
           </div>
@@ -143,16 +149,16 @@ export default function PositioningSection({ onNext }) {
           <GoldHairline flush delay={0.08} style={{ marginBottom: 34 }} />
           <div className="pos-vanguard-head">
             <div>
-              <Cue delay={0.06} y={12}>
+              <Cue delay={0.1} y={12}>
                 <span className="eyebrow" style={{ marginBottom: 0 }}>
                   Vizianagaram’s First Modern Kitchen &amp; Craft Bar
                 </span>
               </Cue>
-              <SplitLineReveal as="h3" className="pos-vanguard-title" delay={0.12}>
+              <SplitLineReveal as="h3" className="pos-vanguard-title" delay={0.25}>
                 Two <em className="gold-word">City Firsts</em>
               </SplitLineReveal>
             </div>
-            <Cue delay={0.18} y={12}>
+            <Cue delay={0.7} y={12}>
               <p className="pos-vanguard-lead">
                 Two standards under one roof — built for everyday dinner and proper evening drinks.
               </p>
@@ -161,7 +167,7 @@ export default function PositioningSection({ onNext }) {
 
           {/* The two City Firsts, set as a typographic diptych */}
           <div className="pos-diptych">
-            <Cue delay={0.1} y={22} className="pos-first is-forest" as="article">
+            <Cue delay={0.2} y={24} duration={1.1} className="pos-first is-forest" as="article">
               <span className="pos-first-num" aria-hidden="true">01</span>
               <span className="eyebrow pos-first-eyebrow">City First · 01 · The Kitchen</span>
               <h4 className="pos-first-title">
@@ -180,7 +186,7 @@ export default function PositioningSection({ onNext }) {
               </ul>
             </Cue>
 
-            <Cue delay={0.2} y={22} className="pos-first is-burgundy" as="article">
+            <Cue delay={0.75} y={24} duration={1.1} className="pos-first is-burgundy" as="article">
               <span className="pos-first-num" aria-hidden="true">02</span>
               <span className="eyebrow pos-first-eyebrow">City First · 02 · The Cocktail Bar</span>
               <h4 className="pos-first-title">
@@ -211,7 +217,7 @@ export default function PositioningSection({ onNext }) {
                 focus="50% 48%"
               />
               <div className="pos-panorama-vignette" aria-hidden="true" />
-              <Cue delay={0.14} y={16} className="pos-panorama-caption">
+              <Cue delay={0.7} y={20} duration={1.1} className="pos-panorama-caption">
                 <h4 className="pos-panorama-title">Eighty-four seats. Open flame in sight.</h4>
                 <p className="pos-panorama-copy">
                   Close enough to watch rotis blister and feel the hearth’s warmth — calm enough that conversation never competes with the room.
@@ -304,15 +310,15 @@ export default function PositioningSection({ onNext }) {
         {/* Act IV — Interactive Dialogue Studio */}
         <div className="voice-section-block">
           <div className="voice-section-head">
-            <Cue delay={0.04} y={12}>
+            <Cue delay={0.1} y={12}>
               <span className="eyebrow" style={{ marginBottom: 12 }}>
                 Table Dialogue · Personality &amp; Voice
               </span>
             </Cue>
-            <SplitLineReveal as="h3" className="voice-section-title" delay={0.1}>
+            <SplitLineReveal as="h3" className="voice-section-title" delay={0.25}>
               Simple words. Real warmth. Zero clutter.
             </SplitLineReveal>
-            <Cue delay={0.14} y={12}>
+            <Cue delay={0.7} y={12}>
               <p className="voice-section-lead">
                 Select a voice quality to hear how Svanya speaks at the doorway, at the pass, and in print.
               </p>

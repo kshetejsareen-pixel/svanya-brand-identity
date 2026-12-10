@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
@@ -9,9 +9,33 @@ import { useBeatProgress } from '../components/useBeatProgress.js'
 
 const ALL_VERIFIED = Object.fromEntries(DRIFT_TEST_ITEMS.map((item) => [item.id, true]))
 
+// Scene 11 script (seconds after arrival), one lead at a time:
+//   0.10 crest -> 0.30 headline -> 0.95 lead -> 1.10 the Drift Test panel
+//   1.60 dial wakes; the six house checks then tick one by one, 0.5s apart, and the dial fills to 100%
+const T = { crest: 0.1, head: 0.3, lead: 0.95, panel: 1.1, checks: 1.7, checkStep: 0.5 }
+
 export default function CloseSection({ onTop, onExploreWorld }) {
-  const [checked, setChecked] = useState(ALL_VERIFIED)
   const reduce = useReducedMotion()
+  const [checked, setChecked] = useState(() => (reduce ? ALL_VERIFIED : {}))
+  const driftRef = useRef(null)
+  const driftInView = useInView(driftRef, { once: true, amount: 0.55 })
+  const ran = useRef(false)
+
+  useEffect(() => {
+    if (!driftInView || ran.current) return undefined
+    ran.current = true
+    if (reduce) {
+      setChecked(ALL_VERIFIED)
+      return undefined
+    }
+    const timers = DRIFT_TEST_ITEMS.map((item, i) =>
+      window.setTimeout(
+        () => setChecked((prev) => ({ ...prev, [item.id]: true })),
+        (T.checks + i * T.checkStep) * 1000,
+      ),
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [driftInView, reduce])
   const finaleWrapRef = useRef(null)
   const finaleRef = useRef(null)
   const finaleInView = useInView(finaleRef, { once: true, amount: 0.35 })
@@ -39,14 +63,14 @@ export default function CloseSection({ onTop, onExploreWorld }) {
       <FilmChapterEnvelope className="chapter-inner" exitFade={false}>
         <div className="section-header-grid">
           <div>
-            <Cue delay={0.04} y={14}>
+            <Cue delay={T.crest} y={14}>
               <ChapterCrest label="House Standard" />
             </Cue>
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
+            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={T.head}>
               The Drift Test
             </SplitLineReveal>
           </div>
-          <Cue delay={0.22} y={16}>
+          <Cue delay={T.lead} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
               Six quiet checks before opening night — and before any new city opens.
             </p>
@@ -54,7 +78,8 @@ export default function CloseSection({ onTop, onExploreWorld }) {
         </div>
 
         <Cue
-          delay={0.14}
+          ref={driftRef}
+          delay={T.panel}
           y={20}
           style={{
             display: 'grid',

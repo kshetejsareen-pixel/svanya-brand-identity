@@ -409,23 +409,23 @@ export default function BrandWorldSection({ onZoom }) {
         {/* Single Overture Header */}
         <div className="section-dock-head bw-overture-head">
           <div>
-            <Cue delay={0.04} y={14}>
+            <Cue delay={0.1} y={14}>
               <ChapterCrest label="The Living Brand World" />
             </Cue>
             <SplitLineReveal
               as="h2"
               className="display-h1"
               style={{ fontSize: 'clamp(42px, 5.2vw, 76px)' }}
-              delay={0.12}
+              delay={0.3}
             >
               One house. <em className="gold-word">Every touchpoint.</em>
             </SplitLineReveal>
-            <Cue delay={0.18} y={14}>
+            <Cue delay={0.95} y={14}>
               <p className="lead-copy" style={{ marginTop: 14, maxWidth: '44em' }}>
                 Every approved object, garment, menu, foil sheet, carrier, social grid, and live pattern weave.
               </p>
             </Cue>
-            <Cue delay={0.22} y={12}>
+            <Cue delay={1.25} y={12}>
               <p className="bw-edition-note">
                 {BRAND_WORLD_ITEMS.length} approved touchpoints across {BRAND_WORLD_CATEGORIES.length - 1} disciplines — from doorway brass to table linen.
               </p>
@@ -448,11 +448,11 @@ export default function BrandWorldSection({ onZoom }) {
           </div>
         </div>
 
-        <GoldHairline ornament style={{ margin: '28px 0 24px' }} />
+        <GoldHairline ornament delay={1.5} style={{ margin: '28px 0 24px' }} />
 
         <div id="bw-showcase-body">
           {/* Unified Toolbar */}
-          <Cue delay={0.12} y={14} className="bw-toolbar">
+          <Cue delay={1.6} y={14} className="bw-toolbar">
             <div
               className="bw-cats-strip"
               role="tablist"
