@@ -150,6 +150,7 @@ export function CurtainImage({
   zoom = 1,
   focus = '50% 50%',
   iris = 'aperture',
+  ratio,
 }) {
   const frameRef = useRef(null)
   const reduce = useReducedMotion()
@@ -173,6 +174,7 @@ export function CurtainImage({
     <motion.div
       ref={frameRef}
       className={`curtain-frame ${className}`.trim()}
+      style={ratio ? { aspectRatio: ratio } : undefined}
       initial={false}
       animate={
         reduce
@@ -197,6 +199,7 @@ export function CurtainImage({
         loading="lazy"
         decoding="async"
         style={{
+          objectPosition: focus,
           transformOrigin: focus,
           scale: reduce ? zoom : dollyScale,
         }}

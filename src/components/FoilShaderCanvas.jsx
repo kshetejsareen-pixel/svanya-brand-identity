@@ -110,7 +110,7 @@ export default function FoilShaderCanvas() {
       return
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.55))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.45))
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -135,23 +135,13 @@ export default function FoilShaderCanvas() {
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)
     scene.add(quad)
 
-    const resize = () => {
-      const w = window.innerWidth
-      const h = window.innerHeight
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.55))
-      renderer.setSize(w, h, false)
-      uniforms.uRes.value.set(w, h)
-      if (reduce) renderStatic()
-    }
-
     const targetMouse = { x: 0.5, y: 0.5 }
     let simTime = 0
     let prevScrollY = window.scrollY
-
-    const onMove = (e) => {
-      targetMouse.x = e.clientX / Math.max(window.innerWidth, 1)
-      targetMouse.y = 1 - e.clientY / Math.max(window.innerHeight, 1)
-    }
+    const IDLE_SLEEP_MS = 2200
+    let lastActivity = performance.now()
+    let raf = 0
+    let lastTime = performance.now()
 
     // Document height is cached (read on resize only): reading scrollHeight inside the
     // frame loop forced a synchronous layout on every frame the page had pending changes.
@@ -170,15 +160,12 @@ export default function FoilShaderCanvas() {
       renderer.render(scene, camera)
     }
 
-    let raf = 0
-    let lastTime = performance.now()
-
     const tick = (now) => {
       raf = 0
-      if (document.hidden) return
+      if (document.hidden || document.documentElement.classList.contains('scene-04-quiet-bg')) return
 
       const elapsedMs = now - lastTime
-      if (elapsedMs < 32) {
+      if (elapsedMs < 34) {
         if (!reduce) raf = requestAnimationFrame(tick)
         return
       }
@@ -193,45 +180,86 @@ export default function FoilShaderCanvas() {
 
       uniforms.uTime.value = reduce ? 0.5 : simTime
       uniforms.uScroll.value = sy / maxDoc
-      uniforms.uVel.value += (velTarget - uniforms.uVel.value) * 0.12
-      uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.07
-      uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.07
+      uniforms.uVel.value += (velTarget - uniforms.uVel.value) * 0.14
+      uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.09
+      uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.09
 
       renderer.render(scene, camera)
+
+      if (now - lastActivity >= IDLE_SLEEP_MS && Math.abs(uniforms.uVel.value) < 0.01) {
+        uniforms.uVel.value = 0
+        renderer.render(scene, camera)
+        return
+      }
+
       if (!reduce && !document.hidden) {
         raf = requestAnimationFrame(tick)
       }
     }
 
+    const kick = () => {
+      lastActivity = performance.now()
+      if (reduce || raf || document.hidden || document.documentElement.classList.contains('scene-04-quiet-bg')) return
+      lastTime = lastActivity
+      raf = requestAnimationFrame(tick)
+    }
+
+    const resize = () => {
+      const w = window.innerWidth
+      const h = window.innerHeight
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.45))
+      renderer.setSize(w, h, false)
+      uniforms.uRes.value.set(w, h)
+      if (reduce) renderStatic()
+      else kick()
+    }
+
+    const onMove = (e) => {
+      targetMouse.x = e.clientX / Math.max(window.innerWidth, 1)
+      targetMouse.y = 1 - e.clientY / Math.max(window.innerHeight, 1)
+      kick()
+    }
+
+    const onWake = () => kick()
+
     const onVisibility = () => {
-      if (document.hidden) {
+      const quiet = document.documentElement.classList.contains('scene-04-quiet-bg')
+      if (document.hidden || quiet) {
         if (raf) {
           cancelAnimationFrame(raf)
           raf = 0
         }
-      } else if (!reduce && !raf) {
-        lastTime = performance.now()
-        raf = requestAnimationFrame(tick)
+      } else if (!reduce) {
+        kick()
       }
     }
+
+    const mo = new MutationObserver(onVisibility)
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
     resize()
     window.addEventListener('resize', resize)
     window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onWake, { passive: true })
+    window.addEventListener('scroll', onWake, { passive: true })
+    window.addEventListener('focus', onWake)
     document.addEventListener('visibilitychange', onVisibility)
 
     if (reduce) {
       renderStatic()
-    } else if (!document.hidden) {
-      lastTime = performance.now()
-      raf = requestAnimationFrame(tick)
+    } else if (!document.hidden && !document.documentElement.classList.contains('scene-04-quiet-bg')) {
+      kick()
     }
 
     return () => {
       cancelAnimationFrame(raf)
+      mo.disconnect()
       docRO.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onWake)
+      window.removeEventListener('scroll', onWake)
+      window.removeEventListener('focus', onWake)
       document.removeEventListener('visibilitychange', onVisibility)
       quad.geometry.dispose()
       mat.dispose()

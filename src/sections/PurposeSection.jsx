@@ -1,89 +1,445 @@
+import { useRef, useState } from 'react'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import DockedMark from '../components/DockedMark.jsx'
-import { CornerJaliAura } from '../components/PatternSystem.jsx'
-import { Cue, FilmChapterEnvelope, GoldHairline, RevealCard, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
+import { GoldHairline } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 
+const HORIZON_STOPS = [
+  { id: 'purpose', label: '01 · Purpose', frac: 0.04 },
+  { id: 'mission', label: '02 · Mission', frac: 0.44 },
+  { id: 'vision', label: '03 · Vision', frac: 0.72 },
+  { id: 'promise', label: 'House Promise', frac: 0.96 },
+]
+
 /**
- * Scene 05 — Purpose, Mission & Vision:
- * Clean gallery triptych separating Purpose, Mission, and Vision on matte charcoal-forest.
+ * Scene 04 — Purpose, Mission & Vision ("The Expanding Horizon"):
+ * Sticky 3-beat sculptural compass stage + House Promise finale.
+ * Moves strictly from city roots -> live hearth & bar craft -> coastal horizon
+ * using pure GPU transforms and light crossfades without competing against Scene 05 photos.
  */
 export default function PurposeSection({ onNext }) {
-  return (
-    <section id="purpose" className="chapter-section purpose-threshold-section">
-      <div className="purpose-sanctuary-bg" aria-hidden="true" />
-      <CornerJaliAura pattern="p02" corner="bl" />
+  const trackRef = useRef(null)
+  const reduce = useReducedMotion()
+  const [activeBeat, setActiveBeat] = useState(0)
 
-      <FilmChapterEnvelope className="chapter-inner">
-        <header className="section-header-grid purpose-threshold-head">
-          <div>
-            <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Purpose · Mission · Vision" />
-            </Cue>
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  })
 
-            <SplitLineReveal
-              as="h2"
-              className="display-h1"
-              style={{ fontSize: 'clamp(40px, 5vw, 70px)' }}
-              delay={0.12}
-            >
-              Built for one city. <em className="gold-word">Ready for more.</em>
-            </SplitLineReveal>
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.32,
+  })
 
-            <Cue delay={0.18} y={16}>
-              <p className="lead-copy" style={{ marginTop: 18, maxWidth: '42em' }}>
-                Twenty years of Hotel SVN Lake Palace hospitality, carried into Vizianagaram’s first modern Indian table.
-              </p>
-            </Cue>
+  useMotionValueEvent(smoothProgress, 'change', (v) => {
+    const next = v < 0.27 ? 0 : v < 0.59 ? 1 : v < 0.83 ? 2 : 3
+    setActiveBeat((prev) => (prev === next ? prev : next))
+  })
+
+  const jumpToBeat = (frac) => {
+    const el = trackRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const trackTop = window.scrollY + rect.top
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
+    window.scrollTo({
+      top: trackTop + scrollable * frac,
+      behavior: 'smooth',
+    })
+  }
+
+  // Ambient light washes (Forest Sanctuary -> Live Hearth Ember -> Coastal Champagne Horizon)
+  const emeraldOp = useTransform(smoothProgress, [0, 0.34, 0.68, 1], [1, 0.85, 0.5, 0.45])
+  const emberOp = useTransform(smoothProgress, [0, 0.25, 0.46, 0.68, 1], [0.08, 0.45, 1, 0.38, 0.28])
+  const horizonWashOp = useTransform(smoothProgress, [0, 0.52, 0.74, 1], [0.06, 0.22, 0.92, 1])
+
+  // Sculptural Horizon Compass geometry (rotates rings while keeping 2 o'clock open arc unrotated)
+  const ringRotate = useTransform(smoothProgress, [0, 1], [-16, 18])
+  const innerRingRotate = useTransform(smoothProgress, [0, 1], [14, -18])
+  const compassScale = useTransform(smoothProgress, [0, 0.45, 0.8, 1], [0.92, 1, 1.09, 1.04])
+  const arcStrokeLen = useTransform(smoothProgress, [0, 0.2, 0.85, 1], [0.76, 0.92, 1, 1])
+  const arcGroupOp = useTransform(smoothProgress, [0, 0.35, 0.78, 1], [0.24, 0.32, 0.42, 0.5])
+  const meridianLen = useTransform(smoothProgress, [0.04, 0.38, 0.78], [0.16, 0.52, 1])
+  const coastalNodesOp = useTransform(smoothProgress, [0.56, 0.7, 0.92], [0, 0.9, 0.75])
+
+  // Four overlapping editorial beats (Beat 01 immediately visible at scroll = 0)
+  const b1Op = useTransform(smoothProgress, [0, 0.22, 0.31], [1, 1, 0])
+  const b1Y = useTransform(smoothProgress, [0, 0.22, 0.31], [0, 0, -26])
+
+  const b2Op = useTransform(smoothProgress, [0.24, 0.34, 0.54, 0.63], [0, 1, 1, 0])
+  const b2Y = useTransform(smoothProgress, [0.24, 0.34, 0.54, 0.63], [26, 0, 0, -26])
+
+  const b3Op = useTransform(smoothProgress, [0.56, 0.65, 0.78, 0.86], [0, 1, 1, 0])
+  const b3Y = useTransform(smoothProgress, [0.56, 0.65, 0.78, 0.86], [26, 0, 0, -24])
+
+  const b4Op = useTransform(smoothProgress, [0.8, 0.89, 1], [0, 1, 1])
+  const b4Y = useTransform(smoothProgress, [0.8, 0.89, 1], [24, 0, 0])
+
+  const pillar1 = STRATEGY_PILLARS[0]
+  const pillar2 = STRATEGY_PILLARS[1]
+  const pillar3 = STRATEGY_PILLARS[2]
+
+  if (reduce) {
+    return (
+      <section id="purpose" ref={trackRef} className="chapter-section purpose-horizon-section is-reduced">
+        <div className="purpose-wash-emerald" aria-hidden="true" />
+        <div className="chapter-inner purpose-reduced-inner">
+          <header className="purpose-reduced-head">
+            <ChapterCrest label="Purpose · Mission · Vision" />
+            <h2 className="display-h1" style={{ fontSize: 'clamp(38px, 5vw, 68px)', marginTop: 12 }}>
+              Rooted in one city. <em className="gold-word">Built to travel.</em>
+            </h2>
+            <p className="lead-copy" style={{ marginTop: 14, maxWidth: '42em' }}>
+              Twenty years of Hotel SVN Lake Palace hospitality, poured into Vizianagaram’s first modern Indian table.
+            </p>
+          </header>
+
+          <div className="purpose-bands">
+            <GoldHairline flush />
+            {STRATEGY_PILLARS.map((p) => (
+              <div key={p.id}>
+                <article id={p.id} className={`purpose-band is-${p.key}`}>
+                  <div className="purpose-band-left">
+                    <span className="purpose-band-num">{p.num}</span>
+                    <span className="purpose-band-word">{p.word}</span>
+                    <div className="purpose-band-anchor">{p.anchor}</div>
+                  </div>
+                  <div className="purpose-band-title">
+                    <h3>{p.titleLead} <em>{p.titleEm}</em></h3>
+                  </div>
+                  <div className="purpose-band-copy">
+                    <p>{p.copy}</p>
+                  </div>
+                </article>
+                <GoldHairline flush />
+              </div>
+            ))}
           </div>
 
-          <div className="purpose-dock-wrap">
-            <div id="purpose-stage-dock" className="mark-dock" style={{ width: 220, height: 220 }}>
-              <div className="mark-dock-vitrine" />
-              <DockedMark id="purpose-docked-mark" mode="arc" caption="The House North Star" />
+          <div className="purpose-promise-finale">
+            <GoldHairline ornament />
+            <span className="eyebrow">The House Promise</span>
+            <p className="purpose-promise-line">
+              The kitchen <em>keeps its promise.</em>
+            </p>
+            <p className="purpose-promise-sub">
+              Every flame tended, every pour balanced, every table held without hurry.
+            </p>
+            {onNext && (
+              <div className="stage-next-row">
+                <button type="button" className="stage-sun-next" onClick={onNext}>
+                  <span className="stage-cue-pin" />
+                  <span>Enter Design Thinking ↓</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section id="purpose" ref={trackRef} className="chapter-section purpose-horizon-section">
+      <div className="purpose-sticky-stage">
+        {/* Scroll-Shifting Atmospheric Washes */}
+        <motion.div
+          className="purpose-wash-emerald"
+          style={{ opacity: emeraldOp }}
+          aria-hidden="true"
+        />
+        <motion.div
+          className="purpose-wash-ember"
+          style={{ opacity: emberOp }}
+          aria-hidden="true"
+        />
+        <motion.div
+          className="purpose-wash-horizon"
+          style={{ opacity: horizonWashOp }}
+          aria-hidden="true"
+        />
+
+        {/* Sculptural Expanding Horizon Compass SVG (Open 2 o'clock arc always unrotated) */}
+        <motion.div
+          className="purpose-compass-wrap"
+          style={{ scale: compassScale }}
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="-520 -300 1040 600"
+            preserveAspectRatio="xMidYMid slice"
+            className="purpose-compass-svg"
+          >
+            {/* Outer astrolabe meridian rings — gentle rotation */}
+            <motion.g style={{ rotate: ringRotate }}>
+              <circle
+                cx="0"
+                cy="0"
+                r="268"
+                fill="none"
+                stroke="rgba(212, 175, 55, 0.14)"
+                strokeWidth="0.9"
+                strokeDasharray="2 12"
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="236"
+                fill="none"
+                stroke="rgba(236, 229, 216, 0.06)"
+                strokeWidth="0.7"
+              />
+            </motion.g>
+
+            {/* Inner counter-rotating meridian arc ring */}
+            <motion.g style={{ rotate: innerRingRotate }}>
+              <circle
+                cx="0"
+                cy="0"
+                r="204"
+                fill="none"
+                stroke="rgba(227, 196, 106, 0.12)"
+                strokeWidth="0.8"
+                strokeDasharray="64 28 18 28"
+              />
+            </motion.g>
+
+            {/* Expanding coastal horizon axis extending outward through Beat 03 */}
+            <g>
+              <motion.line
+                x1="-184"
+                y1="0"
+                x2="-500"
+                y2="0"
+                stroke="rgba(212, 175, 55, 0.24)"
+                strokeWidth="0.85"
+                style={{ pathLength: meridianLen }}
+              />
+              <motion.line
+                x1="184"
+                y1="0"
+                x2="500"
+                y2="0"
+                stroke="rgba(212, 175, 55, 0.24)"
+                strokeWidth="0.85"
+                style={{ pathLength: meridianLen }}
+              />
+            </g>
+
+            {/* Coastal Andhra Waypoint Ticks fading in for Vision */}
+            <motion.g style={{ opacity: coastalNodesOp }}>
+              {[-275, -365, -445, 275, 365, 445].map((wx) => (
+                <g key={wx}>
+                  <line
+                    x1={wx}
+                    y1="-8"
+                    x2={wx}
+                    y2="8"
+                    stroke="rgba(227, 196, 106, 0.42)"
+                    strokeWidth="0.9"
+                  />
+                  <circle
+                    cx={wx}
+                    cy="0"
+                    r="2.4"
+                    fill="#E3C46A"
+                  />
+                </g>
+              ))}
+            </motion.g>
+
+            {/* Sacred Svanya Open Arc (open strictly at 2 o'clock, unrotated) */}
+            <motion.g style={{ opacity: arcGroupOp }}>
+              <motion.path
+                d="M 161.90 5.65 A 162 162 0 1 1 112.53 -116.53"
+                fill="none"
+                stroke="rgba(227, 196, 106, 0.72)"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                style={{ pathLength: arcStrokeLen }}
+              />
+              <motion.path
+                d="M 147.91 5.16 A 148 148 0 1 1 102.81 -106.46"
+                fill="none"
+                stroke="rgba(212, 175, 55, 0.34)"
+                strokeWidth="0.8"
+                strokeLinecap="round"
+                style={{ pathLength: arcStrokeLen }}
+              />
+            </motion.g>
+          </svg>
+        </motion.div>
+
+        {/* Top Edge Vignette */}
+        <div className="purpose-top-vignette" aria-hidden="true" />
+
+        {/* Top HUD Crest & Interactive 4-Stop Horizon Meter */}
+        <div className="purpose-hud-top">
+          <div className="purpose-crest-group">
+            <ChapterCrest label="Purpose · Mission · Vision" />
+            <span className="purpose-heritage-line">
+              Twenty years of Hotel SVN Lake Palace hospitality
+            </span>
+          </div>
+
+          <div className="purpose-beat-nav" role="tablist" aria-label="Purpose chapters">
+            {HORIZON_STOPS.map((stop, idx) => {
+              const isOn = activeBeat === idx
+              return (
+                <button
+                  key={stop.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isOn}
+                  className={`purpose-beat-btn ${isOn ? 'is-active' : ''}`}
+                  onClick={() => jumpToBeat(stop.frac)}
+                >
+                  {stop.label}
+                </button>
+              )
+            })}
+            <div className="purpose-beat-track" aria-hidden="true">
+              <motion.div
+                className="purpose-beat-fill"
+                style={{ scaleX: smoothProgress }}
+              />
             </div>
           </div>
-        </header>
-
-        <GoldHairline flush delay={0.22} />
-
-        <div className="purpose-triptych">
-          {STRATEGY_PILLARS.map((pillar, idx) => (
-            <RevealCard
-              key={pillar.key}
-              id={pillar.id}
-              delay={0.08 + idx * 0.08}
-              className={`purpose-triptych-col is-${pillar.key}`}
-            >
-              <div className="purpose-col-meta">
-                <span className="purpose-col-num">{pillar.num}</span>
-                <span className="purpose-col-word">{pillar.word}</span>
-              </div>
-              <h3 className="purpose-col-title">
-                {pillar.titleLead} <em className="gold-word">{pillar.titleEm}</em>
-              </h3>
-              <p className="purpose-col-copy">{pillar.copy}</p>
-              <div className="purpose-col-anchor">{pillar.anchor}</div>
-            </RevealCard>
-          ))}
         </div>
 
-        <Cue className="purpose-mandate-open" delay={0.14} y={16}>
-          <span className="eyebrow">The Operating Promise</span>
-          <p className="purpose-mandate-line">
-            The kitchen <em>keeps its promise</em>.
-          </p>
-        </Cue>
+        {/* Center Monolithic Monograph Stage */}
+        <div className="purpose-stage-center">
+          {/* BEAT 01 · PURPOSE */}
+          <motion.article
+            id={pillar1.id}
+            className="purpose-act-frame"
+            style={{
+              opacity: b1Op,
+              y: b1Y,
+              pointerEvents: activeBeat === 0 ? 'auto' : 'none',
+            }}
+          >
+            <div className="purpose-act-meta">
+              <span className="purpose-act-num">{pillar1.num}</span>
+              <span className="purpose-act-word">{pillar1.word}</span>
+            </div>
+            <h2 className="purpose-act-headline">
+              Rooted in one city.
+              <br />
+              <em className="gold-word">{pillar1.titleLead} {pillar1.titleEm}</em>
+            </h2>
+            <p className="purpose-act-copy">
+              {pillar1.copy} Carrying two decades of Hotel SVN Lake Palace hospitality into Vizianagaram’s first modern Indian table.
+            </p>
+            <div className="purpose-act-anchor">{pillar1.anchor}</div>
+          </motion.article>
 
-        {onNext && (
-          <Cue className="stage-next-row" delay={0.18} y={12}>
-            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
-              <span className="stage-cue-pin" />
-              <span>Step Into Market Position ↓</span>
-            </button>
-          </Cue>
-        )}
-      </FilmChapterEnvelope>
+          {/* BEAT 02 · MISSION */}
+          <motion.article
+            id={pillar2.id}
+            className="purpose-act-frame"
+            style={{
+              opacity: b2Op,
+              y: b2Y,
+              pointerEvents: activeBeat === 1 ? 'auto' : 'none',
+            }}
+          >
+            <div className="purpose-act-meta">
+              <span className="purpose-act-num">{pillar2.num}</span>
+              <span className="purpose-act-word">{pillar2.word}</span>
+            </div>
+            <h2 className="purpose-act-headline">
+              {pillar2.titleLead}
+              <br />
+              <em className="gold-word">{pillar2.titleEm}</em>
+            </h2>
+            <p className="purpose-act-copy">{pillar2.copy}</p>
+            <div className="purpose-act-anchor">{pillar2.anchor}</div>
+          </motion.article>
+
+          {/* BEAT 03 · VISION */}
+          <motion.article
+            id={pillar3.id}
+            className="purpose-act-frame"
+            style={{
+              opacity: b3Op,
+              y: b3Y,
+              pointerEvents: activeBeat === 2 ? 'auto' : 'none',
+            }}
+          >
+            <div className="purpose-act-meta">
+              <span className="purpose-act-num">{pillar3.num}</span>
+              <span className="purpose-act-word">{pillar3.word}</span>
+            </div>
+            <h2 className="purpose-act-headline">
+              {pillar3.titleLead}
+              <br />
+              <em className="gold-word">{pillar3.titleEm}</em>
+            </h2>
+            <p className="purpose-act-copy">{pillar3.copy}</p>
+            <div className="purpose-act-anchor">{pillar3.anchor}</div>
+          </motion.article>
+
+          {/* BEAT 04 · THE HOUSE PROMISE */}
+          <motion.div
+            className="purpose-act-frame is-promise"
+            style={{
+              opacity: b4Op,
+              y: b4Y,
+              pointerEvents: activeBeat === 3 ? 'auto' : 'none',
+            }}
+          >
+            <div className="purpose-promise-star" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 100 100">
+                <path
+                  d={CUSPED_DIAMOND_D}
+                  fill="rgba(4, 6, 5, 0.9)"
+                  stroke="#E3C46A"
+                  strokeWidth="5"
+                />
+              </svg>
+            </div>
+            <span className="eyebrow" style={{ marginBottom: 12 }}>The House Promise</span>
+            <h2 className="purpose-promise-headline">
+              The kitchen <em className="gold-word">keeps its promise.</em>
+            </h2>
+            <p className="purpose-act-copy" style={{ marginTop: 18 }}>
+              Every flame tended, every pour balanced, every table held without hurry.
+            </p>
+            {onNext && (
+              <div className="purpose-promise-cta-wrap">
+                <button
+                  type="button"
+                  className="stage-sun-next"
+                  onClick={onNext}
+                  data-cursor="Next Act"
+                >
+                  <span className="stage-cue-pin" />
+                  <span>Enter Design Thinking ↓</span>
+                </button>
+              </div>
+            )}
+          </motion.div>
+        </div>
+
+        {/* Quiet Scroll Hint on Early Beats */}
+        <div
+          className={`purpose-scroll-whisper ${activeBeat === 3 ? 'is-hidden' : ''}`}
+          aria-hidden="true"
+        >
+          <span>Scroll to cross Purpose → Mission → Vision</span>
+        </div>
+      </div>
     </section>
   )
 }

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
-import { CircleLatticeHalo, PatternFrieze } from '../components/PatternSystem.jsx'
+import { StarLatticeHalo, PatternFrieze } from '../components/PatternSystem.jsx'
 import { DRIFT_TEST_ITEMS } from '../data/brandData.js'
 import { Cue, FilmChapterEnvelope, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
@@ -37,7 +37,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
         <div className="section-header-grid">
           <div>
             <Cue delay={0.04} y={14}>
-              <ChapterCrest label="Stewardship" />
+              <ChapterCrest label="House Standard" />
             </Cue>
             <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
               The Drift Test
@@ -45,7 +45,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
           </div>
           <Cue delay={0.22} y={16}>
             <p className="lead-copy" style={{ marginTop: 0 }}>
-              Audit every six months — and before every city launch — to protect house standards.
+              Six quiet checks before opening night — and before any new city opens.
             </p>
           </Cue>
         </div>
@@ -86,7 +86,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   {pct}%
                 </div>
                 <div style={{ fontSize: 13.5, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--mute)', marginTop: 4 }}>
-                  Coherence Score
+                  House Alignment
                 </div>
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
           <div>
             <div className="drift-controls-bar">
               <span className="drift-controls-status">
-                {count} / {DRIFT_TEST_ITEMS.length} {count === DRIFT_TEST_ITEMS.length ? '· House Standard' : '· Criteria Active'}
+                {count} / {DRIFT_TEST_ITEMS.length} {count === DRIFT_TEST_ITEMS.length ? '· Ready for Service' : '· Checks Held'}
               </span>
               <div className="drift-controls-actions">
                 <button
@@ -104,7 +104,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   onClick={verifyAll}
                   disabled={count === DRIFT_TEST_ITEMS.length}
                 >
-                  Verify All
+                  Check All
                 </button>
                 <span className="drift-ctrl-sep" aria-hidden="true">/</span>
                 <button
@@ -113,7 +113,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
                   onClick={resetAll}
                   disabled={count === 0}
                 >
-                  Reset
+                  Clear
                 </button>
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
             data-dock-mode="handoff"
             style={{ position: 'relative', width: 'min(290px, 58vw)', aspectRatio: '1020/1007' }}
           >
-            <CircleLatticeHalo />
+            <StarLatticeHalo />
             {finaleReady && <PaintArc delay={0.1} replayKey={100} />}
             <motion.div
               className="pa-inner-fit"
@@ -209,7 +209,7 @@ export default function CloseSection({ onTop, onExploreWorld }) {
               Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
             </p>
             <div className="close-finale-meta">
-              84 Covers · Brass &amp; Charcoal · Hotel SVN Lake Palace
+              84 Seats · Brass &amp; Charcoal · Hotel SVN Lake Palace
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>

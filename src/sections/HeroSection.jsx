@@ -171,8 +171,8 @@ export default function HeroSection({ onEnter }) {
     const revealTimer = setTimeout(() => {
       setWordStageReady(true)
       intervalId = setInterval(() => {
-        // Hold the current script while the mark is away, so it comes home exactly as it left.
-        if (window.scrollY > 8) return
+        // Hold the current script while the mark is away or hidden, so it comes home cleanly.
+        if (window.scrollY > 8 || document.hidden) return
         setBeatIndex((idx) => (idx + 1) % SCRIPT_CYCLE.length)
       }, 5200)
     }, Math.round((END - 0.05) * 1000))

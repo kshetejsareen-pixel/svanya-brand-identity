@@ -13,7 +13,7 @@ const MAX_ALPHA = 0.62
 const PARALLAX = 0.1
 const RIPPLE_MS = 2200
 const TEXT_SELECTOR =
-  'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-tester, .type-role-row, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"]'
+  'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-tester, .type-role-row, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"], .purpose-band, .pos-room-row, .pos-feature-copy, .voice-trait-tab, .voice-studio-stage'
 
 const MOOD_BASE_RGB = [
   [194, 204, 218], // Cold Obsidian
@@ -142,11 +142,22 @@ export default function AmbientCanvas() {
       blockTimer = setTimeout(measureBlocks, 260)
     }
 
+    const IDLE_SLEEP_MS = 3200
+    let lastActivity = performance.now()
+    let raf = 0
+    let prev = performance.now()
+    let simMs = 0
+
+    const markActive = () => {
+      lastActivity = performance.now()
+    }
+
     const ripples = []
     const onRipple = (e) => {
       if (reduce) return
       ripples.push({ ...e.detail, age: 0 })
       if (ripples.length > 4) ripples.shift()
+      wakeLoop()
     }
     window.addEventListener('svanya:ripple', onRipple)
 
@@ -158,24 +169,28 @@ export default function AmbientCanvas() {
     const resize = () => {
       w = window.innerWidth
       h = window.innerHeight
-      dpr = Math.min(1.5, window.devicePixelRatio || 1)
+      dpr = Math.min(1.25, window.devicePixelRatio || 1)
       canvas.width = w * dpr
       canvas.height = h * dpr
       measureHero()
       populatePools()
       buildField()
       queueBlocks()
+      markActive()
     }
 
     const onMove = (e) => {
       pointer.x = e.clientX
       pointer.y = e.clientY
       pointer.active = true
+      wakeLoop()
     }
 
     const onLeave = () => {
       pointer.active = false
     }
+
+    const onScroll = () => wakeLoop()
 
     const onDown = (e) => {
       if (reduce) return
@@ -191,6 +206,7 @@ export default function AmbientCanvas() {
           r: Math.random() * 1.8 + 0.8,
         })
       }
+      wakeLoop()
     }
 
     resize()
@@ -205,12 +221,10 @@ export default function AmbientCanvas() {
     window.addEventListener('resize', resize)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('focus', onScroll)
     window.addEventListener('blur', onLeave)
     document.documentElement.addEventListener('pointerleave', onLeave)
-
-    let raf = 0
-    let prev = performance.now()
-    let simMs = 0
 
     const drawPointerAmbientWash = (heroClearAtY) => {
       if (reduce || smoothPtr.gain <= 0.005) return
@@ -441,10 +455,10 @@ export default function AmbientCanvas() {
 
     const frame = (now) => {
       raf = 0
-      if (document.hidden) return
+      if (document.hidden || document.documentElement.classList.contains('scene-04-quiet-bg')) return
 
       const elapsedMs = now - prev
-      if (elapsedMs < 32) {
+      if (elapsedMs < 34) {
         if (!reduce) raf = requestAnimationFrame(frame)
         return
       }
@@ -455,40 +469,66 @@ export default function AmbientCanvas() {
 
       renderScene(dt, simMs)
 
+      if (
+        !reduce &&
+        now - lastActivity >= IDLE_SLEEP_MS &&
+        bursts.length === 0 &&
+        ripples.length === 0
+      ) {
+        // Settle pointer ambient wash cleanly so one idle frame stays warm and calm
+        pointer.active = false
+        if (smoothPtr.gain <= 0.015) {
+          smoothPtr.gain = 0
+          return
+        }
+      }
+
       if (!reduce && !document.hidden) {
         raf = requestAnimationFrame(frame)
       }
     }
 
+    function wakeLoop() {
+      lastActivity = performance.now()
+      if (reduce || raf || document.hidden || document.documentElement.classList.contains('scene-04-quiet-bg')) return
+      prev = lastActivity
+      raf = requestAnimationFrame(frame)
+    }
+
     const onVisibility = () => {
-      if (document.hidden) {
+      const quiet = document.documentElement.classList.contains('scene-04-quiet-bg')
+      if (document.hidden || quiet) {
         if (raf) {
           cancelAnimationFrame(raf)
           raf = 0
         }
-      } else if (!reduce && !raf) {
-        prev = performance.now()
-        raf = requestAnimationFrame(frame)
+      } else if (!reduce) {
+        wakeLoop()
       }
     }
+
+    const mo = new MutationObserver(onVisibility)
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
     document.addEventListener('visibilitychange', onVisibility)
 
     if (reduce) {
       renderScene(16, 800)
-    } else if (!document.hidden) {
-      prev = performance.now()
-      raf = requestAnimationFrame(frame)
+    } else if (!document.hidden && !document.documentElement.classList.contains('scene-04-quiet-bg')) {
+      wakeLoop()
     }
 
     return () => {
       cancelAnimationFrame(raf)
+      mo.disconnect()
       heroRO.disconnect()
       clearTimeout(blockTimer)
       window.removeEventListener('svanya:ripple', onRipple)
       document.removeEventListener('visibilitychange', onVisibility)
       document.documentElement.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('blur', onLeave)
+      window.removeEventListener('focus', onScroll)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)

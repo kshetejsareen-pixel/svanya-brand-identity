@@ -131,8 +131,8 @@ export default function Lustre2DStudy() {
       </div>
 
       <div className="lustre-2d-footer">
-        <span>2D Foil &amp; Geometry Study</span>
-        <span>Move cursor across sheet to preview grazing light</span>
+        <span>Studio Foil Study</span>
+        <span>Move across the surface to trace grazing light</span>
       </div>
     </div>
   )

@@ -156,7 +156,7 @@ export default function ColourSection({ onCopy }) {
             <p className="colour-hero-desc">{primaryBlack.desc}</p>
 
             <div className="colour-governance-pill">
-              <strong>Designer Rule:</strong> {primaryBlack.rule}
+              <strong>House Rule:</strong> {primaryBlack.rule}
             </div>
           </div>
         </Cue>
@@ -200,7 +200,7 @@ export default function ColourSection({ onCopy }) {
                   className={`cs-logo-stage ${isFoilOnly ? 'is-foil-only' : ''}`}
                   style={{ background: isFoilOnly ? '#000000' : c.hex }}
                 >
-                  {isFoilOnly && <span className="cs-foil-badge">Foil Hardware Only</span>}
+                  {isFoilOnly && <span className="cs-foil-badge">Foil &amp; Brass Only</span>}
                   <div className="cs-logo-box">
                     <div
                       className="mask-el m-mark lus-surface"
@@ -228,13 +228,18 @@ export default function ColourSection({ onCopy }) {
 
         {/* Typography Ink Only Guardrail Banner */}
         <Cue delay={0.14} y={14} className="colour-ink-guardrail">
-          <div className="ink-swatch-pill" onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)} data-cursor="Copy #ECE5D8">
+          <button
+            type="button"
+            className="ink-swatch-pill"
+            onClick={() => copyHex(TYPE_ON_DARK.name, TYPE_ON_DARK.hex)}
+            data-cursor="Copy #ECE5D8"
+          >
             <span className="ink-aa">Aa</span>
             <div>
               <strong>{TYPE_ON_DARK.name} · {TYPE_ON_DARK.hex}</strong>
               <span>RGB 236 · 229 · 216 — Text ink on dark grounds only (0% card fill)</span>
             </div>
-          </div>
+          </button>
           <span className="ink-hint">Click to copy Warm White hex</span>
         </Cue>
 
@@ -252,18 +257,23 @@ export default function ColourSection({ onCopy }) {
               hairlines wake up under light.
             </p>
 
-            <div className="chip-tabs" style={{ marginTop: 22 }}>
-              {LUSTRE_CRAFT_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`chip-tab ${craftMode.id === m.id ? 'on' : ''}`}
-                  onClick={() => setCraftMode(m)}
-                >
-                  {craftMode.id === m.id && <motion.span layoutId="lustre-craft-pill" className="chip-tab-bg" />}
-                  {m.label}
-                </button>
-              ))}
+            <div className="chip-tabs" role="tablist" aria-label="Foil and brass finishes" style={{ marginTop: 22 }}>
+              {LUSTRE_CRAFT_MODES.map((m) => {
+                const isOn = craftMode.id === m.id
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isOn}
+                    className={`chip-tab ${isOn ? 'on' : ''}`}
+                    onClick={() => setCraftMode(m)}
+                  >
+                    {isOn && <motion.span layoutId="lustre-craft-pill" className="chip-tab-bg" />}
+                    {m.label}
+                  </button>
+                )
+              })}
             </div>
 
             <div className="atelier-angle-control">
@@ -307,7 +317,7 @@ export default function ColourSection({ onCopy }) {
 
             <div className="atelier-top-hud">
               <span>{craftMode.dish}</span>
-              <span>Matte Ground · Foil Hardware Only</span>
+              <span>Matte Surface · Foil Highlights Only</span>
             </div>
 
             <div className="atelier-centerpiece">
@@ -322,7 +332,7 @@ export default function ColourSection({ onCopy }) {
                 />
               </div>
               <div className="atelier-foil-caption">
-                <div>Char-roasted malai broccoli · Smoked ghee kulcha</div>
+                <div>24-hour black dal · Smoked ghee kulcha</div>
                 <span>Warm White #ECE5D8 Type on {craftMode.label}</span>
               </div>
             </div>

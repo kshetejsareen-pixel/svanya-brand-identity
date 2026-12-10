@@ -1,4 +1,4 @@
-const ANCHOR_IDS = ['purpose', 'positioning', 'mark', 'close']
+const ANCHOR_IDS = ['purpose', 'mark', 'positioning', 'close']
 const FALLBACK_STOPS = [0.32, 0.48, 0.62, 0.88]
 
 export function smoothstep(edge0, edge1, x) {

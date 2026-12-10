@@ -5,7 +5,7 @@ import DockedMark from '../components/DockedMark.jsx'
 import { TYPE_ROLES } from '../data/brandData.js'
 import { Cue, FilmChapterEnvelope, LUX_EASE, REVEAL_VIEWPORT, SplitLineReveal } from '../components/MotionPrimitives.jsx'
 
-export default function TypographySection() {
+export default function TypographySection({ onNext }) {
   const [sampleText, setSampleText] = useState('Welcome to Svanya')
   const [fontSize, setFontSize] = useState(64)
   const [tracking, setTracking] = useState(-1)
@@ -70,7 +70,7 @@ export default function TypographySection() {
               Aa Gg <span style={{ color: 'var(--gold-light)', fontWeight: 500 }}>₹780</span>
             </div>
             <p className="lead-copy" style={{ fontSize: 13.5 }}>
-              Open counters and tabular figures engineered for clear candlelight reading at 9–11 pt.
+              Open counters and tabular figures shaped for clear reading by candlelight at 9–11 pt.
             </p>
             <a className="pill-btn" style={{ marginTop: 14 }} href="./fonts/HankenGrotesk-Variable.ttf" download>
               Download Hanken TTF
@@ -155,8 +155,11 @@ export default function TypographySection() {
                   transition={{ duration: 0.55, delay: i * 0.06, ease: LUX_EASE }}
                   whileHover={{ x: 6 }}
                 >
-                  <span style={{ color: 'var(--bone)', fontWeight: 500 }}>{r.role}</span>
-                  <span style={{ color: 'var(--gold-light)', fontVariantNumeric: 'tabular-nums' }}>{r.size}</span>
+                  <div className="type-role-meta">
+                    <span style={{ color: 'var(--bone)', fontWeight: 500 }}>{r.role}</span>
+                    <span style={{ color: 'var(--gold-light)', fontVariantNumeric: 'tabular-nums' }}>{r.size}</span>
+                  </div>
+                  <span className={`type-role-sample is-${r.cls}`}>{r.sample}</span>
                   <span className="type-role-spec" style={{ color: 'var(--mute)' }}>{r.spec}</span>
                 </motion.div>
               ))}
@@ -165,11 +168,20 @@ export default function TypographySection() {
             <div className="type-dock-wrap">
               <div id="typography-stage-dock" className="mark-dock" style={{ width: 170, height: 170 }}>
                 <div className="mark-dock-vitrine" />
-                <DockedMark id="typography-docked-mark" mode="word" caption="The Seasons Light · hand-kerned" />
+                <DockedMark id="typography-docked-mark" mode="word" caption="The Seasons Light · hand-spaced" />
               </div>
             </div>
           </div>
         </Cue>
+
+        {onNext && (
+          <Cue delay={0.18} y={12} className="stage-next-row">
+            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
+              <span className="stage-cue-pin" />
+              <span>Discover the City Firsts ↓</span>
+            </button>
+          </Cue>
+        )}
       </FilmChapterEnvelope>
     </section>
   )

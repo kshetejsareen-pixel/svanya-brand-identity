@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -11,7 +12,6 @@ import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { PATTERNS, PatternFrieze } from '../components/PatternSystem.jsx'
 import {
-  AnimatedCounter,
   Cue,
   FilmChapterEnvelope,
   GoldHairline,
@@ -24,13 +24,12 @@ import {
 import {
   BRAND_WORLD_CATEGORIES,
   BRAND_WORLD_ITEMS,
-  BRAND_WORLD_TOTAL_VIEWS,
 } from '../data/brandWorldData.js'
 
 const VIEW_MODES = [
   { id: 'stage', label: 'Cinema Stage' },
   { id: 'grid', label: 'Lookbook Grid' },
-  { id: 'index', label: 'Spec Ledger' },
+  { id: 'index', label: 'Index Ledger' },
 ]
 
 const LOOM_MOTIONS = [
@@ -74,12 +73,14 @@ export default function BrandWorldSection({ onZoom }) {
   const stageRef = useRef(null)
   const filmstripRef = useRef(null)
   const filmstripSyncRef = useRef(false)
+  const isInView = useInView(sectionRef, { amount: 0.04 })
 
   // Reset contextual inspector state cleanly whenever selectedId changes
   useEffect(() => {
+    const nextItem = BRAND_WORLD_ITEMS.find((it) => it.id === selectedId)
     setVariantIdx(0)
     setWardrobeCut('both')
-    setPatMode('variant')
+    setPatMode(nextItem?.forceLoom ? 'loom' : 'variant')
     setTileScale(0.85)
     setStrokeW(1.2)
     setLoomMotion('sheen')
@@ -101,11 +102,6 @@ export default function BrandWorldSection({ onZoom }) {
     }
     return counts
   }, [])
-
-  const loomCount = useMemo(
-    () => BRAND_WORLD_ITEMS.filter((i) => Boolean(i.loomId)).length,
-    []
-  )
 
   const currentCategoryMeta = useMemo(
     () =>
@@ -186,7 +182,7 @@ export default function BrandWorldSection({ onZoom }) {
     activeItem?.pos ||
     (activeItem?.layout === 'pair' ? '50% 15%' : '50% 50%')
 
-  const isLoomActive = Boolean(activeItem?.loomId && patMode === 'loom')
+  const isLoomActive = Boolean(activeItem?.loomId && (activeItem?.forceLoom || patMode === 'loom'))
   const isBlueprintStage = Boolean(
     activeItem?.blueprintId && (activeVariant?.mode === 'cad' || !activeVariant)
   )
@@ -271,12 +267,13 @@ export default function BrandWorldSection({ onZoom }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  // Auto-tour progression every 5.4s
+  // Auto-tour progression every 5.4s (only while Brand World is in view)
   useEffect(() => {
-    if (!autoTour || viewMode !== 'stage' || filteredItems.length <= 1) {
+    if (!isInView || !autoTour || viewMode !== 'stage' || filteredItems.length <= 1) {
       return undefined
     }
     const timer = window.setInterval(() => {
+      if (document.hidden) return
       setSlideDir(1)
       filmstripSyncRef.current = true
       setSelectedId((prev) => {
@@ -287,7 +284,7 @@ export default function BrandWorldSection({ onZoom }) {
       setWipeTick((t) => t + 1)
     }, 5400)
     return () => window.clearInterval(timer)
-  }, [autoTour, viewMode, filteredItems])
+  }, [isInView, autoTour, viewMode, filteredItems])
 
   const handleStagePointer = (e) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -357,7 +354,7 @@ export default function BrandWorldSection({ onZoom }) {
     if (isBlueprintStage) {
       return (
         <span className="bw-reel-badge">
-          <i className="bw-reel-dot" /> Live CAD Elevation
+          <i className="bw-reel-dot" /> Live Entrance Study
         </span>
       )
     }
@@ -397,14 +394,14 @@ export default function BrandWorldSection({ onZoom }) {
         className="bw-scrub-marquee"
         items={[
           'Table & Service',
-          'Signage & Façade',
+          'Doorway & Signage',
           'Brigade Wardrobe',
           'Food & Beverage Books',
           'Stationery & Foil',
           'Packaging & Carry',
           'Gifting & Objects',
           'Social Media Directions',
-          'P01 & P02 Pattern Looms',
+          'P01 Fretwork & Grill Star Looms',
         ]}
       />
 
@@ -428,34 +425,10 @@ export default function BrandWorldSection({ onZoom }) {
                 Every approved object, garment, menu, foil sheet, carrier, social grid, and live pattern weave.
               </p>
             </Cue>
-            <Cue delay={0.24} y={12}>
-              <div className="bw-telemetry-row">
-                <div className="bw-metric">
-                  <span className="bw-metric-num">
-                    <AnimatedCounter to={BRAND_WORLD_ITEMS.length} duration={0.5} />
-                  </span>
-                  <span className="bw-metric-label">Approved Works</span>
-                </div>
-                <div className="bw-metric-sep" />
-                <div className="bw-metric">
-                  <span className="bw-metric-num">
-                    <AnimatedCounter to={BRAND_WORLD_TOTAL_VIEWS} duration={0.55} />
-                  </span>
-                  <span className="bw-metric-label">Rendered Views</span>
-                </div>
-                <div className="bw-metric-sep" />
-                <div className="bw-metric">
-                  <span className="bw-metric-num">
-                    {BRAND_WORLD_CATEGORIES.length - 1}
-                  </span>
-                  <span className="bw-metric-label">Disciplines</span>
-                </div>
-                <div className="bw-metric-sep" />
-                <div className="bw-metric">
-                  <span className="bw-metric-num">{loomCount}</span>
-                  <span className="bw-metric-label">Live SVG Looms</span>
-                </div>
-              </div>
+            <Cue delay={0.22} y={12}>
+              <p className="bw-edition-note">
+                {BRAND_WORLD_ITEMS.length} approved touchpoints across {BRAND_WORLD_CATEGORIES.length - 1} disciplines — from doorway brass to table linen.
+              </p>
             </Cue>
           </div>
 
@@ -692,12 +665,16 @@ export default function BrandWorldSection({ onZoom }) {
                               {loomMotion === 'sheen' && (
                                 <motion.div
                                   className="pattern-jali-sheen"
-                                  animate={{ x: ['-45%', '145%'] }}
-                                  transition={{
-                                    duration: 7.5,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                  }}
+                                  animate={isInView ? { x: ['-45%', '145%'] } : { x: '0%' }}
+                                  transition={
+                                    isInView
+                                      ? {
+                                          duration: 7.5,
+                                          repeat: Infinity,
+                                          ease: 'easeInOut',
+                                        }
+                                      : { duration: 0.25 }
+                                  }
                                   aria-hidden="true"
                                 />
                               )}
@@ -715,7 +692,7 @@ export default function BrandWorldSection({ onZoom }) {
                                     patternUnits="userSpaceOnUse"
                                     patternTransform={`scale(${tileScale})`}
                                     animate={
-                                      loomMotion === 'drift'
+                                      isInView && loomMotion === 'drift'
                                         ? {
                                             x:
                                               activePattern.id === 'p01'
@@ -725,7 +702,7 @@ export default function BrandWorldSection({ onZoom }) {
                                         : { x: 0 }
                                     }
                                     transition={
-                                      loomMotion === 'drift'
+                                      isInView && loomMotion === 'drift'
                                         ? {
                                             duration: 18,
                                             repeat: Infinity,
@@ -742,7 +719,7 @@ export default function BrandWorldSection({ onZoom }) {
                                       vectorEffect="non-scaling-stroke"
                                       initial={{ pathLength: 0, strokeOpacity: 0.55 }}
                                       animate={
-                                        loomMotion === 'weave'
+                                        isInView && loomMotion === 'weave'
                                           ? {
                                               pathLength: 1,
                                               strokeOpacity: [0.35, 0.95, 0.35],
@@ -750,7 +727,7 @@ export default function BrandWorldSection({ onZoom }) {
                                           : { pathLength: 1, strokeOpacity: 0.78 }
                                       }
                                       transition={
-                                        loomMotion === 'weave'
+                                        isInView && loomMotion === 'weave'
                                           ? {
                                               pathLength: {
                                                 duration: 1.8,
@@ -1005,7 +982,7 @@ export default function BrandWorldSection({ onZoom }) {
                                       textAnchor="middle"
                                       transform="rotate(-90 1490 640)"
                                     >
-                                      7'-9" AFF
+                                      7'-9" mount
                                     </text>
                                   </g>
                                 </svg>
@@ -1035,22 +1012,20 @@ export default function BrandWorldSection({ onZoom }) {
                               className={`bw-stage-img ${displayFit === 'contain' ? 'is-contain' : ''}`}
                               style={{ objectPosition: displayPos }}
                               animate={
-                                reduce
-                                  ? undefined
+                                reduce || !isInView
+                                  ? { scale: 1, x: '0%' }
                                   : displayFit === 'contain'
                                     ? { scale: 1, x: '0%' }
                                     : { scale: [1, 1.045, 1], x: ['0%', '-1%', '0%'] }
                               }
                               transition={
-                                reduce
-                                  ? undefined
-                                  : displayFit === 'contain'
-                                    ? { duration: 0.3 }
-                                    : {
-                                        duration: 14,
-                                        repeat: Infinity,
-                                        ease: 'easeInOut',
-                                      }
+                                reduce || !isInView || displayFit === 'contain'
+                                  ? { duration: 0.3 }
+                                  : {
+                                      duration: 14,
+                                      repeat: Infinity,
+                                      ease: 'easeInOut',
+                                    }
                               }
                             />
                           )}
@@ -1115,7 +1090,7 @@ export default function BrandWorldSection({ onZoom }) {
                           <span className="eyebrow">{activeItem.tag}</span>
                           <h3 className="bw-stage-title">{activeItem.title}</h3>
                           <div className="bw-stage-finish">
-                            <span>Spec</span>
+                            <span>Craft</span>
                             <strong>{displayFinish}</strong>
                           </div>
                           <GoldHairline
@@ -1174,11 +1149,11 @@ export default function BrandWorldSection({ onZoom }) {
                                 <button
                                   type="button"
                                   role="tab"
-                                  aria-selected={patMode === 'loom'}
-                                  className={`chip-tab ${patMode === 'loom' ? 'on' : ''}`}
+                                  aria-selected={isLoomActive}
+                                  className={`chip-tab ${isLoomActive ? 'on' : ''}`}
                                   onClick={() => setPatMode('loom')}
                                 >
-                                  {patMode === 'loom' && (
+                                  {isLoomActive && (
                                     <motion.span
                                       layoutId="bw-pat-mode-pill"
                                       className="chip-tab-bg"
@@ -1188,7 +1163,7 @@ export default function BrandWorldSection({ onZoom }) {
                                 </button>
                               </div>
 
-                              {patMode === 'loom' && (
+                              {isLoomActive && (
                                 <div className="bw-loom-controls">
                                   <div className="bw-loom-sliders">
                                     <label className="bw-loom-slider">
@@ -1317,7 +1292,7 @@ export default function BrandWorldSection({ onZoom }) {
                                     className="pill-btn"
                                     onClick={() => setDrawKey((k) => k + 1)}
                                   >
-                                    Redraw Blueprint
+                                    Replay Line Drawing
                                   </button>
                                 </div>
                               )}
@@ -1512,7 +1487,7 @@ export default function BrandWorldSection({ onZoom }) {
                                 <span className="bw-mini-loom">SVG Loom</span>
                               )}
                               {item.blueprintId && (
-                                <span className="bw-mini-loom">CAD Spec</span>
+                                <span className="bw-mini-loom">Scale Study</span>
                               )}
                             </div>
                             <div className="bw-filmstrip-meta">
@@ -1571,7 +1546,7 @@ export default function BrandWorldSection({ onZoom }) {
                         : item.loomId
                           ? 'SVG'
                           : item.blueprintId
-                            ? 'CAD'
+                            ? 'Study'
                             : hasVariants && item.variants.length > 1
                               ? `${item.variants.length} Routes`
                               : item.layout === 'pair'

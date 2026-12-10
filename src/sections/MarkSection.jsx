@@ -1,688 +1,619 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
+import { useRef, useState } from 'react'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import Lustre2DStudy from '../components/Lustre2DStudy.jsx'
+import PaintArc from '../components/PaintArc.jsx'
+import { GoldHairline, LUX_EASE, RevealCard } from '../components/MotionPrimitives.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
-import { Cue, FilmChapterEnvelope, LUX_EASE, SplitLineReveal, TiltCard } from '../components/MotionPrimitives.jsx'
 
-const SURFACES = [
-  // The logo is always metal: gold lustre on every approved ground.
-  { id: 'black', label: 'Jet Black #000000', bg: '#000000', fg: 'gold', border: 'rgba(236, 229, 216, 0.16)' },
-  { id: 'forest', label: 'Forest Green #0B2E20', bg: '#0B2E20', fg: 'gold', border: 'rgba(212, 175, 55, 0.25)' },
-  { id: 'burgundy', label: 'Burgundy #390517', bg: '#390517', fg: 'gold', border: 'rgba(227, 196, 106, 0.25)' },
+const MARK_CHAPTERS = [
+  { id: 'pass', label: 'I · One Pass', frac: 0.05 },
+  { id: 'inscription', label: 'II · Inscription', frac: 0.50 },
+  { id: 'margin', label: 'III · Quiet Margin', frac: 0.92 },
 ]
 
-export default function MarkSection() {
-  const [activePart, setActivePart] = useState(MARK_PARTS[0])
-  const [surface, setSurface] = useState(SURFACES[0])
-  const [groundsLocked, setGroundsLocked] = useState(false)
-  const [logoPx, setLogoPx] = useState(180)
-  const [stageSize, setStageSize] = useState({ width: 540, height: 490 })
+const MARK_FORMS = [
+  { id: 'lockup', label: 'Seal' },
+  { id: 'arc', label: 'Arc' },
+  { id: 'word', label: 'Wordmark' },
+]
 
-  const groundsRef = useRef(null)
-  const blueprintStageRef = useRef(null)
-  const groundsInView = useInView(groundsRef, { amount: 0.2 })
+const GROUND_PLATES = [
+  {
+    id: 'black',
+    ground: 'Jet Black',
+    hex: '#000000',
+    form: 'Primary Seal',
+    maskClass: 'm-lockup',
+    boxStyle: { width: 168, aspectRatio: '1020 / 1007' },
+    caption: 'Menus, entrance steel & black cotton · 25 mm minimum',
+  },
+  {
+    id: 'forest',
+    ground: 'Forest Green',
+    hex: '#0B2E20',
+    form: 'Open Arc',
+    maskClass: 'm-mark',
+    boxStyle: { width: 168, aspectRatio: '1020 / 1007' },
+    caption: 'Food book covers & dining dividers · 25 mm minimum',
+  },
+  {
+    id: 'burgundy',
+    ground: 'Burgundy',
+    hex: '#390517',
+    form: 'Wordmark Lockup',
+    maskClass: 'm-word',
+    boxStyle: { width: '82%', maxWidth: 236, aspectRatio: '1280 / 477' },
+    caption: 'Beverage covers & private dining seals · 30 mm minimum',
+  },
+]
+
+// Coordinates inside 580 x 572 centered viewBox (-290..290, -286..286)
+// Core seal spans (-125, -123.5) to (+125, +123.5); x = 1/2 width = 125 margin -> outer (-250, -247)..(+250, +247)
+const deg = (d) => (d * Math.PI) / 180
+const RAY_A = deg(-46)
+const RAY_B = deg(2)
+const RAY_MID = deg(-22)
+const R_RAY = 150
+const R_ARC = 132
+
+/**
+ * Scene 06 — The Open Mark ("Art Book Folio"):
+ * One consolidated sculptural plate pairing pointer candlelight with scroll-choreographed
+ * stroke anatomy, quiet margin engraving, and three dyed-stock plates printed side by side.
+ */
+export default function MarkSection({ onNext }) {
+  const trackRef = useRef(null)
   const reduce = useReducedMotion()
-  const isGroundsCycling = groundsInView && !reduce && !groundsLocked
 
-  useEffect(() => {
-    if (!isGroundsCycling) return undefined
-    const timer = window.setInterval(() => {
-      setSurface((prev) => {
-        const idx = SURFACES.findIndex((s) => s.id === prev.id)
-        return SURFACES[(idx + 1) % SURFACES.length]
-      })
-    }, 3600)
-    return () => window.clearInterval(timer)
-  }, [isGroundsCycling])
+  const [activeChapter, setActiveChapter] = useState(0)
+  const [form, setForm] = useState('lockup')
+  const [hoveredPartId, setHoveredPartId] = useState(null)
+  const [replayKey, setReplayKey] = useState(0)
+  const [strokeArmed, setStrokeArmed] = useState(false)
 
-  useEffect(() => {
-    const el = blueprintStageRef.current
-    if (!el) return undefined
-    const update = () => {
-      const r = el.getBoundingClientRect()
-      if (r.width > 0 && r.height > 0) {
-        setStageSize({ width: r.width, height: r.height })
-      }
-    }
-    update()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  })
 
-  const belowMinimum = logoPx < 120
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.34,
+  })
 
-  const logoW = logoPx
-  const logoH = logoPx * (1007 / 1020)
-  const pad = logoPx * 0.25
-  const xPx = Math.round(logoPx * 0.5)
-  const padPx = Math.round(pad)
-  const outerW = logoW + pad * 2
-  const outerH = logoH + pad * 2
+  useMotionValueEvent(smoothProgress, 'change', (v) => {
+    const next = v < 0.35 ? 0 : v < 0.72 ? 1 : 2
+    setActiveChapter((prev) => (prev === next ? prev : next))
+  })
 
-  const W = outerW + 200
-  const H = outerH + 140
-  const fitScale = Math.min(
-    1,
-    Math.max(0.46, Math.min((stageSize.width - 24) / W, (stageSize.height - 76) / H)),
+  const jumpToChapter = (frac) => {
+    const el = trackRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const trackTop = window.scrollY + rect.top
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
+    window.scrollTo({
+      top: trackTop + scrollable * frac,
+      behavior: 'smooth',
+    })
+  }
+
+  const handlePlatePointer = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * 100)
+    const y = Math.round(((e.clientY - r.top) / Math.max(1, r.height)) * 100)
+    e.currentTarget.style.setProperty('--mx', `${x}%`)
+    e.currentTarget.style.setProperty('--my', `${y}%`)
+  }
+
+  // Right column three movements (Chapter I visible immediately at progress = 0)
+  const ch1Op = useTransform(smoothProgress, [0, 0.25, 0.36], [1, 1, 0])
+  const ch1Y = useTransform(smoothProgress, [0, 0.25, 0.36], [0, 0, -24])
+
+  const ch2Op = useTransform(smoothProgress, [0.3, 0.4, 0.64, 0.74], [0, 1, 1, 0])
+  const ch2Y = useTransform(smoothProgress, [0.3, 0.4, 0.64, 0.74], [24, 0, 0, -24])
+
+  const ch3Op = useTransform(smoothProgress, [0.68, 0.78, 1], [0, 1, 1])
+  const ch3Y = useTransform(smoothProgress, [0.68, 0.78, 1], [24, 0, 0])
+
+  // Camera pull-back & engraved construction lines over the SAME consolidated mark
+  const plateScale = useTransform(smoothProgress, [0, 0.62, 0.84, 1], [1.56, 1.52, 1, 1])
+  const raysOp = useTransform(smoothProgress, [0, 0.28, 0.42, 0.7, 0.85], [0.85, 0.85, 0.16, 0.22, 0.9])
+  const marginLinesOp = useTransform(smoothProgress, [0.66, 0.82, 1], [0, 1, 1])
+
+  // Base scroll-driven layer opacities (overridden smoothly on hover/tap of any stroke)
+  const hoveredPart = hoveredPartId ? MARK_PARTS.find((p) => p.id === hoveredPartId) : null
+
+  const chapterArcOp = hoveredPart
+    ? hoveredPart.maskFilter[0]
+    : activeChapter === 1
+      ? 0.42
+      : 1
+  const chapterWordOp = hoveredPart
+    ? hoveredPart.maskFilter[1]
+    : activeChapter === 0
+      ? 0.34
+      : 1
+  const chapterDescOp = hoveredPart
+    ? hoveredPart.maskFilter[2]
+    : activeChapter === 0
+      ? 0.3
+      : 1
+
+  const arcParts = MARK_PARTS.slice(0, 2) // 01 The Arc, 02 The Opening
+  const typeParts = MARK_PARTS.slice(2, 4) // 03 The Wordmark, 04 The Descriptor
+
+  const renderPartIndex = (parts) => (
+    <div className="mark-index-list">
+      {parts.map((part) => {
+        const isLit = hoveredPartId === part.id
+        return (
+          <button
+            key={part.id}
+            type="button"
+            className={`mark-index-row ${isLit ? 'is-lit' : ''}`}
+            onMouseEnter={() => setHoveredPartId(part.id)}
+            onMouseLeave={() => setHoveredPartId(null)}
+            onFocus={() => setHoveredPartId(part.id)}
+            onBlur={() => setHoveredPartId(null)}
+            onClick={() => setHoveredPartId((prev) => (prev === part.id ? null : part.id))}
+          >
+            <div className="mark-index-row-head">
+              <span className="mark-index-num">{part.num}</span>
+              <span className="mark-index-title">{part.title}</span>
+              <span className="mark-index-sub">{part.subtitle}</span>
+            </div>
+            <p className="mark-index-copy">{part.copy}</p>
+          </button>
+        )
+      })}
+    </div>
   )
-  const cx = W / 2
-  const cy = H / 2
-  const mx0 = cx - logoW / 2
-  const mx1 = cx + logoW / 2
-  const my0 = cy - logoH / 2
-  const my1 = cy + logoH / 2
-  const ox0 = cx - outerW / 2
-  const ox1 = cx + outerW / 2
-  const oy0 = cy - outerH / 2
-  const oy1 = cy + outerH / 2
 
-  const degToRad = (deg) => (deg * Math.PI) / 180
-  const rayA = degToRad(-46)
-  const rayB = degToRad(2)
-  const rayMid = degToRad(-22)
-  const rRay = logoW * 0.54
-  const rArc = logoW * 0.485
-  const rAx = cx + Math.cos(rayA) * rRay
-  const rAy = cy + Math.sin(rayA) * rRay
-  const rBx = cx + Math.cos(rayB) * rRay
-  const rBy = cy + Math.sin(rayB) * rRay
-  const arcStartX = cx + Math.cos(rayA) * rArc
-  const arcStartY = cy + Math.sin(rayA) * rArc
-  const arcEndX = cx + Math.cos(rayB) * rArc
-  const arcEndY = cy + Math.sin(rayB) * rArc
-  const bisX = cx + Math.cos(rayMid) * rArc
-  const bisY = cy + Math.sin(rayMid) * rArc
-  const elbowX = ox1 + 16
-  const elbowY = oy0 + 18
+  const renderConsolidatedPlate = (staticLayout = false) => (
+    <div
+      className="mark-plate-sheet"
+      onPointerMove={staticLayout ? handlePlatePointer : undefined}
+      data-cursor="Light"
+    >
+      {staticLayout && (
+        <div
+          className="mark-plate-sheen is-static"
+          style={{
+            background:
+              'radial-gradient(ellipse 62% 54% at var(--mx, 50%) var(--my, 48%), rgba(255, 243, 196, 0.12), rgba(212, 175, 55, 0.03) 36%, transparent 62%)',
+          }}
+          aria-hidden="true"
+        />
+      )}
 
-  const accentStroke = belowMinimum ? 'rgba(255, 138, 138, 0.85)' : 'rgba(212, 175, 55, 0.78)'
-  const accentText = belowMinimum ? '#ff8a8a' : '#E3C46A'
+      <div className="mark-plate-viewport">
+        <motion.div
+          className="mark-plate-rig"
+          style={staticLayout ? { scale: 1 } : { scale: plateScale }}
+        >
+          {/* Single consolidated SVG engraving + margin guide registered 1:1 with the mark */}
+          <svg
+            viewBox="-290 -286 580 572"
+            className="mark-engraving-svg"
+            aria-hidden="true"
+          >
+            {/* Quiet 2 o'clock 48° opening rays */}
+            <motion.g
+              style={staticLayout ? { opacity: 0.72 } : { opacity: raysOp }}
+            >
+              <line
+                x1="0"
+                y1="0"
+                x2={Math.cos(RAY_A) * R_RAY}
+                y2={Math.sin(RAY_A) * R_RAY}
+                stroke="rgba(227, 196, 106, 0.34)"
+                strokeWidth="0.75"
+                strokeDasharray="2.5 3.5"
+              />
+              <line
+                x1="0"
+                y1="0"
+                x2={Math.cos(RAY_B) * R_RAY}
+                y2={Math.sin(RAY_B) * R_RAY}
+                stroke="rgba(227, 196, 106, 0.34)"
+                strokeWidth="0.75"
+                strokeDasharray="2.5 3.5"
+              />
+              <path
+                d={`M ${(Math.cos(RAY_A) * R_ARC).toFixed(2)} ${(Math.sin(RAY_A) * R_ARC).toFixed(2)} A ${R_ARC} ${R_ARC} 0 0 1 ${(Math.cos(RAY_B) * R_ARC).toFixed(2)} ${(Math.sin(RAY_B) * R_ARC).toFixed(2)}`}
+                fill="none"
+                stroke="rgba(227, 196, 106, 0.75)"
+                strokeWidth="1"
+              />
+              <text
+                x={Math.cos(RAY_MID) * (R_ARC + 8)}
+                y={Math.sin(RAY_MID) * (R_ARC + 8)}
+                fill="rgba(227, 196, 106, 0.78)"
+                fontSize="10"
+                fontFamily="var(--sans)"
+                letterSpacing="0.03em"
+              >
+                48° · 2 o’clock
+              </text>
+            </motion.g>
 
-  return (
-    <section id="mark" className="chapter-section">
-      <FilmChapterEnvelope className="chapter-inner">
-        <div className="section-header-grid">
-          <div>
-            <Cue delay={0.04} y={14}>
-              <ChapterCrest label="The Mark" />
-            </Cue>
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={0.12}>
-              One brushstroke, left open.
-            </SplitLineReveal>
-          </div>
-          <Cue delay={0.22} y={16}>
-            <p className="lead-copy" style={{ marginTop: 0 }}>
-              Hand-drawn with dry-brush texture. Inspect the 2D lustre, anatomy, and clear-space rules below.
-            </p>
-          </Cue>
-        </div>
+            {/* Half-mark breathing perimeter revealed on Chapter III */}
+            <motion.g
+              style={staticLayout ? { opacity: 0.8 } : { opacity: marginLinesOp }}
+            >
+              <line x1="-268" y1="0" x2="268" y2="0" stroke="rgba(236, 229, 216, 0.1)" strokeWidth="0.7" strokeDasharray="3 4" />
+              <line x1="0" y1="-264" x2="0" y2="264" stroke="rgba(236, 229, 216, 0.1)" strokeWidth="0.7" strokeDasharray="3 4" />
 
-        {/* Pure 2D Lustre Study + Mark Philosophy */}
-        <Cue delay={0.14} y={24} className="mark-grid">
-          <div data-mark-dock="mark" data-dock-mode="handoff">
-            <Lustre2DStudy />
-          </div>
+              {/* Core mark tangent box */}
+              <rect
+                x="-125"
+                y="-123.5"
+                width="250"
+                height="247"
+                fill="none"
+                stroke="rgba(236, 229, 216, 0.2)"
+                strokeWidth="0.75"
+              />
 
-          <div>
-            <span className="eyebrow">Interactive 2D Lustre Study</span>
-            <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 48px)' }}>
-              Real metal reacts to light.
-            </h3>
-            <p className="lead-copy">
-              Gold PVD steel at the doorway or hot foil on matte black — move across the sheet to test grazing light,
-              switch lockups, or replay the brush pass.
-            </p>
-            <div className="mark-specs-row">
-              {[
-                { k: 'Aspect', v: '1020 : 1007' },
-                { k: 'Gap Angle', v: '2 o’clock' },
-                { k: 'Clear Space', v: 'x = ½ mark' },
-              ].map((s) => (
-                <div key={s.k} className="mark-spec-cell">
-                  <div style={{ fontSize: 13.5, letterSpacing: '0.03em', textTransform: 'none', color: 'var(--label-stone)' }}>
-                    {s.k}
-                  </div>
-                  <div style={{ fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--bone)', marginTop: 4 }}>
-                    {s.v}
-                  </div>
+              {/* Outer x = 1/2 w boundary */}
+              <rect
+                x="-250"
+                y="-247"
+                width="500"
+                height="494"
+                fill="none"
+                stroke="rgba(212, 175, 55, 0.58)"
+                strokeWidth="0.9"
+                strokeDasharray="4 4"
+              />
+
+              {/* Corner bookbinding crop marks */}
+              <g stroke="#E3C46A" strokeWidth="1.1" fill="none">
+                <path d="M -250 -235 L -250 -247 L -238 -247" />
+                <path d="M 238 -247 L 250 -247 L 250 -235" />
+                <path d="M -250 235 L -250 247 L -238 247" />
+                <path d="M 238 247 L 250 247 L 250 235" />
+              </g>
+
+              {/* Quiet caliper annotations */}
+              <text
+                x="0"
+                y="-258"
+                textAnchor="middle"
+                fill="rgba(227, 196, 106, 0.85)"
+                fontSize="11"
+                fontFamily="var(--serif)"
+                fontStyle="italic"
+              >
+                x = ½ mark breathing room on every edge
+              </text>
+              <text
+                x="0"
+                y="268"
+                textAnchor="middle"
+                fill="rgba(236, 229, 216, 0.68)"
+                fontSize="10.5"
+                fontFamily="var(--sans)"
+                letterSpacing="0.04em"
+              >
+                Ratio 1020 : 1007 · Minimum Full Seal 25 mm / 120 px
+              </text>
+            </motion.g>
+          </svg>
+
+          {/* Actual unified metal mark artwork (250/580 = 43.1% width, strictly aligned with SVG) */}
+          <div
+            id="mark-stage-dock"
+            data-mark-dock="mark"
+            data-dock-mode="handoff"
+            className="mark-emblem-core"
+          >
+            <div id="mark-docked-mark" className="pa-layer">
+              {form === 'word' ? (
+                <div className="pa-layer" style={{ display: 'grid', placeItems: 'center' }}>
+                  <div
+                    className="mask-el m-word lus-surface foil-static"
+                    style={{ width: '98%', height: '98%' }}
+                    role="img"
+                    aria-label="Svanya wordmark lockup"
+                  />
                 </div>
-              ))}
+              ) : (
+                <>
+                  <motion.div
+                    className="pa-layer"
+                    animate={{ opacity: form === 'arc' ? 1 : chapterArcOp }}
+                    transition={{ duration: 0.38, ease: LUX_EASE }}
+                  >
+                    <PaintArc
+                      delay={0.08}
+                      replayKey={replayKey}
+                      still={!strokeArmed}
+                      foilStatic
+                    />
+                  </motion.div>
+
+                  {form === 'lockup' && (
+                    <>
+                      <motion.div
+                        className="pa-inner-fit"
+                        animate={{ opacity: chapterWordOp }}
+                        transition={{ duration: 0.38, ease: LUX_EASE }}
+                      >
+                        <div className="mask-el m-wname lus-surface foil-static" />
+                      </motion.div>
+                      <motion.div
+                        className="pa-inner-fit"
+                        animate={{ opacity: chapterDescOp }}
+                        transition={{ duration: 0.38, ease: LUX_EASE }}
+                      >
+                        <div className="mask-el m-desc lus-surface foil-static" />
+                      </motion.div>
+                    </>
+                  )}
+                </>
+              )}
             </div>
           </div>
-        </Cue>
+        </motion.div>
+      </div>
 
-        {/* 4-Part Anatomy Inspector */}
-        <Cue delay={0.12} y={24} className="anatomy-grid">
-          <div className="anatomy-visual" data-cursor="Anatomy">
-            <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-              {/* Arc layer */}
-              <motion.div
-                className="pa-layer"
-                animate={{ opacity: activePart.maskFilter[0] }}
-                transition={{ duration: 0.45, ease: LUX_EASE }}
+      {/* Subtle Folio Bottom Marginalia (no Figma toolbar / app chrome) */}
+      <div className="mark-plate-marginalia">
+        <div className="mark-marginalia-forms" role="tablist" aria-label="Mark silhouette">
+          {MARK_FORMS.map((f, i) => (
+            <span key={f.id} className="mark-marginalia-item">
+              {i > 0 && <span className="mark-marginalia-sep" aria-hidden="true">·</span>}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={form === f.id}
+                className={`mark-marginalia-link ${form === f.id ? 'is-on' : ''}`}
+                onClick={() => {
+                  setForm(f.id)
+                  setStrokeArmed(false)
+                }}
               >
-                <div className="mask-el m-mark lus-surface" />
-              </motion.div>
-              {/* Wordmark layer (exact 900x887 inner proportions) */}
-              <motion.div
-                className="pa-inner-fit"
-                animate={{ opacity: activePart.maskFilter[1] }}
-                transition={{ duration: 0.45, ease: LUX_EASE }}
-              >
-                <div className="mask-el m-wname lus-surface lus-surface-crisp" />
-              </motion.div>
-              {/* Descriptor layer */}
-              <motion.div
-                className="pa-inner-fit"
-                animate={{ opacity: activePart.maskFilter[2] }}
-                transition={{ duration: 0.45, ease: LUX_EASE }}
-              >
-                <div className="mask-el m-desc lus-surface lus-surface-crisp" />
-              </motion.div>
+                {f.label}
+              </button>
+            </span>
+          ))}
+        </div>
 
-              {/* Animated Callout Pin */}
-              <div
-                className="anatomy-pin"
-                data-dir={activePart.pin.dir}
-                style={{ left: `${activePart.pin.x}%`, top: `${activePart.pin.y}%` }}
-              >
-                <div className="anatomy-pin-ring" />
+        <button
+          type="button"
+          className="mark-marginalia-link mark-replay-link"
+          disabled={form === 'word'}
+          onClick={() => {
+            setStrokeArmed(true)
+            setReplayKey((k) => k + 1)
+          }}
+        >
+          Replay brush pass
+        </button>
+      </div>
+    </div>
+  )
+
+  return (
+    <section
+      id="mark"
+      className={`chapter-section mark-monograph-section ${reduce ? 'is-reduced' : ''}`}
+    >
+      {/* MOVEMENT 1 · Consolidated Sticky Monograph Folio */}
+      <div ref={trackRef} className="mark-folio-track">
+        {reduce ? (
+          <div className="chapter-inner mark-reduced-folio">
+            <div className="mark-reduced-header">
+              <ChapterCrest label="The Mark" />
+              <h2 className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)', marginTop: 10 }}>
+                One brushstroke, <em className="gold-word">left open.</em>
+              </h2>
+            </div>
+            <div className="mark-folio-grid is-static">
+              <div className="mark-plate-col">{renderConsolidatedPlate(true)}</div>
+              <div className="mark-essay-col-static">
+                {renderPartIndex(MARK_PARTS)}
+                <GoldHairline flush style={{ margin: '24px 0' }} />
+                <p className="lead-copy" style={{ fontSize: 15 }}>
+                  Protect a quiet perimeter equal to half the seal’s width (<b>x = ½ mark</b>). Below <b>120 px</b> (<b>25 mm</b>), switch to the Open Arc or Wordmark alone.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mark-sticky-stage" onPointerMove={handlePlatePointer}>
+            {/* Full-bleed edge-to-edge ambient light reacting across the whole stage */}
+            <div
+              className="mark-plate-sheen"
+              style={{
+                background:
+                  'radial-gradient(ellipse 56% 48% at var(--mx, 50%) var(--my, 38%), rgba(255, 243, 196, 0.12), rgba(212, 175, 55, 0.032) 38%, transparent 70%)',
+              }}
+              aria-hidden="true"
+            />
+            <div className="mark-hud-top">
+              <ChapterCrest label="The Mark" />
+              <div className="mark-chapter-nav" role="tablist" aria-label="Mark study chapters">
+                {MARK_CHAPTERS.map((ch, idx) => {
+                  const isOn = activeChapter === idx
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isOn}
+                      className={`mark-chapter-btn ${isOn ? 'is-active' : ''}`}
+                      onClick={() => jumpToChapter(ch.frac)}
+                    >
+                      {ch.label}
+                    </button>
+                  )
+                })}
+                <div className="mark-chapter-track" aria-hidden="true">
+                  <motion.div
+                    className="mark-chapter-fill"
+                    style={{ scaleX: smoothProgress }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="mark-folio-grid">
+              {/* Single Monumental Plate */}
+              <div className="mark-plate-col">
+                {renderConsolidatedPlate(false)}
+              </div>
+
+              {/* Three Unhurried Monograph Chapters */}
+              <div className="mark-essay-col">
+                {/* Chapter I · Stroke & Opening */}
                 <motion.div
-                  key={activePart.id}
-                  className="anatomy-pin-tag"
-                  initial={{ opacity: 0, x: activePart.pin.dir === 'l' ? 10 : -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.35 }}
+                  className="mark-essay-chapter"
+                  style={{
+                    opacity: ch1Op,
+                    y: ch1Y,
+                    pointerEvents: activeChapter === 0 ? 'auto' : 'none',
+                  }}
                 >
-                  {activePart.pin.label}
+                  <span className="eyebrow">Plate I · Stroke &amp; Opening</span>
+                  <h2 className="mark-chapter-title">
+                    One brushstroke, <em className="gold-word">left open.</em>
+                  </h2>
+                  <p className="mark-chapter-lead">
+                    Drawn in a single loaded pass with dry-brush pressure and halted strictly at two o’clock — open until a guest completes the circle.
+                  </p>
+                  {renderPartIndex(arcParts)}
+                </motion.div>
+
+                {/* Chapter II · Type Inside the Arc */}
+                <motion.div
+                  className="mark-essay-chapter"
+                  style={{
+                    opacity: ch2Op,
+                    y: ch2Y,
+                    pointerEvents: activeChapter === 1 ? 'auto' : 'none',
+                  }}
+                >
+                  <span className="eyebrow">Plate II · Inside the Curve</span>
+                  <h2 className="mark-chapter-title">
+                    Set to rest <em className="gold-word">without haste.</em>
+                  </h2>
+                  <p className="mark-chapter-lead">
+                    Svanya is spaced by hand inside the open stroke, accompanied by three direct words telling first-time guests what the kitchen serves.
+                  </p>
+                  {renderPartIndex(typeParts)}
+                </motion.div>
+
+                {/* Chapter III · Breathing Room & Printed Scale */}
+                <motion.div
+                  className="mark-essay-chapter"
+                  style={{
+                    opacity: ch3Op,
+                    y: ch3Y,
+                    pointerEvents: activeChapter === 2 ? 'auto' : 'none',
+                  }}
+                >
+                  <span className="eyebrow">Plate III · Breathing Room &amp; Scale</span>
+                  <h2 className="mark-chapter-title">
+                    Half the mark <em className="gold-word">held clear on every edge.</em>
+                  </h2>
+                  <p className="mark-chapter-lead">
+                    Keep surrounding borders quiet by half the mark’s width. When space tightens below <b>25 mm</b>, retire the full seal for its simplified forms.
+                  </p>
+
+                  {/* Art-Book Printed Scale Reductions (Zero Slider Widget) */}
+                  <div className="mark-scale-strip">
+                    <div className="mark-scale-step">
+                      <div className="mark-scale-icon is-seal">
+                        <div className="mask-el m-lockup lus-surface foil-static" aria-hidden="true" />
+                      </div>
+                      <span className="mark-scale-name">Primary Seal</span>
+                      <span className="mark-scale-dim">25 mm / 120 px +</span>
+                    </div>
+                    <div className="mark-scale-step">
+                      <div className="mark-scale-icon is-arc">
+                        <div className="mask-el m-mark lus-surface foil-static" aria-hidden="true" />
+                      </div>
+                      <span className="mark-scale-name">Open Arc</span>
+                      <span className="mark-scale-dim">Below 25 mm</span>
+                    </div>
+                    <div className="mark-scale-step">
+                      <div className="mark-scale-icon is-word">
+                        <div className="mask-el m-word lus-surface foil-static" aria-hidden="true" />
+                      </div>
+                      <span className="mark-scale-name">Wordmark</span>
+                      <span className="mark-scale-dim">Horizontal trims</span>
+                    </div>
+                  </div>
                 </motion.div>
               </div>
             </div>
           </div>
+        )}
+      </div>
 
+      {/* MOVEMENT 2 · Three Dyed-Stock Plates Side by Side (Zero Theme Switcher) */}
+      <div className="chapter-inner mark-grounds-spread">
+        <GoldHairline flush style={{ marginBottom: 42 }} />
+
+        <div className="mark-grounds-head">
           <div>
-            <span className="eyebrow">Four Parts · Anatomy</span>
-            <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.2vw, 44px)', marginBottom: 20 }}>
-              Isolate each element
+            <span className="eyebrow">Plate IV · Three Surfaces, One Metal</span>
+            <h3 className="mark-grounds-title">
+              Gold on black, forest, <em className="gold-word">and burgundy.</em>
             </h3>
-
-            <div className="parts-selector">
-              {MARK_PARTS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`part-btn ${activePart.id === p.id ? 'on' : ''}`}
-                  data-cursor="Isolate"
-                  onClick={() => setActivePart(p)}
-                >
-                  <span>{p.title}</span>
-                </button>
-              ))}
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activePart.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35, ease: LUX_EASE }}
-              >
-                <div style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--gold-light)', fontSize: 22 }}>
-                  {activePart.title} — {activePart.subtitle}
-                </div>
-                <p className="lead-copy" style={{ marginTop: 10 }}>
-                  {activePart.copy}
-                </p>
-                <ul style={{ listStyle: 'none', padding: 0, margin: '20px 0 0', borderTop: '1px solid var(--line)' }}>
-                  {activePart.rules.map((r, idx) => (
-                    <li
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        gap: 12,
-                        padding: '10px 0',
-                        borderBottom: '1px solid var(--line)',
-                        fontSize: 13.5,
-                        color: 'var(--bone)',
-                      }}
-                    >
-                      <span style={{ color: 'var(--gold)', minWidth: 12 }}>·</span>
-                      <span>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            </AnimatePresence>
           </div>
-        </Cue>
-
-        {/* Three Approved Forms + Surface Colourway Switcher */}
-        <div ref={groundsRef} style={{ marginTop: 64, paddingTop: 52, borderTop: '1px solid var(--line)' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20 }}>
-            <div>
-              <span className="eyebrow">Approved Forms &amp; Grounds</span>
-              <h3 className="display-h2" style={{ fontSize: 'clamp(30px, 3.2vw, 46px)' }}>
-                Preview on brand grounds
-              </h3>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-              {groundsLocked && !reduce ? (
-                <button
-                  type="button"
-                  className="pos-resume-btn"
-                  onClick={() => setGroundsLocked(false)}
-                >
-                  Resume cycle
-                </button>
-              ) : isGroundsCycling ? (
-                <span className="pos-cycle-cue">
-                  <i className="pos-cycle-dot" aria-hidden="true" />
-                  Cycling grounds
-                </span>
-              ) : null}
-              <div className="chip-tabs" role="tablist" aria-label="Brand ground surfaces">
-                {SURFACES.map((s) => {
-                  const isOn = surface.id === s.id
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isOn}
-                      className={`chip-tab ${isOn ? 'on' : ''}`}
-                      onClick={() => {
-                        setSurface(s)
-                        setGroundsLocked(true)
-                      }}
-                    >
-                      {isOn && <motion.span layoutId="surface-pill" className="chip-tab-bg" />}
-                      {s.label}
-                      {isOn && isGroundsCycling && (
-                        <motion.span
-                          key={`ground-prog-${s.id}`}
-                          className="chip-tab-progress"
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: 3.6, ease: 'linear' }}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="forms-cards">
-            {[
-              {
-                num: 'Primary Lockup',
-                title: 'Arc, name and descriptor',
-                spec: 'Covers, signage, menus · Min 25 mm / 120 px',
-                maskClass: 'm-lockup',
-                boxStyle: { width: 176, aspectRatio: '1020 / 1007' },
-              },
-              {
-                num: 'Standalone Mark',
-                title: 'The arc alone',
-                spec: 'Where Svanya is already named · Min 25 mm',
-                maskClass: 'm-mark',
-                boxStyle: { width: 176, aspectRatio: '1020 / 1007' },
-              },
-              {
-                num: 'Wordmark Lockup',
-                title: 'Name and descriptor',
-                spec: 'Horizontal trims & headers · Min 30 mm / 140 px',
-                maskClass: 'm-word',
-                boxStyle: { width: '86%', maxWidth: 264, aspectRatio: '1280 / 477' },
-              },
-            ].map((item) => (
-              <TiltCard
-                key={item.num}
-                cursor="Preview"
-                style={{
-                  background: surface.bg,
-                  borderColor: surface.border,
-                  color: surface.id === 'bone' ? '#0B0B0B' : 'var(--bone)',
-                  transition: 'background 0.55s ease, color 0.55s ease',
-                }}
-              >
-                <div
-                  style={{
-                    height: 236,
-                    display: 'grid',
-                    placeItems: 'center',
-                    padding: '24px 28px',
-                    borderBottom: `1px solid ${surface.border}`,
-                    overflow: 'hidden',
-                  }}
-                >
-                  <motion.div
-                    key={`${item.num}-${surface.fg}`}
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4 }}
-                    style={{ ...item.boxStyle, display: 'grid', placeItems: 'center' }}
-                  >
-                    <div
-                      className={`mask-el ${item.maskClass} ${surface.fg === 'gold' ? 'lus-surface' : ''}`}
-                      style={
-                        surface.fg === 'gold'
-                          ? undefined
-                          : { background: surface.fg === 'black' ? '#0B0B0B' : '#ECE5D8' }
-                      }
-                      role="img"
-                      aria-label={`${item.title} on ${surface.label}`}
-                    />
-                  </motion.div>
-                </div>
-                <div style={{ padding: '18px 22px' }}>
-                  <div
-                    style={{
-                      fontSize: 13.5,
-                      fontWeight: 600,
-                      letterSpacing: '0.03em',
-                      textTransform: 'none',
-                      color: surface.id === 'bone' ? '#8A5327' : 'var(--label-stone)',
-                    }}
-                  >
-                    {item.num}
-                  </div>
-                  <div style={{ fontFamily: 'var(--serif)', fontSize: 24, marginTop: 4 }}>{item.title}</div>
-                  <div style={{ fontSize: 12.5, opacity: 0.72, marginTop: 4 }}>{item.spec}</div>
-                </div>
-              </TiltCard>
-            ))}
-          </div>
+          <p className="mark-grounds-lead">
+            The seal never shifts hue. It always strikes as brass or hot gold foil across matte paper, stone, and fabric.
+          </p>
         </div>
 
-        {/* Interactive Clear Space & Minimum Size Simulator */}
-        <Cue delay={0.12} y={22} className="clearspace-lab">
-          <div>
-            <span className="eyebrow">Clear Space &amp; Scale Lab</span>
-            <h3 className="display-h3" style={{ marginTop: 10 }}>
-              Room to breathe: x = ½ mark
-            </h3>
-            <p className="lead-copy" style={{ fontSize: 14 }}>
-              Drag to inspect the protective <b>x</b> perimeter and the <b>120 px</b> digital floor for the full lockup.
-            </p>
-
-            <div style={{ marginTop: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, marginBottom: 10 }}>
-                <span style={{ color: 'var(--label-stone)', letterSpacing: '0.03em', textTransform: 'none' }}>
-                  Rendered Width: {logoPx} px
-                </span>
-                <span style={{ color: belowMinimum ? '#ff8a8a' : 'var(--mute)' }}>
-                  {belowMinimum ? 'Below 120 px — Switch to Mark / Wordmark' : 'Approved Primary Range'}
-                </span>
-              </div>
-              <input
-                className="range-gold"
-                type="range"
-                min={64}
-                max={240}
-                value={logoPx}
-                onChange={(e) => setLogoPx(Number(e.target.value))}
-                aria-label="Logo size simulator"
-              />
-            </div>
-          </div>
-
-          <div
-            ref={blueprintStageRef}
-            className={`clearspace-blueprint ${belowMinimum ? 'is-floor' : ''}`}
-          >
-            <div className="clearspace-grid" aria-hidden="true" />
-            {/* 4-Corner Blueprint HUD Labels */}
-            <div className="cs-hud-corner is-tl">Fig. 07 · Clear Space Blueprint</div>
-            <div className="cs-hud-corner is-tr">Ratio 1020 : 1007 · Axis 2 o’clock</div>
-            <div className="cs-hud-corner is-bl">
-              <span className={`cs-status-dot ${belowMinimum ? 'is-alert' : ''}`} aria-hidden="true" />
-              <span>{belowMinimum ? 'Below 120 px Floor — Switch Form' : 'Approved Primary Lockup Scale'}</span>
-            </div>
-            <div className="cs-hud-corner is-br" style={{ fontVariantNumeric: 'tabular-nums' }}>
-              Frame {Math.round(outerW)} × {Math.round(outerH)} px
-            </div>
-
-            <div
-              className="cs-blueprint-stage"
-              style={{
-                position: 'absolute',
-                left: '50%',
-                top: '50%',
-                width: W,
-                height: H,
-                transform: `translate(-50%, -50%) scale(${fitScale})`,
-                transformOrigin: 'center center',
-                pointerEvents: 'none',
-              }}
-            >
-              {/* Subpixel-aligned mark inside protective blueprint */}
+        <div className="mark-grounds-gallery">
+          {GROUND_PLATES.map((item, idx) => (
+            <RevealCard key={item.id} delay={idx * 0.08} className="mark-ground-plate">
               <div
-                style={{
-                  position: 'absolute',
-                  left: mx0,
-                  top: my0,
-                  width: logoW,
-                  height: logoH,
-                }}
+                className="mark-ground-paper"
+                style={{ background: item.hex }}
               >
-                <div
-                  className={`mask-el ${belowMinimum ? 'm-mark' : 'm-lockup'} lus-surface foil-static`}
-                  role="img"
-                  aria-label={
-                    belowMinimum
-                      ? 'Svanya standalone arc mark clear space preview'
-                      : 'Svanya primary lockup clear space preview'
-                  }
-                />
+                <div style={{ ...item.boxStyle, display: 'grid', placeItems: 'center' }}>
+                  <div
+                    className={`mask-el ${item.maskClass} lus-surface`}
+                    role="img"
+                    aria-label={`${item.form} pressed in gold on ${item.ground}`}
+                  />
+                </div>
               </div>
+              <div className="mark-ground-caption">
+                <div className="mark-ground-meta">
+                  <span className="mark-ground-name">{item.ground}</span>
+                  <span className="mark-ground-hex">{item.hex}</span>
+                </div>
+                <div className="mark-ground-form">{item.form}</div>
+                <p className="mark-ground-note">{item.caption}</p>
+              </div>
+            </RevealCard>
+          ))}
+        </div>
 
-              {/* Architectural CAD / Engineering Overlay */}
-              <svg
-                width={W}
-                height={H}
-                viewBox={`0 0 ${W} ${H}`}
-                style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
-                aria-hidden="true"
-              >
-                {/* Optical centerlines (20px overshoot) + reticle dot */}
-                <line
-                  x1={ox0 - 20}
-                  y1={cy}
-                  x2={ox1 + 20}
-                  y2={cy}
-                  stroke="rgba(236, 229, 216, 0.14)"
-                  strokeWidth="0.75"
-                  strokeDasharray="3 4"
-                />
-                <line
-                  x1={cx}
-                  y1={oy0 - 20}
-                  x2={cx}
-                  y2={oy1 + 20}
-                  stroke="rgba(236, 229, 216, 0.14)"
-                  strokeWidth="0.75"
-                  strokeDasharray="3 4"
-                />
-                <circle cx={cx} cy={cy} r={2.2} fill="rgba(227, 196, 106, 0.65)" />
-
-                {/* Inscribed outer arc guide circle & inner wordmark sanctuary circle */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={logoW * 0.4442}
-                  fill="none"
-                  stroke="rgba(212, 175, 55, 0.24)"
-                  strokeWidth="0.8"
-                  strokeDasharray="2 3"
-                />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={logoW * 0.285}
-                  fill="none"
-                  stroke="rgba(236, 229, 216, 0.16)"
-                  strokeWidth="0.75"
-                  strokeDasharray="2 4"
-                />
-
-                {/* Inner bounding tangent box */}
-                <rect
-                  x={mx0}
-                  y={my0}
-                  width={logoW}
-                  height={logoH}
-                  fill="none"
-                  stroke="rgba(236, 229, 216, 0.24)"
-                  strokeWidth="0.85"
-                />
-
-                {/* Outer protective boundary rect */}
-                <rect
-                  x={ox0}
-                  y={oy0}
-                  width={outerW}
-                  height={outerH}
-                  fill="none"
-                  stroke={accentStroke}
-                  strokeWidth="1"
-                  strokeDasharray="4 4"
-                />
-
-                {/* 4 Corner [L] Registration Crop Brackets (10px legs + 10px hairlines) */}
-                <g stroke={accentText} strokeWidth="1.2" fill="none">
-                  <path d={`M ${ox0} ${oy0 + 10} L ${ox0} ${oy0} L ${ox0 + 10} ${oy0}`} />
-                  <path d={`M ${ox1 - 10} ${oy0} L ${ox1} ${oy0} L ${ox1} ${oy0 + 10}`} />
-                  <path d={`M ${ox0} ${oy1 - 10} L ${ox0} ${oy1} L ${ox0 + 10} ${oy1}`} />
-                  <path d={`M ${ox1 - 10} ${oy1} L ${ox1} ${oy1} L ${ox1} ${oy1 - 10}`} />
-                </g>
-                <g stroke="rgba(236, 229, 216, 0.28)" strokeWidth="0.75" fill="none">
-                  <path d={`M ${ox0 - 10} ${oy0} L ${ox0} ${oy0} M ${ox0} ${oy0 - 10} L ${ox0} ${oy0}`} />
-                  <path d={`M ${ox1} ${oy0} L ${ox1 + 10} ${oy0} M ${ox1} ${oy0 - 10} L ${ox1} ${oy0}`} />
-                  <path d={`M ${ox0 - 10} ${oy1} L ${ox0} ${oy1} M ${ox0} ${oy1} L ${ox0} ${oy1 + 10}`} />
-                  <path d={`M ${ox1} ${oy1} L ${ox1 + 10} ${oy1} M ${ox1} ${oy1} L ${ox1} ${oy1 + 10}`} />
-                </g>
-
-                {/* Radial construction rays (-46 deg and +2 deg), opening degree arc, & -22 deg elbow leader */}
-                <line
-                  x1={cx}
-                  y1={cy}
-                  x2={rAx}
-                  y2={rAy}
-                  stroke="rgba(227, 196, 106, 0.42)"
-                  strokeWidth="0.8"
-                  strokeDasharray="2.5 3"
-                />
-                <line
-                  x1={cx}
-                  y1={cy}
-                  x2={rBx}
-                  y2={rBy}
-                  stroke="rgba(227, 196, 106, 0.42)"
-                  strokeWidth="0.8"
-                  strokeDasharray="2.5 3"
-                />
-                <path
-                  d={`M ${arcStartX.toFixed(2)} ${arcStartY.toFixed(2)} A ${rArc.toFixed(2)} ${rArc.toFixed(2)} 0 0 1 ${arcEndX.toFixed(2)} ${arcEndY.toFixed(2)}`}
-                  fill="none"
-                  stroke={accentText}
-                  strokeWidth="1.15"
-                />
-                <path
-                  d={`M ${bisX.toFixed(2)} ${bisY.toFixed(2)} L ${(ox1 + 6).toFixed(2)} ${elbowY.toFixed(2)} L ${elbowX.toFixed(2)} ${elbowY.toFixed(2)}`}
-                  fill="none"
-                  stroke="rgba(227, 196, 106, 0.68)"
-                  strokeWidth="0.9"
-                />
-                <circle cx={bisX} cy={bisY} r={2} fill={accentText} />
-                <text
-                  x={elbowX + 6}
-                  y={elbowY - 3}
-                  fill={accentText}
-                  fontSize="11"
-                  fontFamily="var(--sans)"
-                  fontWeight="500"
-                  style={{ fontVariantNumeric: 'tabular-nums' }}
-                >
-                  48° open gap
-                </text>
-                <text
-                  x={elbowX + 6}
-                  y={elbowY + 11}
-                  fill="rgba(236, 229, 216, 0.64)"
-                  fontSize="10.5"
-                  fontFamily="var(--sans)"
-                >
-                  2 o’clock axis
-                </text>
-
-                {/* Caliper 1: Top half-mark caliper (mx0 .. cx) at y = oy0 - 18 */}
-                <g stroke={accentStroke} strokeWidth="0.95">
-                  <line x1={mx0} y1={oy0 - 18} x2={cx} y2={oy0 - 18} />
-                  <line x1={mx0} y1={oy0 - 22} x2={mx0} y2={oy0 - 14} />
-                  <line x1={cx} y1={oy0 - 22} x2={cx} y2={oy0 - 14} />
-                </g>
-                <text
-                  x={(mx0 + cx) / 2}
-                  y={oy0 - 25}
-                  textAnchor="middle"
-                  fill={accentText}
-                  fontSize="11"
-                  fontFamily="var(--sans)"
-                  fontWeight="500"
-                  style={{ fontVariantNumeric: 'tabular-nums' }}
-                >
-                  x = {xPx}px (½ w)
-                </text>
-
-                {/* Caliper 2: Left clearance caliper (oy0 .. my0) at x = ox0 - 18 */}
-                <g stroke={accentStroke} strokeWidth="0.95">
-                  <line x1={ox0 - 18} y1={oy0} x2={ox0 - 18} y2={my0} />
-                  <line x1={ox0 - 22} y1={oy0} x2={ox0 - 14} y2={oy0} />
-                  <line x1={ox0 - 22} y1={my0} x2={ox0 - 14} y2={my0} />
-                </g>
-                <text
-                  x={ox0 - 25}
-                  y={(oy0 + my0) / 2 + 4}
-                  textAnchor="end"
-                  fill={accentText}
-                  fontSize="11"
-                  fontFamily="var(--sans)"
-                  fontWeight="500"
-                  style={{ fontVariantNumeric: 'tabular-nums' }}
-                >
-                  ½x · {padPx}px
-                </text>
-
-                {/* Caliper 3: Bottom width caliper (mx0 .. mx1) at y = oy1 + 18 */}
-                <g stroke={accentStroke} strokeWidth="0.95">
-                  <line x1={mx0} y1={oy1 + 18} x2={mx1} y2={oy1 + 18} />
-                  <line x1={mx0} y1={oy1 + 14} x2={mx0} y2={oy1 + 22} />
-                  <line x1={mx1} y1={oy1 + 14} x2={mx1} y2={oy1 + 22} />
-                </g>
-                <text
-                  x={cx}
-                  y={oy1 + 33}
-                  textAnchor="middle"
-                  fill="rgba(236, 229, 216, 0.86)"
-                  fontSize="11"
-                  fontFamily="var(--sans)"
-                  fontWeight="500"
-                  style={{ fontVariantNumeric: 'tabular-nums' }}
-                >
-                  Width · {logoPx}px
-                </text>
-              </svg>
-            </div>
+        {onNext && (
+          <div className="stage-next-row">
+            <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
+              <span className="stage-cue-pin" />
+              <span>Follow into Colour &amp; Light ↓</span>
+            </button>
           </div>
-        </Cue>
-      </FilmChapterEnvelope>
+        )}
+      </div>
     </section>
   )
 }

@@ -1,15 +1,15 @@
-import { Fragment, useEffect, useId, useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { CUSPED_DIAMOND_D, PATTERNS, PatternFrieze } from '../components/PatternSystem.jsx'
+import { Fragment, useEffect, useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { CUSPED_DIAMOND_D, PatternFrieze } from '../components/PatternSystem.jsx'
 import { smoothstep } from '../components/cinemaGrade.js'
 
 const STATEMENT_WORDS =
-  'Svanya arrived with finished floor plans and 3D interior renders in hand. Every colour, texture, and brushstroke flows from that space\u00A0— so room and screen shake hands as one house.'.split(
+  'Built from finished interiors outward\u00A0— turning architecture into identity so physical space and screen speak as one.'.split(
     ' ',
   )
 
-const RING_COUNT = 18
-const RAY_COUNT = 44
+const RING_COUNT = 12
+const RAY_COUNT = 28
 
 function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
   const canvasRef = useRef(null)
@@ -22,7 +22,7 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
 
     let w = canvas.clientWidth || window.innerWidth
     let h = canvas.clientHeight || window.innerHeight
-    let dpr = Math.min(1.5, window.devicePixelRatio || 1)
+    let dpr = 1
     let isVisible = false
     let raf = 0
     let prev = performance.now()
@@ -35,7 +35,7 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
       const host = canvas.parentElement
       w = (host ? host.clientWidth : canvas.clientWidth) || window.innerWidth
       h = (host ? host.clientHeight : canvas.clientHeight) || window.innerHeight
-      dpr = Math.min(1.5, window.devicePixelRatio || 1)
+      dpr = 1
       canvas.width = Math.max(1, Math.round(w * dpr))
       canvas.height = Math.max(1, Math.round(h * dpr))
       if (reduce) drawFrame(16, true)
@@ -60,16 +60,16 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
       ctx.clearRect(0, 0, w, h)
 
       const p = isStatic ? 0.5 : scrollYProgress.get()
-      const travel = p * 2.2 + simMs * 0.000042
-      const rotBase = p * 0.65 + simMs * 0.00011
+      const travel = p * 1.1 + simMs * 0.000018
+      const rotBase = p * 0.32 + simMs * 0.000045
 
       const minDim = Math.min(w, h)
       const minR = Math.max(28, minDim * 0.055)
       const maxR = Math.hypot(w, h) * 0.58
       const ratio = maxR / minR
 
-      const cx0 = w * 0.5 + smoothPtr.nx * 24 * smoothPtr.gain
-      const cy0 = h * 0.5 + smoothPtr.ny * 16 * smoothPtr.gain
+      const cx0 = w * 0.5 + smoothPtr.nx * 10 * smoothPtr.gain
+      const cy0 = h * 0.5 + smoothPtr.ny * 7 * smoothPtr.gain
 
       // Dual counter-rotating radial guilloche moire rays
       const rayInner = minR * 1.45
@@ -84,26 +84,26 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
           ctx.moveTo(cx0 + cos * rayInner, cy0 + sin * rayInner)
           ctx.lineTo(cx0 + cos * rayOuter, cy0 + sin * rayOuter)
         }
-        ctx.lineWidth = 0.65
+        ctx.lineWidth = 0.6
         ctx.strokeStyle =
-          fan === 0 ? 'rgba(212, 175, 55, 0.065)' : 'rgba(227, 196, 106, 0.045)'
+          fan === 0 ? 'rgba(212, 175, 55, 0.032)' : 'rgba(227, 196, 106, 0.022)'
         ctx.stroke()
       }
 
-      // 18 log-perspective counter-rotating P02 & cusped-diamond tunnel rings
+      // 12 gentle log-perspective counter-rotating Star & Fretwork tunnel rings
       for (let i = 0; i < RING_COUNT; i += 1) {
         const u = (i / RING_COUNT + travel) % 1
         const r = minR * Math.pow(ratio, u)
         const fadeIn = smoothstep(0.0, 0.18, u)
         const fadeOut = 1 - smoothstep(0.76, 1.0, u)
-        const alpha = fadeIn * fadeOut * (0.075 + 0.175 * u)
-        if (alpha < 0.006) continue
+        const alpha = fadeIn * fadeOut * (0.045 + 0.095 * u)
+        if (alpha < 0.005) continue
 
         const depthShift = (1 - u) * 0.92
-        const rx = w * 0.5 + smoothPtr.nx * 44 * depthShift * smoothPtr.gain
-        const ry = h * 0.5 + smoothPtr.ny * 30 * depthShift * smoothPtr.gain
+        const rx = w * 0.5 + smoothPtr.nx * 18 * depthShift * smoothPtr.gain
+        const ry = h * 0.5 + smoothPtr.ny * 12 * depthShift * smoothPtr.gain
         const dir = i % 2 === 0 ? 1 : -1
-        const ang = dir * (rotBase + u * 0.72) + i * 0.1963
+        const ang = dir * (rotBase + u * 0.48) + i * 0.1963
 
         ctx.save()
         ctx.translate(rx, ry)
@@ -145,7 +145,12 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
     const tick = (now) => {
       raf = 0
       if (reduce || !isVisible || document.hidden) return
-      const dt = Math.min(48, Math.max(1, now - prev))
+      const elapsed = now - prev
+      if (elapsed < 32) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
+      const dt = Math.min(48, Math.max(1, elapsed))
       prev = now
       drawFrame(dt, false)
       raf = requestAnimationFrame(tick)
@@ -203,21 +208,22 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
 function IdeologyWord({ word, index, total, scrollYProgress, reduce, setSlotRef, setGlyphRef }) {
   const denom = Math.max(1, total - 1)
   const t = index / denom
-  const enterStart = 0.08 + t * 0.14
-  const enterEnd = enterStart + 0.12
-  const exitStart = 0.66 + t * 0.1
+  const enterStart = 0.14 + t * 0.24
+  const enterEnd = enterStart + 0.11
+  const settleAt = enterEnd + 0.09
+  const exitStart = 0.68 + t * 0.1
   const exitEnd = exitStart + 0.12
 
   const waveSin = Math.sin(index * 0.72)
   const waveCos = Math.cos(index * 0.48)
-  const enterY = 18 + Math.round(waveSin * 11)
-  const exitY = -18 - Math.round(waveSin * 10)
-  const enterScale = 0.9 + 0.04 * waveCos
+  const enterY = 20 + Math.round(waveSin * 10)
+  const exitY = -18 - Math.round(waveSin * 9)
+  const enterScale = 0.89 + 0.03 * waveCos
 
   const opacity = useTransform(
     scrollYProgress,
     [0, enterStart, enterEnd, exitStart, exitEnd, 1],
-    [0.12, 0.12, 1, 1, 0.1, 0.1],
+    [0.06, 0.06, 1, 1, 0.06, 0.06],
   )
   const y = useTransform(
     scrollYProgress,
@@ -229,12 +235,25 @@ function IdeologyWord({ word, index, total, scrollYProgress, reduce, setSlotRef,
     [0, enterStart, enterEnd, exitStart, exitEnd, 1],
     [enterScale, enterScale, 1, 1, 0.94, 0.94],
   )
+  const color = useTransform(
+    scrollYProgress,
+    [0, enterStart, enterEnd, settleAt, exitStart, exitEnd, 1],
+    [
+      'rgba(236, 229, 216, 0.42)',
+      'rgba(236, 229, 216, 0.42)',
+      '#FFF3C4',
+      '#ECE5D8',
+      '#ECE5D8',
+      'rgba(236, 229, 216, 0.42)',
+      'rgba(236, 229, 216, 0.42)',
+    ],
+  )
 
   return (
     <motion.span
       ref={setSlotRef}
       className="ideology-word"
-      style={reduce ? undefined : { opacity, y, scale }}
+      style={reduce ? undefined : { opacity, y, scale, color }}
     >
       <span ref={setGlyphRef} className="ideology-word-glyph">
         {word}
@@ -244,7 +263,6 @@ function IdeologyWord({ word, index, total, scrollYProgress, reduce, setSlotRef,
 }
 
 export default function IdeologySection() {
-  const uid = useId().replace(/:/g, '')
   const reduce = useReducedMotion()
 
   const trackRef = useRef(null)
@@ -260,12 +278,25 @@ export default function IdeologySection() {
     offset: ['start end', 'end start'],
   })
 
-  const outerRotate = useTransform(scrollYProgress, [0, 1], [-26, 40])
-  const outerScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.92, 1.04, 0.95])
-  const innerRotate = useTransform(scrollYProgress, [0, 1], [32, -36])
-  const innerScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.06, 0.98, 1.05])
-  const portalScale = useTransform(scrollYProgress, [0.08, 0.48, 0.9], [0.88, 1.06, 0.92])
-  const portalOpacity = useTransform(scrollYProgress, [0.06, 0.36, 0.64, 0.92], [0.35, 1, 1, 0.35])
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 105,
+    damping: 24,
+    restDelta: 0.001,
+  })
+
+  const outerRotate = useTransform(smoothProgress, [0, 1], [-12, 18])
+  const outerScale = useTransform(smoothProgress, [0, 0.5, 1], [0.95, 1.02, 0.96])
+  const innerRotate = useTransform(smoothProgress, [0, 1], [14, -16])
+  const innerScale = useTransform(smoothProgress, [0, 0.5, 1], [1.03, 0.99, 1.02])
+  const portalScale = useTransform(smoothProgress, [0.08, 0.48, 0.9], [0.92, 1.03, 0.95])
+  const portalOpacity = useTransform(smoothProgress, [0.06, 0.36, 0.64, 0.92], [0.25, 0.65, 0.65, 0.25])
+  const dollyScale = useTransform(smoothProgress, [0, 0.5, 1], [0.9, 1.0, 1.12])
+  const dollyTracking = useTransform(smoothProgress, [0, 0.5, 1], ['-0.024em', '-0.008em', '0.012em'])
+  const rackFocus = useTransform(
+    smoothProgress,
+    [0, 0.32, 0.68, 0.92],
+    ['blur(8px)', 'blur(0px)', 'blur(0px)', 'blur(7px)'],
+  )
 
   useEffect(() => {
     const statementEl = statementRef.current
@@ -275,7 +306,7 @@ export default function IdeologySection() {
       for (let i = 0; i < glyphRefs.current.length; i += 1) {
         const glyph = glyphRefs.current[i]
         if (glyph) {
-          glyph.style.transform = ''
+          glyph.style.color = ''
           glyph.style.textShadow = ''
         }
       }
@@ -316,13 +347,18 @@ export default function IdeologySection() {
     const tick = (now) => {
       raf = 0
       if (document.hidden) return
-      const dt = Math.min(48, Math.max(1, now - prev))
+      const elapsed = now - prev
+      if (elapsed < 32) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
+      const dt = Math.min(48, Math.max(1, elapsed))
       prev = now
       simMs += dt
 
       const ptr = pointerRef.current
-      const ptrEase = 1 - Math.exp(-dt / 85)
-      const gainEase = 1 - Math.exp(-dt / 170)
+      const ptrEase = 1 - Math.exp(-dt / 95)
+      const gainEase = 1 - Math.exp(-dt / 190)
 
       if (ptr.active) {
         if (smoothPtr.gain < 0.01) {
@@ -344,9 +380,11 @@ export default function IdeologySection() {
       }
 
       const sRect = statementEl.getBoundingClientRect()
-      const localX = smoothPtr.x - sRect.left
-      const localY = smoothPtr.y - sRect.top
-      const radius = Math.min(215, Math.max(135, sRect.width * 0.25))
+      const sx = statementEl.offsetWidth / Math.max(1, sRect.width)
+      const sy = statementEl.offsetHeight / Math.max(1, sRect.height)
+      const localX = (smoothPtr.x - sRect.left) * sx
+      const localY = (smoothPtr.y - sRect.top) * sy
+      const radius = Math.min(230, Math.max(145, statementEl.offsetWidth * 0.26))
 
       for (let i = 0; i < centers.length; i += 1) {
         const c = centers[i]
@@ -359,7 +397,7 @@ export default function IdeologySection() {
 
         if (dist >= radius) {
           if (dirty[i]) {
-            glyph.style.transform = ''
+            glyph.style.color = ''
             glyph.style.textShadow = ''
             dirty[i] = 0
           }
@@ -367,25 +405,24 @@ export default function IdeologySection() {
         }
 
         const u = 1 - dist / radius
-        const w = u * u * (3 - 2 * u) * smoothPtr.gain
-        if (w <= 0.004) {
+        const falloff = u * u * (3 - 2 * u) * smoothPtr.gain
+        if (falloff <= 0.004) {
           if (dirty[i]) {
-            glyph.style.transform = ''
+            glyph.style.color = ''
             glyph.style.textShadow = ''
             dirty[i] = 0
           }
           continue
         }
 
-        const nx = dist > 1 ? dx / dist : 0
-        const ny = dist > 1 ? dy / dist : 0
-        const wave = Math.sin(dist * 0.052 - simMs * 0.0036) * 4.2 * w
-        const tx = nx * w * 5.5
-        const ty = ny * w * 4.5 + wave
-        const sc = 1 + w * 0.055
+        const breath = 0.86 + 0.14 * Math.sin(simMs * 0.0028 - dist * 0.014)
+        const glow = Math.min(1, falloff * breath * 1.05)
+        const r = Math.min(255, Math.round(236 + 19 * glow))
+        const g = Math.min(255, Math.round(229 + 16 * glow))
+        const b = Math.max(0, Math.round(216 - 12 * glow))
 
-        glyph.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`
-        glyph.style.textShadow = `0 0 ${(18 * w).toFixed(1)}px rgba(236, 229, 216, ${(0.3 * w).toFixed(3)})`
+        glyph.style.color = `rgb(${r}, ${g}, ${b})`
+        glyph.style.textShadow = `0 0 ${(13 * glow).toFixed(1)}px rgba(255, 244, 206, ${(0.4 * glow).toFixed(3)}), 0 0 ${(28 * glow).toFixed(1)}px rgba(212, 175, 55, ${(0.255 * glow).toFixed(3)})`
         dirty[i] = 1
       }
 
@@ -435,9 +472,6 @@ export default function IdeologySection() {
     pointerRef.current.active = false
   }
 
-  const p01Id = `ideology-p01-${uid}`
-  const p02Id = `ideology-p02-${uid}`
-
   return (
     <section id="ideology" ref={trackRef} className="ideology-section">
       <div className="ideology-obsidian-bg" aria-hidden="true" />
@@ -450,12 +484,12 @@ export default function IdeologySection() {
         onPointerLeave={handlePointerLeave}
       >
         <IdeologyOpticalCanvas
-          scrollYProgress={scrollYProgress}
+          scrollYProgress={smoothProgress}
           pointerRef={pointerRef}
           reduce={reduce}
         />
 
-        {/* Dual counter-rotating P02 & P01 architectural moire rings */}
+        {/* Delicate counter-rotating optical hairline rings */}
         <motion.div
           className="ideology-portal-pulse"
           style={reduce ? undefined : { scale: portalScale, opacity: portalOpacity }}
@@ -466,36 +500,22 @@ export default function IdeologySection() {
             viewBox="0 0 720 720"
             style={reduce ? undefined : { rotate: outerRotate, scale: outerScale }}
           >
-            <defs>
-              <pattern id={p02Id} width="90" height="90" patternUnits="userSpaceOnUse">
-                <g transform="scale(0.9)">
-                  <path
-                    d={PATTERNS[1].d}
-                    fill="none"
-                    stroke="#D4AF37"
-                    strokeWidth={0.95}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </g>
-              </pattern>
-            </defs>
-            <rect width="720" height="720" fill={`url(#${p02Id})`} opacity="0.14" />
             <circle
               cx="360"
               cy="360"
               r="342"
               fill="none"
-              stroke="rgba(212, 175, 55, 0.24)"
-              strokeWidth="0.9"
-              strokeDasharray="2 10"
+              stroke="rgba(212, 175, 55, 0.14)"
+              strokeWidth="0.85"
+              strokeDasharray="2 12"
             />
             <circle
               cx="360"
               cy="360"
               r="286"
               fill="none"
-              stroke="rgba(227, 196, 106, 0.16)"
-              strokeWidth="0.75"
+              stroke="rgba(227, 196, 106, 0.1)"
+              strokeWidth="0.7"
             />
           </motion.svg>
 
@@ -504,26 +524,12 @@ export default function IdeologySection() {
             viewBox="0 0 560 560"
             style={reduce ? undefined : { rotate: innerRotate, scale: innerScale }}
           >
-            <defs>
-              <pattern id={p01Id} width="80" height="80" patternUnits="userSpaceOnUse">
-                <g transform="scale(0.8)">
-                  <path
-                    d={PATTERNS[0].d}
-                    fill="none"
-                    stroke="#E3C46A"
-                    strokeWidth={0.9}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </g>
-              </pattern>
-            </defs>
-            <rect width="560" height="560" fill={`url(#${p01Id})`} opacity="0.11" />
             <g transform="translate(280 280) scale(5.6) translate(-50 -50)">
               <path
                 d={CUSPED_DIAMOND_D}
                 fill="none"
-                stroke="rgba(227, 196, 106, 0.24)"
-                strokeWidth="0.9"
+                stroke="rgba(227, 196, 106, 0.14)"
+                strokeWidth="0.8"
                 vectorEffect="non-scaling-stroke"
               />
             </g>
@@ -532,7 +538,18 @@ export default function IdeologySection() {
 
         <div className="ideology-focus-veil" aria-hidden="true" />
 
-        <div className="ideology-inner">
+        <motion.div
+          className="ideology-inner"
+          style={
+            reduce
+              ? undefined
+              : {
+                  scale: dollyScale,
+                  letterSpacing: dollyTracking,
+                  filter: rackFocus,
+                }
+          }
+        >
           <p ref={statementRef} className="ideology-statement">
             {STATEMENT_WORDS.map((word, idx) => (
               <Fragment key={idx}>
@@ -540,7 +557,7 @@ export default function IdeologySection() {
                   word={word}
                   index={idx}
                   total={STATEMENT_WORDS.length}
-                  scrollYProgress={scrollYProgress}
+                  scrollYProgress={smoothProgress}
                   reduce={reduce}
                   setSlotRef={(el) => {
                     slotRefs.current[idx] = el
@@ -553,7 +570,7 @@ export default function IdeologySection() {
               </Fragment>
             ))}
           </p>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

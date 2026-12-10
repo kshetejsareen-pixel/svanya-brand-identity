@@ -6,7 +6,6 @@ import FoilShaderCanvas from './components/FoilShaderCanvas.jsx'
 import ScrollCinemaGrade from './components/ScrollCinemaGrade.jsx'
 import MagneticCursor from './components/MagneticCursor.jsx'
 import HeroToNamingBridge from './components/HeroToNamingBridge.jsx'
-import DesignerInterlude from './components/DesignerInterlude.jsx'
 import AstrolabeIndex from './components/AstrolabeIndex.jsx'
 import { LUX_EASE } from './components/MotionPrimitives.jsx'
 import HeroSection from './sections/HeroSection.jsx'
@@ -27,10 +26,20 @@ const scrollTo = (id) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-const getIsolateContext = () => {
-  if (typeof window === 'undefined') return false
-  const val = new URLSearchParams(window.location.search).get('isolate')
-  return val === '04' || val === 'context'
+const getPreviewMode = () => {
+  if (typeof window === 'undefined') {
+    return { isolateContext: false, pages3to5: false, variant: 'e' }
+  }
+  const params = new URLSearchParams(window.location.search)
+  const isolate = params.get('isolate')
+  const pages = params.get('pages')
+  const rawVariant = (params.get('variant') || 'e').toLowerCase()
+  const variant = ['d', 'e', 'f'].includes(rawVariant) ? rawVariant : 'e'
+  return {
+    isolateContext: isolate === '04' || isolate === 'context',
+    pages3to5: pages === '3-5',
+    variant,
+  }
 }
 
 // Background layers and the page itself are memoised: the nav's scroll state
@@ -48,12 +57,31 @@ const Backdrop = memo(function Backdrop() {
   )
 })
 
-const PageContent = memo(function PageContent({ onToast, onZoom, isolateContext, onJump }) {
+const PageContent = memo(function PageContent({
+  onToast,
+  onZoom,
+  isolateContext,
+  pages3to5,
+  variant,
+  onJump,
+}) {
   if (isolateContext) {
     return (
       <div className="scroll-stage-root" style={{ position: 'relative' }}>
         <main className="page-shell">
-          <ContextSection onNext={() => onJump('purpose')} />
+          <ContextSection onNext={() => onJump('mark')} variant={variant} />
+        </main>
+      </div>
+    )
+  }
+
+  if (pages3to5) {
+    return (
+      <div className="scroll-stage-root" style={{ position: 'relative' }}>
+        <main className="page-shell">
+          <IdeologySection onNext={() => onJump('purpose')} />
+          <PurposeSection onNext={() => onJump('context')} />
+          <ContextSection onNext={() => onJump('mark')} variant={variant} />
         </main>
       </div>
     )
@@ -65,83 +93,13 @@ const PageContent = memo(function PageContent({ onToast, onZoom, isolateContext,
       <main className="page-shell">
         <HeroSection onEnter={goNaming} />
         <NamingSection onNext={goIdeology} />
-        <IdeologySection onNext={goContext} />
-        <ContextSection onNext={goPurpose} />
-        <PurposeSection onNext={goInterludeVanguard} />
-        <DesignerInterlude
-          id="interlude-vanguard"
-          indexLabel="Studio Note II · Vanguard Positioning"
-          headline={
-            <>
-              Leading a city for the first time asks for{' '}
-              <em className="gold-word">restraint, not noise.</em>
-            </>
-          }
-          body={
-            <>
-              Backed by two decades of Hotel SVN Lake Palace hospitality, an 84-cover pioneer room
-              needs composure and generous quiet space — never spectacle.
-            </>
-          }
-          axioms={[
-            {
-              num: '01 · Pioneer Calm',
-              copy: 'Introduce unfamiliar flavours with quiet confidence rather than raised volume.',
-            },
-            {
-              num: '02 · Space Carries Weight',
-              copy: 'What stays empty on matte black gives authority to every gold stroke.',
-            },
-            {
-              num: '03 · Earned Trust',
-              copy: 'Twenty years of parent-house goodwill, distilled into measured proportion.',
-            },
-          ]}
-          pullQuote="In an emerging market, true confidence is never louder — only surer."
-          nextLabel="Step Into Market Position ↓"
-          onNext={goPositioning}
-          tone="burgundy"
-          frieze="p02"
-        />
-        <PositioningSection onNext={goMark} />
-        <MarkSection />
+        <IdeologySection onNext={goPurpose} />
+        <PurposeSection onNext={goContext} />
+        <ContextSection onNext={goMark} variant={variant} />
+        <MarkSection onNext={goColour} />
         <ColourSection onCopy={onToast} />
-        <TypographySection />
-        <DesignerInterlude
-          id="interlude-system"
-          indexLabel="Studio Note III · One Cohesive System"
-          headline={
-            <>
-              One geometry from <em className="gold-word">brass screen to browser.</em>
-            </>
-          }
-          body={
-            <>
-              Every touchpoint ahead — from table mats and brigade collars to menus and P01/P02
-              patterns — obeys one shared system: 50% Jet Black, 20% Forest Green, and
-              open-at-2-o’clock foil.
-            </>
-          }
-          axioms={[
-            {
-              num: '01 · Colour Ratio',
-              copy: 'Black leads at half; gold stays metal and light, never flat paint.',
-            },
-            {
-              num: '02 · Pattern Lineage',
-              copy: 'P01 fretwork and P02 lattice stitch lobby brass directly into print.',
-            },
-            {
-              num: '03 · Built to Travel',
-              copy: 'Specifications locked tight enough to open new cities without drift.',
-            },
-          ]}
-          pullQuote="System is care sustained across every surface a guest touches."
-          nextLabel="Enter the Brand World ↓"
-          onNext={goBrandWorld}
-          tone="obsidian"
-          frieze="p01"
-        />
+        <TypographySection onNext={goPositioning} />
+        <PositioningSection onNext={goBrandWorld} />
         <BrandWorldSection onZoom={onZoom} />
         <CloseSection onTop={goOpening} onExploreWorld={goBrandWorld} />
       </main>
@@ -152,18 +110,18 @@ const goNaming = () => scrollTo('naming')
 const goIdeology = () => scrollTo('ideology')
 const goContext = () => scrollTo('context')
 const goPurpose = () => scrollTo('purpose')
-const goInterludeVanguard = () => scrollTo('interlude-vanguard')
 const goPositioning = () => scrollTo('positioning')
 const goMark = () => scrollTo('mark')
+const goColour = () => scrollTo('colour')
 const goBrandWorld = () => scrollTo('brand-world')
 const goOpening = () => scrollTo('opening')
 
 export default function App() {
-  const isolateContext = getIsolateContext()
+  const { isolateContext, pages3to5, variant } = getPreviewMode()
   const [activeChapter, setActiveChapter] = useState(
-    isolateContext ? 'context' : CHAPTERS[0].id,
+    isolateContext ? 'context' : pages3to5 ? 'ideology' : CHAPTERS[0].id,
   )
-  const [scrolled, setScrolled] = useState(isolateContext)
+  const [scrolled, setScrolled] = useState(isolateContext || pages3to5)
   const [toast, setToast] = useState('')
   const [zoomItem, setZoomItem] = useState(null)
 
@@ -173,7 +131,7 @@ export default function App() {
   const showToast = setToast
 
   const handleJump = (id) => {
-    if (isolateContext && !document.getElementById(id)) {
+    if ((isolateContext || pages3to5) && !document.getElementById(id)) {
       window.location.href = `${window.location.pathname}#${id}`
       return
     }
@@ -181,10 +139,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (isolateContext || window.location.hash === '#context') {
-      document.documentElement.classList.remove('hero-intro-hold')
+    if (isolateContext || pages3to5 || window.location.hash === '#context') {
+      document.documentElement.classList.remove('hero-intro-hold', 'hero-black-hold')
     }
-  }, [isolateContext])
+  }, [isolateContext, pages3to5])
 
   useEffect(() => {
     if (!toast) return
@@ -202,9 +160,9 @@ export default function App() {
     let raf = 0
     const updateActive = () => {
       raf = 0
-      setScrolled(window.scrollY > 40)
+      setScrolled(pages3to5 || window.scrollY > 40)
       const probeY = window.innerHeight * 0.36
-      let current = CHAPTERS[0].id
+      let current = pages3to5 ? 'ideology' : CHAPTERS[0].id
       for (const c of CHAPTERS) {
         const el = document.getElementById(c.id)
         if (!el) continue
@@ -227,7 +185,73 @@ export default function App() {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [])
+  }, [isolateContext, pages3to5])
+
+  useEffect(() => {
+    const quietBackdrop =
+      activeChapter === 'ideology' ||
+      activeChapter === 'context' ||
+      activeChapter === 'mark'
+    document.documentElement.classList.toggle('scene-04-quiet-bg', quietBackdrop)
+    return () => document.documentElement.classList.remove('scene-04-quiet-bg')
+  }, [activeChapter])
+
+  // Thermal guard: pause off-screen section animations and settle ambient loops when idle
+  useEffect(() => {
+    const root = document.documentElement
+    const sections = Array.from(document.querySelectorAll('.page-shell > section'))
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-offscreen', !entry.isIntersecting)
+        }
+      },
+      { rootMargin: '120px 0px' },
+    )
+    sections.forEach((sec) => io.observe(sec))
+
+    let idleTimer = 0
+    const armIdle = () => {
+      root.classList.remove('perf-idle')
+      clearTimeout(idleTimer)
+      if (!document.hidden) {
+        idleTimer = window.setTimeout(() => {
+          root.classList.add('perf-idle')
+        }, 8000)
+      }
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        clearTimeout(idleTimer)
+        root.classList.add('perf-idle')
+      } else {
+        armIdle()
+      }
+    }
+
+    armIdle()
+    window.addEventListener('pointermove', armIdle, { passive: true })
+    window.addEventListener('pointerdown', armIdle, { passive: true })
+    window.addEventListener('scroll', armIdle, { passive: true })
+    window.addEventListener('wheel', armIdle, { passive: true })
+    window.addEventListener('keydown', armIdle)
+    window.addEventListener('focus', armIdle)
+    document.addEventListener('visibilitychange', onVisibility)
+
+    return () => {
+      io.disconnect()
+      clearTimeout(idleTimer)
+      root.classList.remove('perf-idle')
+      sections.forEach((sec) => sec.classList.remove('is-offscreen'))
+      window.removeEventListener('pointermove', armIdle)
+      window.removeEventListener('pointerdown', armIdle)
+      window.removeEventListener('scroll', armIdle)
+      window.removeEventListener('wheel', armIdle)
+      window.removeEventListener('keydown', armIdle)
+      window.removeEventListener('focus', armIdle)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [isolateContext, pages3to5])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -238,6 +262,7 @@ export default function App() {
   }, [])
 
   const activeObj = CHAPTERS.find((c) => c.id === activeChapter) || CHAPTERS[0]
+  const navCenterTitle = activeObj.full
 
   return (
     <>
@@ -281,7 +306,7 @@ export default function App() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28 }}
             >
-              {activeObj.full}
+              {navCenterTitle}
             </motion.span>
           </AnimatePresence>
         </div>
@@ -302,6 +327,8 @@ export default function App() {
         onToast={showToast}
         onZoom={setZoomItem}
         isolateContext={isolateContext}
+        pages3to5={pages3to5}
+        variant={variant}
         onJump={handleJump}
       />
 

@@ -12,15 +12,15 @@ export const PATTERNS = [
     id: 'p01',
     code: 'P01',
     name: 'Fretwork',
-    sub: 'Flat gold on black · drawn from lobby brass screens',
+    sub: 'Square grillwork lifted straight from the brass pass screens',
     d: 'M13.9 13.9L86.1 13.9L86.1 86.1L13.9 86.1Z' + P_SHARED,
   },
   {
     id: 'p02',
     code: 'P02',
-    name: 'Circle Lattice',
-    sub: 'Flat gold on black · concentric medallion repeat',
-    d: 'M13.9 50A36.1 36.1 0 0 1 86.1 50A36.1 36.1 0 0 1 13.9 50Z' + P_SHARED,
+    name: 'Grill Star',
+    sub: 'Four-pointed cusped star extracted from inside the grillwork',
+    d: CUSPED_DIAMOND_D,
   },
 ]
 
@@ -110,9 +110,9 @@ export function CornerJaliAura({ pattern = 'p01', corner = 'tr', className = '',
 }
 
 /**
- * PAT-5 · Soft radially faded 440x440 P02 Circle Lattice halo behind the closing finale.
+ * PAT-5 · Soft radially faded 440x440 Grill Star halo behind the closing finale.
  */
-export function CircleLatticeHalo({ className = '', style = {} }) {
+export function StarLatticeHalo({ className = '', style = {} }) {
   const uid = useId().replace(/:/g, '')
   const wrapRef = useRef(null)
   const reduce = useReducedMotion()
@@ -123,7 +123,7 @@ export function CircleLatticeHalo({ className = '', style = {} }) {
   const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1])
   const rotate = useTransform(scrollYProgress, [0, 1], [-12, 0])
   const pat = getPattern('p02')
-  const patternId = `sv-halo-p02-${uid}`
+  const patternId = `sv-halo-star-${uid}`
 
   return (
     <div ref={wrapRef} className={`close-lattice-halo ${className}`} style={style} aria-hidden="true">
