@@ -293,6 +293,7 @@ export default function ContextD({ onNext }) {
   const s1HeadInOp = useTransform(s1Phase, [0.36, 0.78], [0, 1])
   const s1HeadInY = useTransform(s1Phase, [0.36, 0.78], [16, 0])
   const s1HeadOp = useTransform([s1HeadInOp, s1ExitOp], ([enter, exit]) => enter * exit)
+  const s1LeadY = useTransform([s1HeadInY, s1TxtY], ([rise, lift]) => rise + lift)
   const s1SubInOp = useTransform(s1Phase, [0.44, 0.84], [0, 1])
   const s1SubOp = useTransform([s1SubInOp, s1ExitOp], ([enter, exit]) => enter * exit)
   const arcScale = useTransform(smoothP, [0, 0.18, 0.34], [0.97, 1.02, 1.06])
@@ -517,20 +518,6 @@ export default function ContextD({ onNext }) {
           </div>
         </motion.div>
 
-        <motion.div
-          className="cxd-s4-text-stage"
-          style={reduce ? { opacity: 0, pointerEvents: 'none' } : { opacity: s1HeadOp, y: s1TxtY }}
-        >
-          <motion.div
-            className="cxd-s4-statement"
-            style={reduce ? undefined : { y: s1HeadInY }}
-          >
-            <h2 className="cxd-s4-big-headline">
-              Open curves led to <em className="gold-word">the open arc.</em>
-            </h2>
-          </motion.div>
-        </motion.div>
-
         {/* SCROLL 2 FOREGROUND: Lower-Anchored Colour Circles with Plain-English Provenance Notes */}
         <motion.div
           className="cxd-slide2-layer"
@@ -577,11 +564,14 @@ export default function ContextD({ onNext }) {
         <div className="cxd-caption-dock">
           {!reduce ? (
             <>
-              <motion.div className="cxd-cap cxd-cap-subline" style={{ opacity: s1SubOp }}>
-                <p className="cxd-cap-sub">
+              <div className="cxd-cap cxd-cap-lead">
+                <motion.h2 className="display-h1" style={{ opacity: s1HeadOp, y: s1LeadY }}>
+                  Open curves led to <em className="gold-word">the open arc.</em>
+                </motion.h2>
+                <motion.p className="cxd-cap-sub" style={{ opacity: s1SubOp }}>
                   Soft contours, sweeping brass, and rounded forms kept every composition open, never boxed.
-                </p>
-              </motion.div>
+                </motion.p>
+              </div>
               <motion.div className="cxd-cap" style={{ opacity: act2Op }}>
                 <h2 className="display-h1">Lifted straight from the room’s surfaces and light.</h2>
               </motion.div>

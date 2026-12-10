@@ -9402,6 +9402,9 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 }
 
 .cxd-sticky-stage {
+  /* The caption band: how far the top of every headline sits above the bottom of the screen.
+     The floating index pill takes the lowest 72px, so this leaves about 90px of clear air under a one-line headline. */
+  --cxd-cap-top: clamp(200px, 23.7vh, 236px);
   position: sticky;
   top: 0;
   width: 100%;
@@ -9574,11 +9577,11 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: clamp(104px, 12.5vh, 134px);
+  bottom: 0;
+  height: var(--cxd-cap-top);
   z-index: 12;
-  min-height: 76px;
   display: grid;
-  place-items: end center;
+  place-items: start center;
   pointer-events: none;
 }
 
@@ -9589,12 +9592,7 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   text-shadow: 0 2px 26px rgba(0, 0, 0, 0.96);
 }
 
-.cxd-cap.is-b3 {
-  padding-bottom: 54px;
-}
-
-.cxd-cap .display-h1,
-.cxd-cap-sub {
+.cxd-cap .display-h1 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 300;
@@ -9605,13 +9603,25 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   text-wrap: balance;
 }
 
+/* Beat 1 carries a quiet line under the headline; the headline stays on the shared band line. */
+.cxd-cap-sub {
+  margin: 14px auto 0;
+  max-width: min(100%, 780px);
+  font-family: var(--sans);
+  font-size: clamp(14px, 1.15vw, 16.5px);
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: rgba(236, 229, 216, 0.8);
+  text-wrap: balance;
+}
+
 /* SLIDE 2 · Circles Pulled Down Into the Dark Zone + Plain-English Provenance Notes */
 .cxd-slide2-layer {
   z-index: 11;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 108px var(--gutter) clamp(192px, 22vh, 224px);
+  padding: 108px var(--gutter) calc(var(--cxd-cap-top) + 44px);
   pointer-events: none;
 }
 
@@ -9679,9 +9689,10 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 .cxd-swatch-note {
   margin: 6px 0 0;
   max-width: 24ch;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.45;
-  color: rgba(236, 229, 216, 0.78);
+  color: rgba(236, 229, 216, 0.86);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
   text-wrap: balance;
 }
 
@@ -9803,7 +9814,7 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: clamp(220px, 24.5vh, 254px);
+  bottom: calc(var(--cxd-cap-top) + 26px);
   z-index: 12;
   display: flex;
   align-items: center;
@@ -9816,7 +9827,8 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: clamp(92px, 10.5vh, 112px);
+  /* Centred in the gap between the headline and the index pill. */
+  bottom: calc(var(--cxd-cap-top) / 2 - 8px);
   z-index: 14;
   display: flex;
   justify-content: center;
@@ -9852,7 +9864,7 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 /* SLIDES 1 & 4 · Dead-Centre Typographic Statements & Animated Open Arc Over Renders */
 .cxd-open-arc-stage {
   position: absolute;
-  inset: 0;
+  inset: clamp(108px, 13.3vh, 136px) 0 calc(var(--cxd-cap-top) + 48px);
   z-index: 11;
   display: grid;
   place-items: center;
@@ -9862,7 +9874,8 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 
 .cxd-open-arc-frame {
   position: relative;
-  width: min(74vmin, 580px);
+  height: 100%;
+  max-height: min(74vmin, 580px);
   aspect-ratio: 1;
   opacity: 0.62;
   filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.22));
@@ -9926,27 +9939,33 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 @media (max-width: 960px) {
   .cxd-hud-top { flex-direction: column; align-items: flex-start; }
   .cxd-act-meter { display: none; }
+  /* Three over two, with the bottom pair centred (six half-columns). */
   .cxd-swatch-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 16px 12px;
   }
+  .cxd-swatch-col { grid-column: span 2; }
+  .cxd-swatch-col:nth-child(4) { grid-column: 2 / span 2; }
+  .cxd-swatch-col:nth-child(5) { grid-column: 4 / span 2; }
   .cxd-swatch-stem { display: none; }
 }
 
 @media (max-width: 600px) {
+  .cxd-sticky-stage {
+    --cxd-cap-top: clamp(228px, 28.5vh, 280px);
+  }
   .cxd-open-arc-frame {
-    width: min(84vw, 390px);
+    max-height: min(84vw, 390px);
   }
   .cxd-slide2-layer {
-    padding: 88px var(--gutter) 170px;
+    padding: 88px var(--gutter) calc(var(--cxd-cap-top) + 40px);
   }
   .cxd-swatch-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 10px;
+    gap: 14px 6px;
   }
   .cxd-crop-ring {
-    width: 64px;
-    margin-bottom: 12px;
+    width: 56px;
+    margin-bottom: 10px;
   }
   .cxd-extracted-bead {
     width: 24px;
@@ -9954,11 +9973,20 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
     bottom: -9px;
   }
   .cxd-swatch-note {
-    font-size: 11px;
-    line-height: 1.35;
+    font-size: 10.5px;
+    line-height: 1.3;
+    margin-top: 3px;
+    max-width: 100%;
+  }
+  .cxd-swatch-name {
+    font-size: 12.5px;
+  }
+  .cxd-swatch-pct {
+    font-size: 22px;
+    margin-top: 2px;
   }
   .cxd-grill-steps {
-    bottom: 196px;
+    bottom: calc(var(--cxd-cap-top) + 16px);
     gap: 8px;
   }
   .cxd-gstep {
