@@ -4,9 +4,9 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion'
+import { useBeatProgress } from '../components/useBeatProgress.js'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
 import { GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
@@ -53,10 +53,12 @@ export default function MarkSection({ onNext }) {
     offset: ['start start', 'end end'],
   })
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 88,
-    damping: 22,
-    mass: 0.36,
+  // Each chapter plays through once started: stops sit on the plateaus of ch1..ch3.
+  const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.5, 1], {
+    bounds: [0.34, 0.7],
+    stepwise: true,
+    // one flick = one act, and the page is held on it until it has played (never reaches Scene 07 early)
+    lock: { ref: trackRef, holdAt: [0.1, 0.52, 0.9] },
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {
@@ -101,7 +103,7 @@ export default function MarkSection({ onNext }) {
   const ch3Y = useTransform(smoothProgress, [0.66, 0.78, 1], [20, 0, 0])
 
   // Smooth continuous pull-back from generous hero brushstroke into spacious x = 1/2 quiet margin
-  const plateScale = useTransform(smoothProgress, [0, 0.34, 0.68, 0.88, 1], [1.46, 1.32, 1.18, 1, 1])
+  const plateScale = useTransform(smoothProgress, [0, 0.34, 0.68, 0.88, 1], [1.78, 1.66, 1.52, 1.12, 1.12])
   const raysOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.62, 0.82, 1], [0.85, 0.85, 0.16, 0.18, 0.88, 0.88])
   const marginLinesOp = useTransform(smoothProgress, [0.64, 0.82, 1], [0, 1, 1])
 

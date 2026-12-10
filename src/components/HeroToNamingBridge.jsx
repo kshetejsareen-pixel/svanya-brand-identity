@@ -174,6 +174,67 @@ export default function HeroToNamingBridge() {
       if (!raf) raf = requestAnimationFrame(apply)
     }
 
+    // Once the flight has started it finishes: if scrolling stops part-way along it, the page
+    // eases the rest of the way, in the direction you were heading. Never while a finger is down.
+    let lastY = window.scrollY
+    let heading = 1
+    let touching = false
+    let settleTimer = 0
+    // A slow, silky glide (the browser's own smooth scroll is brisk). Any touch, wheel or key stops it.
+    let glideRaf = 0
+    let gliding = false
+    const stopGlide = () => {
+      if (!gliding) return
+      cancelAnimationFrame(glideRaf)
+      gliding = false
+    }
+    const glideScroll = (to) => {
+      stopGlide()
+      const from = window.scrollY
+      const dist = to - from
+      if (Math.abs(dist) < 2) return
+      const ms = Math.min(2600, Math.max(1300, Math.abs(dist) * 3.6))
+      const t0 = performance.now()
+      gliding = true
+      const step = (now) => {
+        const u = Math.min(1, (now - t0) / ms)
+        const k = u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2
+        window.scrollTo({ top: from + dist * k, behavior: 'instant' })
+        if (u < 1) glideRaf = requestAnimationFrame(step)
+        else gliding = false
+      }
+      glideRaf = requestAnimationFrame(step)
+    }
+    const settle = () => {
+      if (touching || gliding) return
+      const sy = window.scrollY
+      if (sy <= START + 4 || sy >= end - 4) return
+      glideScroll(heading >= 0 ? end : 0)
+    }
+    const queueSettle = () => {
+      clearTimeout(settleTimer)
+      settleTimer = setTimeout(settle, 240)
+    }
+    const onScrollSettle = () => {
+      if (gliding) {
+        lastY = window.scrollY
+        return
+      }
+      const sy = window.scrollY
+      if (Math.abs(sy - lastY) > 0.5) heading = Math.sign(sy - lastY)
+      lastY = sy
+      queueSettle()
+    }
+    const onTouchStart = () => {
+      stopGlide()
+      touching = true
+      clearTimeout(settleTimer)
+    }
+    const onTouchEnd = () => {
+      touching = false
+      queueSettle()
+    }
+
     let timer = 0
     const rebuild = () => {
       clearTimeout(timer)
@@ -182,6 +243,12 @@ export default function HeroToNamingBridge() {
 
     build()
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScrollSettle, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    window.addEventListener('wheel', stopGlide, { passive: true })
+    window.addEventListener('keydown', stopGlide)
     const offResize = onStableResize(rebuild)
     window.addEventListener('load', rebuild)
     const ro = new ResizeObserver(rebuild)
@@ -207,7 +274,12 @@ export default function HeroToNamingBridge() {
       ro.disconnect()
       mo.disconnect()
       mo2.disconnect()
+      clearTimeout(settleTimer)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScrollSettle)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
       offResize()
       window.removeEventListener('load', rebuild)
     }

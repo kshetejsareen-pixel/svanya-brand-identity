@@ -9,6 +9,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { CUSPED_DIAMOND_D, JaliGlareOverlay } from './PatternSystem.jsx'
+import { useBeatProgress } from './useBeatProgress.js'
 
 export const LUX_EASE = [0.22, 1, 0.36, 1]
 export const HERO_EASE = [0.32, 0.72, 0, 1]
@@ -25,7 +26,7 @@ export const Cue = forwardRef(function Cue(
     y = 20,
     x = 0,
     scale = 1,
-    duration = 0.72,
+    duration = 0.97,
     amount: _amount,
     className = '',
     style = {},
@@ -137,7 +138,7 @@ export function SpecularSweep({ active = true, delay = 0.08, className = '' }) {
       aria-hidden="true"
       initial={{ x: '-125%', opacity: 0 }}
       animate={active ? { x: '145%', opacity: [0, 0.9, 0.9, 0] } : { x: '-125%', opacity: 0 }}
-      transition={{ duration: 1.05, delay, ease: HERO_EASE }}
+      transition={{ duration: 1.42, delay, ease: HERO_EASE }}
     />
   )
 }
@@ -187,7 +188,7 @@ export function CurtainImage({
         reduce
           ? undefined
           : {
-              duration: shown ? 0.78 : 0.16,
+              duration: shown ? 1.05 : 0.16,
               delay: shown ? clampedDelay : 0,
               ease: shown ? LUX_EASE : 'linear',
             }
@@ -237,7 +238,7 @@ export function SplitLineReveal({ children, delay = 0, as = 'div', className = '
           reduce
             ? undefined
             : {
-                duration: shown ? 0.85 : 0.16,
+                duration: shown ? 1.15 : 0.16,
                 delay: shown ? delay : 0,
                 ease: shown ? LUX_EASE : 'linear',
               }
@@ -267,7 +268,7 @@ export function RevealCard({ children, className = '', style = {}, delay = 0, ..
         reduce
           ? undefined
           : {
-              duration: shown ? 0.68 : 0.16,
+              duration: shown ? 0.92 : 0.16,
               delay: shown ? Math.min(delay, 0.25) : 0,
               ease: shown ? LUX_EASE : 'linear',
             }
@@ -296,7 +297,7 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
           reduce
             ? undefined
             : {
-                duration: shown ? 0.9 : 0.16,
+                duration: shown ? 1.22 : 0.16,
                 delay: shown ? delay : 0,
                 ease: shown ? LUX_EASE : 'linear',
               }
@@ -310,7 +311,7 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
               className="gold-hairline-sheen"
               initial={{ x: '-120%', opacity: 0 }}
               animate={shown ? { x: '340%', opacity: [0, 0.9, 0] } : { x: '-120%', opacity: 0 }}
-              transition={{ duration: 0.95, delay: shown ? delay + 0.14 : 0, ease: HERO_EASE }}
+              transition={{ duration: 1.28, delay: shown ? delay + 0.14 : 0, ease: HERO_EASE }}
             />
           )}
         </span>
@@ -325,7 +326,7 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
             reduce
               ? undefined
               : {
-                  duration: shown ? 0.85 : 0.16,
+                  duration: shown ? 1.15 : 0.16,
                   delay: shown ? delay + 0.06 : 0,
                   ease: shown ? LUX_EASE : 'linear',
                 }
@@ -340,7 +341,7 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
               className="gold-hairline-sheen"
               initial={{ x: '-120%', opacity: 0 }}
               animate={shown ? { x: '340%', opacity: [0, 0.9, 0] } : { x: '-120%', opacity: 0 }}
-              transition={{ duration: 0.95, delay: shown ? delay + 0.2 : 0, ease: HERO_EASE }}
+              transition={{ duration: 1.28, delay: shown ? delay + 0.2 : 0, ease: HERO_EASE }}
             />
           )}
         </span>
@@ -358,7 +359,7 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
         reduce
           ? undefined
           : {
-              duration: shown ? 0.9 : 0.16,
+              duration: shown ? 1.22 : 0.16,
               delay: shown ? delay : 0,
               ease: shown ? LUX_EASE : 'linear',
             }
@@ -379,7 +380,7 @@ export function GoldHairline({ delay = 0, style = {}, ornament = false, flush = 
           className="gold-hairline-sheen"
           initial={{ x: '-120%', opacity: 0 }}
           animate={shown ? { x: '340%', opacity: [0, 0.85, 0] } : { x: '-120%', opacity: 0 }}
-          transition={{ duration: 0.95, delay: shown ? delay + 0.16 : 0, ease: HERO_EASE }}
+          transition={{ duration: 1.28, delay: shown ? delay + 0.16 : 0, ease: HERO_EASE }}
         />
       )}
     </motion.div>
@@ -399,14 +400,17 @@ export function FilmChapterEnvelope({
   const trackRef = useRef(null)
   const reduce = useReducedMotion()
 
-  const { scrollYProgress: enterP } = useScroll({
+  const { scrollYProgress: enterScroll } = useScroll({
     target: trackRef,
     offset: ['start 0.98', 'start 0.72'],
   })
-  const { scrollYProgress: exitP } = useScroll({
+  const { scrollYProgress: exitScroll } = useScroll({
     target: trackRef,
     offset: ['end 0.42', 'end 0.02'],
   })
+  // Once a chapter starts to arrive or leave, it finishes on its own clock.
+  const enterP = useBeatProgress(enterScroll, [0, 1], { bounds: [0.12], min: 0.8, max: 1 })
+  const exitP = useBeatProgress(exitScroll, [0, 1], { bounds: [0.3], min: 0.8, max: 1.1, impact: false })
 
   const opacity = useTransform([enterP, exitP], ([en, ex]) => {
     const enterVal = 0.42 + 0.58 * en

@@ -13,6 +13,17 @@ const GLOW = 0.3
 const MAX_ALPHA = 0.62
 const PARALLAX = 0.1
 const RIPPLE_MS = 2200
+
+// Each scene moves the diamonds its own way. Modes may repeat but never back to back.
+// order: opening, name, ideology, purpose, design thinking, mark, colour, type, positioning, world, close
+const SCENE_MODES = ['wave', 'wave', 'wave', 'rings', 'scan', 'twinkle', 'tide', 'read', 'checker', 'wave', 'converge']
+const MODE_BLEND_MS = 1800
+const fract = (v) => v - Math.floor(v)
+const bump = (x, width) => (x >= 0 && x < width ? Math.sin((Math.PI * x) / width) ** 2 : 0)
+const cellHash = (a, b) => {
+  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+  return v - Math.floor(v)
+}
 const TEXT_SELECTOR =
   'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-ruler, .type-foot-caption, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"], .purpose-band, .pos-room-row, .pos-feature-copy, .voice-trait-tab, .voice-studio-stage'
 
@@ -68,7 +79,23 @@ export default function AmbientCanvas() {
       brightFill: 'rgb(255, 243, 196)',
     }
 
+    let sceneSpans = []
+    const measureScenes = () => {
+      sceneSpans = [...document.querySelectorAll('.page-shell > section')].map((sec) => ({
+        top: sec.offsetTop,
+        bottom: sec.offsetTop + sec.offsetHeight,
+      }))
+    }
+    const modeAt = (docY) => {
+      for (let i = 0; i < sceneSpans.length; i++) if (docY < sceneSpans[i].bottom) return SCENE_MODES[Math.min(i, SCENE_MODES.length - 1)]
+      return SCENE_MODES[SCENE_MODES.length - 1]
+    }
+    let modeNow = 'wave'
+    let modePrev = 'wave'
+    let modeK = 1
+
     const measureHero = () => {
+      measureScenes()
       const heroEl = document.getElementById('opening')
       heroDocBottom = heroEl ? heroEl.offsetTop + heroEl.offsetHeight : window.innerHeight
       maxDoc = Math.max(1, document.documentElement.scrollHeight - h)
@@ -295,6 +322,56 @@ export default function AmbientCanvas() {
       const x0 = (w - cols * cell) / 2
       const head = reduce ? 0.5 : ((nowMs % WAVE_MS) / WAVE_MS) * (1 + WAVE_HALF * 2) - WAVE_HALF
       const ease = reduce ? 1 : 1 - Math.exp(-dt / 170)
+      const wantMode = modeAt(sy + h * 0.5)
+      if (wantMode !== modeNow) {
+        modePrev = modeNow
+        modeNow = wantMode
+        modeK = reduce ? 1 : 0
+      }
+      if (modeK < 1) modeK = Math.min(1, modeK + dt / MODE_BLEND_MS)
+      const diag = Math.hypot(w, h) / 2
+      const tSec = nowMs / 1000
+      const bandFor = (mode, cx, cy, col, world, row) => {
+        switch (mode) {
+          case 'rings': {
+            // Scene 04 sits under a lot of text: keep it a whisper, like the rest of the site.
+            const d = Math.hypot(cx - w / 2, cy - h / 2) / diag
+            return 0.4 * bump(fract(d * 1.7 - tSec / 9), 0.3)
+          }
+          case 'converge': {
+            const d = Math.hypot(cx - w / 2, cy - h / 2) / diag
+            return bump(fract(d * 1.7 + tSec / 6.5), 0.3)
+          }
+          case 'scan': {
+            const pp = (tSec / 11) % 2
+            const head = pp < 1 ? pp : 2 - pp
+            const off = Math.abs(cx / w - (head * 1.3 - 0.15)) / 0.15
+            return off < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * off) : 0
+          }
+          case 'twinkle': {
+            const seed = cellHash(col, world)
+            const v = Math.sin(tSec * (0.5 + seed * 0.7) + seed * 40)
+            return v > 0 ? v ** 7 : 0
+          }
+          case 'tide':
+            return bump(fract(cy / h * 1.15 + Math.sin(cx / w * Math.PI * 2) * 0.07 + tSec / 8), 0.32)
+          case 'read': {
+            const idx = (row * cols + col) / (ring * cols)
+            const behind = fract(tSec / 10) - idx
+            const dd = behind < 0 ? behind + 1 : behind
+            return dd < 0.16 ? (1 - dd / 0.16) ** 1.6 : 0
+          }
+          case 'checker': {
+            const par = (col + world) & 1
+            const v = 0.5 + 0.5 * Math.sin((tSec / 3.2) * Math.PI * 2 + par * Math.PI)
+            return v ** 3
+          }
+          default: {
+            const off = Math.abs((cx + cy) / (w + h) - head) / WAVE_HALF
+            return off < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * off) : 0
+          }
+        }
+      }
       const proxRadius = w < 720 ? 240 : 340
       const hasPointer = !reduce && smoothPtr.gain > 0.005
       const near = cell * 0.36
@@ -339,8 +416,8 @@ export default function AmbientCanvas() {
             if (k < space) space = k
           }
 
-          const off = Math.abs((cx + cy) / (w + h) - head) / WAVE_HALF
-          const band = off < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * off) : 0
+          const bNow = bandFor(modeNow, cx, cy, col, world, row)
+          const band = modeK < 1 ? bandFor(modePrev, cx, cy, col, world, row) * (1 - modeK) + bNow * modeK : bNow
 
           let prox = 0
           if (hasPointer) {

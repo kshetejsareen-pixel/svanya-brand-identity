@@ -4,9 +4,9 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion'
+import { useBeatProgress } from '../components/useBeatProgress.js'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
 
@@ -115,10 +115,11 @@ export default function ColourSection({ onCopy, onNext }) {
     offset: ['start start', 'end end'],
   })
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 24,
-    mass: 0.34,
+  // Each beat plays through once started: shadow, the five currents, then brass and ink.
+  const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.56, 1], {
+    bounds: [0.31, 0.67],
+    stepwise: true,
+    lock: { ref: trackRef, holdAt: [0.1, 0.5, 0.9] },
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {

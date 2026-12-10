@@ -206,11 +206,12 @@ export default function HeroSection({ onEnter }) {
         <svg width="100%" height="115%">
           <defs>
             <pattern id="hero-p01" width="120" height="120" patternUnits="userSpaceOnUse">
-              <g fill="none" stroke="#D4AF37" strokeWidth="1.4">
-                <rect x="16.7" y="16.7" width="86.6" height="86.6" />
-                <path d="M60 16.7A43.3 43.3 0 0 1 16.7 60 M103.3 60A43.3 43.3 0 0 1 60 16.7 M60 103.3A43.3 43.3 0 0 1 103.3 60 M16.7 60A43.3 43.3 0 0 1 60 103.3" />
-                <path d="M60 0V16.7 M60 103.3V120 M0 60H16.7 M103.3 60H120" />
-              </g>
+              <path
+                d="M60 16.7A43.3 43.3 0 0 1 16.7 60A43.3 43.3 0 0 1 60 103.3A43.3 43.3 0 0 1 103.3 60A43.3 43.3 0 0 1 60 16.7Z"
+                fill="none"
+                stroke="#D4AF37"
+                strokeWidth="1.4"
+              />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#hero-p01)" />

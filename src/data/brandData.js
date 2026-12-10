@@ -298,11 +298,11 @@ export const TYPE_ON_DARK = { name: 'Warm White', hex: '#ECE5D8' };
 
 export const TYPE_ROLES = [
   { num: 'A', role: 'Headline', size: '48–120 pt', spec: 'The Seasons Light · −10', sample: 'Welcome to Svanya', cls: 'headline' },
-  { num: 'B', role: 'Subhead', size: '28–36 pt', spec: 'The Seasons Light · 0', sample: 'The Dining Room', cls: 'subhead' },
-  { num: 'C', role: 'Label', size: '8–10 pt', spec: 'Hanken Medium · +120', sample: 'Reservations · Private Dining', cls: 'label' },
-  { num: 'D', role: 'Voice Line', size: '20–28 pt', spec: 'The Seasons Italic · 1 max', sample: 'The kitchen keeps its promise.', cls: 'voice' },
-  { num: 'E', role: 'Body', size: '9–11 pt', spec: 'Hanken Regular · 160%', sample: 'Set for calm candlelight reading across menus.', cls: 'body-sample' },
-  { num: 'F', role: 'Detail', size: '9–10 pt', spec: 'Hanken Medium · tabular', sample: 'Table 12 · 4 Guests · ₹2,650', cls: 'detail' },
+  { num: 'B', role: 'Subhead', size: '30–40 pt', spec: 'The Seasons Light · 0', sample: 'The Dining Room', cls: 'subhead' },
+  { num: 'C', role: 'Label', size: '10–13 pt', spec: 'Hanken Medium · +120', sample: 'Reservations · Private Dining', cls: 'label' },
+  { num: 'D', role: 'Voice Line', size: '22–30 pt', spec: 'The Seasons Italic · 1 max', sample: 'The kitchen keeps its promise.', cls: 'voice' },
+  { num: 'E', role: 'Body', size: '11–13 pt', spec: 'Hanken Regular · 160%', sample: 'Set for calm candlelight reading across menus.', cls: 'body-sample' },
+  { num: 'F', role: 'Detail', size: '10–12 pt', spec: 'Hanken Medium · tabular', sample: 'Table 12 · 4 Guests · ₹2,650', cls: 'detail' },
 ];
 
 export const DRIFT_TEST_ITEMS = [

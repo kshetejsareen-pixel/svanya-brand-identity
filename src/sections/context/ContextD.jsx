@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import {
   animate,
   motion,
@@ -7,9 +7,9 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion'
+import { useBeatProgress } from '../../components/useBeatProgress.js'
 import ChapterCrest from '../../components/ChapterCrest.jsx'
 import { CUSPED_DIAMOND_D } from '../../components/PatternSystem.jsx'
 import { useFoilSync } from '../../components/foilSync.js'
@@ -74,11 +74,10 @@ function GrillToStarOverlay({
   maskScaleX,
   maskScaleY,
   rowsOp,
-  starOp,
+  growP,
   reduce,
 }) {
   const uid = useId().replace(/:/g, '')
-  const outerPatId = `cxd-grill-outer-${uid}`
   const starPatId = `cxd-grill-star-${uid}`
   const rowMaskId = `cxd-grill-row-mask-${uid}`
   const colW = 99.7
@@ -96,6 +95,55 @@ function GrillToStarOverlay({
     'M49.85 99.1A36.1 36.1 0 0 1 85.95 63' +
     'M13.75 63A36.1 36.1 0 0 1 49.85 99.1'
 
+  // The square frame and the four arcs are drawn apart. The arcs ARE the star, so the frame can
+  // dissolve and leave it standing: no crossfade, nothing dimmed on the way.
+  const frameD =
+    'M13.75 26.9L85.95 26.9L85.95 99.1L13.75 99.1Z' + 'M0 63H13.75M85.95 63H99.7' + 'M0 49.8L0 76.6M99.7 49.8L99.7 76.6'
+  const arcsD =
+    'M49.85 26.9A36.1 36.1 0 0 1 13.75 63' +
+    'M85.95 63A36.1 36.1 0 0 1 49.85 26.9' +
+    'M49.85 99.1A36.1 36.1 0 0 1 85.95 63' +
+    'M13.75 63A36.1 36.1 0 0 1 49.85 99.1'
+  // Each cell: the square frame collapses toward its centre while the star blooms out from it.
+  // The grid is cut into rings of whole cells around the centre; each ring runs the same bloom a
+  // little later than the one inside it, so the stars open outward from the middle.
+  // Driven by attribute (not CSS) so Safari redraws the pattern tiles.
+  const RINGS = 7
+  const RING_DELAY = 0.085
+  const frameRefs = useRef([])
+  const arcsRefs = useRef([])
+  const starRefs = useRef([])
+  const CX = 49.85
+  const CY = 63
+  const cellsByRing = useMemo(() => {
+    const out = Array.from({ length: RINGS }, () => [])
+    for (let i = -10; i <= 10; i++) {
+      for (let j = -5; j <= 5; j++) {
+        const d = Math.hypot(i, j * (rowH / colW))
+        out[Math.min(RINGS - 1, Math.floor(d))].push([i, j])
+      }
+    }
+    return out
+  }, [])
+  const place = (g) => {
+    for (let k = 0; k < RINGS; k++) {
+      const t = Math.min(1, Math.max(0, (g - k * RING_DELAY) / (1 - (RINGS - 1) * RING_DELAY)))
+      const e = t * t * (3 - 2 * t) // smoothstep
+      const fs = Math.max(0.001, 1 - e)
+      const ss = Math.max(0.001, e)
+      frameRefs.current[k]?.setAttribute('transform', `translate(${CX} ${CY}) scale(${fs}) translate(${-CX} ${-CY})`)
+      frameRefs.current[k]?.setAttribute('opacity', String(Math.min(1, fs * 1.6)))
+      // the star path is centred on (50, 50); it is pinned to the cell centre while it grows
+      starRefs.current[k]?.setAttribute('transform', `translate(${CX} ${CY}) scale(${ss}) translate(-50 -50)`)
+      starRefs.current[k]?.setAttribute('opacity', String(Math.min(1, e * 2.2)))
+      arcsRefs.current[k]?.setAttribute('opacity', String(1 - Math.max(0, (e - 0.88) / 0.12)))
+    }
+  }
+  useMotionValueEvent(growP, 'change', place)
+  useEffect(() => {
+    place(reduce ? 1 : growP.get())
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <svg
       width="100%"
@@ -106,41 +154,33 @@ function GrillToStarOverlay({
       aria-hidden="true"
     >
       <defs>
-        <pattern
-          id={outerPatId}
-          x={-50.4}
-          y={-63}
-          width={colW}
-          height={rowH}
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d={fretworkBandD}
-            fill="none"
-            stroke="#ECD07E"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-          />
-        </pattern>
-
-        <pattern
-          id={starPatId}
-          x={-50.4}
-          y={-63}
-          width={colW}
-          height={rowH}
-          patternUnits="userSpaceOnUse"
-        >
-          <g transform="translate(-0.15, 13)">
-            <path
-              d={CUSPED_DIAMOND_D}
-              fill="rgba(212, 175, 55, 0.12)"
-              stroke="#FFF3C4"
-              strokeWidth="1.45"
-              vectorEffect="non-scaling-stroke"
-            />
-          </g>
-        </pattern>
+        {cellsByRing.map((_, k) => (
+          <pattern
+            key={`pat-${k}`}
+            id={`${starPatId}-${k}`}
+            x={-50.4}
+            y={-63}
+            width={colW}
+            height={rowH}
+            patternUnits="userSpaceOnUse"
+          >
+            <g ref={(el) => (starRefs.current[k] = el)}>
+              <path
+                d={CUSPED_DIAMOND_D}
+                fill="rgba(212, 175, 55, 0.12)"
+                stroke="#FFF3C4"
+                strokeWidth="1.45"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+            <g ref={(el) => (arcsRefs.current[k] = el)}>
+              <path d={arcsD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            </g>
+            <g ref={(el) => (frameRefs.current[k] = el)}>
+              <path d={frameD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            </g>
+          </pattern>
+        ))}
 
         {/* Scroll-scrubbed GPU scale mask expanding symmetrically from center cell (132×126) -> 8-10/row grid */}
         <mask
@@ -165,6 +205,13 @@ function GrillToStarOverlay({
             }
           />
         </mask>
+        {cellsByRing.map((cells, k) => (
+          <mask key={`rm-${k}`} id={`${rowMaskId}-ring-${k}`} maskUnits="userSpaceOnUse" x={-1518} y={-1071} width={3036} height={2142}>
+            {cells.map(([i, j]) => (
+              <rect key={`${i}_${j}`} x={-50.4 + colW * i} y={-63 + rowH * j} width={colW} height={rowH} fill="#fff" />
+            ))}
+          </mask>
+        ))}
       </defs>
 
       <motion.g
@@ -174,27 +221,17 @@ function GrillToStarOverlay({
             : { transformOrigin: '0px 0px', scale: patternScale }
         }
       >
-        {/* Stage 2: Bright P01 Horizontal Rows Pattern (8-10 squares per row, reversible) */}
+        {/* Stage 2 + 3: square frames and arcs row on row; each frame collapses while its star blooms,
+            ring by ring from the centre out */}
         <g mask={`url(#${rowMaskId})`}>
-          <motion.rect
-            x={-1518}
-            y={-1071}
-            width={3036}
-            height={2142}
-            fill={`url(#${outerPatId})`}
-            style={reduce ? { opacity: 0.16 } : { opacity: rowsOp }}
-          />
+          <motion.g style={reduce ? { opacity: 0.94 } : { opacity: rowsOp }}>
+            {cellsByRing.map((_, k) => (
+              <g key={`ring-${k}`} mask={`url(#${rowMaskId}-ring-${k})`}>
+                <rect x={-1518} y={-1071} width={3036} height={2142} fill={`url(#${starPatId}-${k})`} />
+              </g>
+            ))}
+          </motion.g>
         </g>
-
-        {/* Stage 3: Pure Star Constellation emerging smoothly after Rows Pattern */}
-        <motion.rect
-          x={-1518}
-          y={-1071}
-          width={3036}
-          height={2142}
-          fill={`url(#${starPatId})`}
-          style={reduce ? { opacity: 0.94 } : { opacity: starOp }}
-        />
 
         {/* Stage 1: Single Centre Square SVG solo over the real middle brass grill cell */}
         <motion.path
@@ -234,10 +271,18 @@ export default function ContextD({ onNext }) {
     offset: ['start start', 'end end'],
   })
 
-  const smoothP = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 24,
-    restDelta: 0.001,
+  // Each beat plays through once started: curves, swatches, grill step 1, grill step 2, star.
+  // Stops sit on the plateaus of the curves below.
+  // Stop 0.18 is Act I (the curves) fully drawn; it gets a beat of its own so it can be seen.
+  const smoothP = useBeatProgress(scrollYProgress, [0, 0.18, 0.48, 0.72, 0.81, 1], {
+    bounds: [0.1, 0.27, 0.6, 0.74, 0.88],
+    perUnit: 4.6,
+    min: 2.1,
+    max: 3.4,
+    stepwise: true,
+    lock: { ref: trackRef, holdAt: [0.04, 0.185, 0.435, 0.67, 0.81, 0.94] },
+    // Act I draws itself over ~6s. If the opening already played on its own, only the remainder is left.
+    legTime: (idx, dir) => (idx === 1 && dir > 0 ? Math.max(1.4, 6 * (1 - s1Phase.get())) : undefined),
   })
 
   // Scroll 1 (0.00–0.26): Direction 1 — Bright Room Entry -> Curve Trace -> Iris Close-In -> Open Arc
@@ -253,9 +298,9 @@ export default function ContextD({ onNext }) {
     }
     if (!isStageInView || s1ScrollTakenRef.current) return undefined
     s1AutoCtrlRef.current = animate(s1Phase, 1, {
-      delay: 0.65,
-      duration: 2.35,
-      ease: [0.22, 1, 0.36, 1],
+      delay: 1,
+      duration: 5.4,
+      ease: [0.33, 0, 0.12, 1],
     })
     return () => s1AutoCtrlRef.current?.stop()
   }, [isStageInView, reduce, s1Phase])
@@ -313,8 +358,8 @@ export default function ContextD({ onNext }) {
   const patternScale = useTransform(smoothP, [0.72, 0.79], [1, 0.56])
   const maskScaleX = useTransform(smoothP, [0.72, 0.78], [0.033, 1])
   const maskScaleY = useTransform(smoothP, [0.73, 0.8], [0.0588, 1])
-  const rowsOp = useTransform(smoothP, [0.72, 0.75, 0.84, 0.9], [0, 0.98, 0.98, 0.08])
-  const starOp = useTransform(smoothP, [0.84, 0.9, 1], [0, 1, 1])
+  const rowsOp = useTransform(smoothP, [0.72, 0.75], [0, 0.98])
+  const growP = useTransform(smoothP, [0.82, 0.995], [0, 1])
 
   const step1Op = useTransform(smoothP, [0.62, 0.66, 0.72, 0.75], [0.42, 1, 1, 0.42])
   const step2Op = useTransform(smoothP, [0.72, 0.75, 0.84, 0.87], [0.42, 1, 1, 0.42])
@@ -408,7 +453,7 @@ export default function ContextD({ onNext }) {
                 maskScaleX={maskScaleX}
                 maskScaleY={maskScaleY}
                 rowsOp={rowsOp}
-                starOp={starOp}
+                growP={growP}
                 reduce={reduce}
               />
             </div>

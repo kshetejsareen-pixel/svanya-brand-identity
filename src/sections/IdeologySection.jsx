@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useBeatProgress } from '../components/useBeatProgress.js'
 import { CUSPED_DIAMOND_D, PatternFrieze } from '../components/PatternSystem.jsx'
 import { smoothstep } from '../components/cinemaGrade.js'
 
@@ -278,10 +279,12 @@ export default function IdeologySection() {
     offset: ['start end', 'end start'],
   })
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 105,
-    damping: 24,
-    restDelta: 0.001,
+  // The wave runs through every word once it starts (about three seconds), rests lit, then exits.
+  const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.6, 1], {
+    bounds: [0.16, 0.8],
+    perUnit: 5.4,
+    min: 1.6,
+    max: 3.6,
   })
 
   const outerRotate = useTransform(smoothProgress, [0, 1], [-12, 18])

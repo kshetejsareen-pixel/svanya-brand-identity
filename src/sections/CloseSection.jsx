@@ -5,6 +5,7 @@ import PaintArc from '../components/PaintArc.jsx'
 import { StarLatticeHalo, PatternFrieze } from '../components/PatternSystem.jsx'
 import { DRIFT_TEST_ITEMS } from '../data/brandData.js'
 import { Cue, FilmChapterEnvelope, LUX_EASE, SplitLineReveal } from '../components/MotionPrimitives.jsx'
+import { useBeatProgress } from '../components/useBeatProgress.js'
 
 const ALL_VERIFIED = Object.fromEntries(DRIFT_TEST_ITEMS.map((item) => [item.id, true]))
 
@@ -16,10 +17,12 @@ export default function CloseSection({ onTop, onExploreWorld }) {
   const finaleInView = useInView(finaleRef, { once: true, amount: 0.35 })
   const finaleReady = reduce || finaleInView
 
-  const { scrollYProgress: finaleProgress } = useScroll({
+  const { scrollYProgress: finaleScroll } = useScroll({
     target: finaleWrapRef,
     offset: ['start end', 'end end'],
   })
+  // The settle plays through once the finale starts to arrive.
+  const finaleProgress = useBeatProgress(finaleScroll, [0, 1], { bounds: [0.2], min: 1, max: 1.4 })
 
   const cameraScale = useTransform(finaleProgress, [0, 0.6, 0.88, 1], [0.955, 0.992, 1, 1])
   const cameraY = useTransform(finaleProgress, [0, 0.6, 0.88, 1], [24, 4, 0, 0])

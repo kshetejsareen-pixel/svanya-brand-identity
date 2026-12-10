@@ -1,16 +1,60 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   motion,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'framer-motion'
+import { useBeatProgress } from '../components/useBeatProgress.js'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
 import { GoldHairline } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
+import { onStableResize, svhPx } from '../components/viewport.js'
+
+/**
+ * The one partial arc on the site: two open brackets that frame the words and turn slowly.
+ * Drawn in screen pixels, not scene units, so they sit inside the screen on every shape of
+ * viewport (the compass rings around them are clipped on narrow ones).
+ */
+function PartialArcs({ rotate, scale }) {
+  const [box, setBox] = useState({ w: 1440, h: 900 })
+  useEffect(() => {
+    const read = () => setBox({ w: window.innerWidth, h: svhPx() })
+    read()
+    return onStableResize(read)
+  }, [])
+  const { w, h } = box
+  const R = Math.max(150, Math.min(354 * Math.max(w / 1040, h / 600), w / 2 - 20))
+  const span = w < 720 ? 84 : 104
+  const arc = (c) => {
+    const a0 = ((c - span / 2) * Math.PI) / 180
+    const a1 = ((c + span / 2) * Math.PI) / 180
+    return `M ${(R * Math.cos(a0)).toFixed(1)} ${(R * Math.sin(a0)).toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${(R * Math.cos(a1)).toFixed(1)} ${(R * Math.sin(a1)).toFixed(1)}`
+  }
+  return (
+    <svg
+      className="purpose-partial-arcs"
+      viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      <motion.g style={{ rotate, scale }}>
+        {[0, 180].map((c) => (
+          <path
+            key={c}
+            d={arc(c)}
+            fill="none"
+            stroke="rgba(236, 206, 126, 0.62)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        ))}
+      </motion.g>
+    </svg>
+  )
+}
 
 const HORIZON_STOPS = [
   { id: 'purpose', label: '01 · Purpose', frac: 0.04 },
@@ -35,10 +79,11 @@ export default function PurposeSection({ onNext }) {
     offset: ['start start', 'end end'],
   })
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 26,
-    mass: 0.32,
+  // Each beat plays through once started: resting stops sit on the plateaus of b1..b4.
+  const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.44, 0.72, 1], {
+    bounds: [0.27, 0.59, 0.83],
+    stepwise: true,
+    lock: { ref: trackRef, holdAt: [0.1, 0.44, 0.7, 0.92] },
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {
@@ -64,9 +109,12 @@ export default function PurposeSection({ onNext }) {
   const horizonWashOp = useTransform(smoothProgress, [0, 0.52, 0.74, 1], [0.06, 0.22, 0.92, 1])
 
   // Sculptural Horizon Compass geometry (rotates rings while keeping 2 o'clock open arc unrotated)
-  const ringRotate = useTransform(smoothProgress, [0, 1], [-16, 18])
-  const innerRingRotate = useTransform(smoothProgress, [0, 1], [14, -18])
-  const compassScale = useTransform(smoothProgress, [0, 0.45, 0.8, 1], [0.92, 1, 1.09, 1.04])
+  // The rings hug the words: each beat has its own size, set from the measured text so the
+  // gap stays a steady ~45px. They turn anticlockwise as Purpose gives way to Mission, then Vision.
+  const STOPS = [0, 0.44, 0.72, 1]
+  const ringRotate = useTransform(smoothProgress, STOPS, [0, -40, -80, -120])
+  const innerRingRotate = useTransform(smoothProgress, STOPS, [0, -60, -120, -180])
+  const compassScale = useTransform(smoothProgress, STOPS, [0.925, 0.79, 0.73, 0.88])
   const arcStrokeLen = useTransform(smoothProgress, [0, 0.2, 0.85, 1], [0.76, 0.92, 1, 1])
   const arcGroupOp = useTransform(smoothProgress, [0, 0.35, 0.78, 1], [0.24, 0.32, 0.42, 0.5])
   const meridianLen = useTransform(smoothProgress, [0.04, 0.38, 0.78], [0.16, 0.52, 1])
@@ -150,7 +198,7 @@ export default function PurposeSection({ onNext }) {
   }
 
   return (
-    <section id="purpose" ref={trackRef} className="chapter-section purpose-horizon-section">
+    <section id="purpose" ref={trackRef} data-glow-live className="chapter-section purpose-horizon-section">
       <div className="purpose-sticky-stage">
         {/* Scroll-Shifting Atmospheric Washes */}
         <motion.div
@@ -185,19 +233,11 @@ export default function PurposeSection({ onNext }) {
               <circle
                 cx="0"
                 cy="0"
-                r="268"
+                r="386"
                 fill="none"
                 stroke="rgba(212, 175, 55, 0.14)"
                 strokeWidth="0.9"
                 strokeDasharray="2 12"
-              />
-              <circle
-                cx="0"
-                cy="0"
-                r="236"
-                fill="none"
-                stroke="rgba(236, 229, 216, 0.06)"
-                strokeWidth="0.7"
               />
             </motion.g>
 
@@ -206,7 +246,7 @@ export default function PurposeSection({ onNext }) {
               <circle
                 cx="0"
                 cy="0"
-                r="204"
+                r="322"
                 fill="none"
                 stroke="rgba(227, 196, 106, 0.12)"
                 strokeWidth="0.8"
@@ -217,18 +257,18 @@ export default function PurposeSection({ onNext }) {
             {/* Expanding coastal horizon axis extending outward through Beat 03 */}
             <g>
               <motion.line
-                x1="-184"
+                x1="-306"
                 y1="0"
-                x2="-500"
+                x2="-560"
                 y2="0"
                 stroke="rgba(212, 175, 55, 0.24)"
                 strokeWidth="0.85"
                 style={{ pathLength: meridianLen }}
               />
               <motion.line
-                x1="184"
+                x1="306"
                 y1="0"
-                x2="500"
+                x2="560"
                 y2="0"
                 stroke="rgba(212, 175, 55, 0.24)"
                 strokeWidth="0.85"
@@ -238,7 +278,7 @@ export default function PurposeSection({ onNext }) {
 
             {/* Coastal Andhra Waypoint Ticks fading in for Vision */}
             <motion.g style={{ opacity: coastalNodesOp }}>
-              {[-275, -365, -445, 275, 365, 445].map((wx) => (
+              {[-338, -420, -480, 338, 420, 480].map((wx) => (
                 <g key={wx}>
                   <line
                     x1={wx}
@@ -261,7 +301,7 @@ export default function PurposeSection({ onNext }) {
             {/* Sacred Svanya Open Arc (open strictly at 2 o'clock, unrotated) */}
             <motion.g style={{ opacity: arcGroupOp }}>
               <motion.path
-                d="M 161.90 5.65 A 162 162 0 1 1 112.53 -116.53"
+                d="M 289.82 10.12 A 290 290 0 1 1 201.45 -208.61"
                 fill="none"
                 stroke="rgba(227, 196, 106, 0.72)"
                 strokeWidth="1.6"
@@ -269,7 +309,7 @@ export default function PurposeSection({ onNext }) {
                 style={{ pathLength: arcStrokeLen }}
               />
               <motion.path
-                d="M 147.91 5.16 A 148 148 0 1 1 102.81 -106.46"
+                d="M 275.83 9.63 A 276 276 0 1 1 191.73 -198.54"
                 fill="none"
                 stroke="rgba(212, 175, 55, 0.34)"
                 strokeWidth="0.8"
@@ -279,6 +319,8 @@ export default function PurposeSection({ onNext }) {
             </motion.g>
           </svg>
         </motion.div>
+
+        <PartialArcs rotate={ringRotate} scale={compassScale} />
 
         {/* Top Edge Vignette */}
         <div className="purpose-top-vignette" aria-hidden="true" />

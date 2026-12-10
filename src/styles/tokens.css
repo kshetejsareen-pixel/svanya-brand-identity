@@ -43,6 +43,12 @@
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-silk: cubic-bezier(0.32, 0.72, 0, 1);
 
+  /* Type scale · small tier. Labels and captions were 8-10 pt; they now run 10-13 pt. */
+  --fs-micro: 13px;   /* tiny tags, hex codes, counters */
+  --fs-label: 14px;   /* tracked labels, chips, beat buttons, kickers */
+  --fs-caption: 15px; /* notes, captions, small body */
+  --fs-eyebrow: 16px; /* eyebrow headings */
+
   --gutter: clamp(20px, 4.5vw, 72px);
   --max-w: 1320px;
 }
