@@ -26,6 +26,10 @@ import {
   BRAND_WORLD_ITEMS,
 } from '../data/brandWorldData.js'
 
+// Browse views (filmstrip, grid, index) show small cards, so they load 640px thumbnails.
+// The stage and the zoom keep the full-size image.
+const thumb = (src) => (src ? src.replace(/\/([^/]+)$/, '/thumbs/$1') : src)
+
 const VIEW_MODES = [
   { id: 'stage', label: 'Cinema Stage' },
   { id: 'grid', label: 'Lookbook Grid' },
@@ -385,7 +389,7 @@ export default function BrandWorldSection({ onZoom }) {
       className="chapter-section brand-world-section"
     >
       {/* Atmospheric architectural backdrop */}
-      <ParallaxBleed src="./img/r-brass.jpg" alt="" />
+      <ParallaxBleed src="./img/r-brass.webp" alt="" />
 
       <PatternFrieze pattern="p01" className="pattern-frieze-bw-top" />
 
@@ -1453,13 +1457,13 @@ export default function BrandWorldSection({ onZoom }) {
                               {item.layout === 'pair' ? (
                                 <div className="bw-filmstrip-pair">
                                   <img decoding="async"
-                                    src={item.src}
+                                    src={thumb(item.src)}
                                     alt={`${item.title} men's cut`}
                                     loading="lazy"
                                     style={{ objectPosition: '50% 15%' }}
                                   />
                                   <img decoding="async"
-                                    src={item.womenSrc}
+                                    src={thumb(item.womenSrc)}
                                     alt={`${item.title} women's cut`}
                                     loading="lazy"
                                     style={{ objectPosition: '50% 15%' }}
@@ -1467,7 +1471,7 @@ export default function BrandWorldSection({ onZoom }) {
                                 </div>
                               ) : (
                                 <img decoding="async"
-                                  src={item.src}
+                                  src={thumb(item.src)}
                                   alt={item.title}
                                   loading="lazy"
                                   style={
@@ -1575,13 +1579,13 @@ export default function BrandWorldSection({ onZoom }) {
                           {item.layout === 'pair' ? (
                             <div className="bw-card-pair">
                               <img decoding="async"
-                                src={item.src}
+                                src={thumb(item.src)}
                                 alt={`${item.title} — Men's Cut`}
                                 loading="lazy"
                                 style={{ objectPosition: '50% 15%' }}
                               />
                               <img decoding="async"
-                                src={item.womenSrc}
+                                src={thumb(item.womenSrc)}
                                 alt={`${item.title} — Women's Cut`}
                                 loading="lazy"
                                 style={{ objectPosition: '50% 15%' }}
@@ -1589,7 +1593,7 @@ export default function BrandWorldSection({ onZoom }) {
                             </div>
                           ) : (
                             <img decoding="async"
-                              src={cardSrc}
+                              src={thumb(cardSrc)}
                               alt={item.title}
                               loading="lazy"
                               style={{ objectPosition: cardPos }}
@@ -1695,13 +1699,13 @@ export default function BrandWorldSection({ onZoom }) {
                           {item.layout === 'pair' ? (
                             <div className="bw-index-pair">
                               <img decoding="async"
-                                src={item.src}
+                                src={thumb(item.src)}
                                 alt={`${item.title} men's cut`}
                                 loading="lazy"
                                 style={{ objectPosition: '50% 15%' }}
                               />
                               <img decoding="async"
-                                src={item.womenSrc}
+                                src={thumb(item.womenSrc)}
                                 alt={`${item.title} women's cut`}
                                 loading="lazy"
                                 style={{ objectPosition: '50% 15%' }}
@@ -1709,7 +1713,7 @@ export default function BrandWorldSection({ onZoom }) {
                             </div>
                           ) : (
                             <img decoding="async"
-                              src={item.src}
+                              src={thumb(item.src)}
                               alt={item.title}
                               loading="lazy"
                               style={

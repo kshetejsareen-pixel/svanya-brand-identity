@@ -210,7 +210,7 @@ export default function PositioningSection({ onNext }) {
           <article className="pos-panorama-spread">
             <div className="pos-panorama-media">
               <CurtainImage
-                src="./world/space-kitchen.jpg"
+                src="./world/space-kitchen.webp"
                 alt="Svanya eighty-four seat dining room, brass fretwork pass, and emerald bar"
                 className="pos-panorama-frame"
                 ratio="16 / 9"

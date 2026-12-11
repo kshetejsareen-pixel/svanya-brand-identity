@@ -23,7 +23,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#000000',
     source: 'Dark Wood Walls',
     desc: 'Picked from the dark grooved wood framing the entrance and dining walls.',
-    img: './img/r-lobby.jpg',
+    img: './img/r-lobby.webp',
     cropPos: '18% 40%',
   },
   {
@@ -33,7 +33,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#0B2E20',
     source: 'Green Dining Chairs',
     desc: 'Picked from the rich green velvet upholstery across the seating.',
-    img: './img/r-brass.jpg',
+    img: './img/r-brass.webp',
     cropPos: '74% 72%',
   },
   {
@@ -43,7 +43,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: 'var(--metal)',
     source: 'Brass Ceiling & Screens',
     desc: 'Picked from the brushed gold tiles overhead and pierced screens.',
-    img: './img/r-brass.jpg',
+    img: './img/r-brass.webp',
     cropPos: '36% 27%',
   },
   {
@@ -53,7 +53,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#390517',
     source: 'Wine Seating & Wall Discs',
     desc: 'Picked from the deep red chairs and circular wall artwork.',
-    img: './img/r-pdr.jpg',
+    img: './img/r-pdr.webp',
     cropPos: '42% 66%',
   },
   {
@@ -63,7 +63,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#3E3A1D',
     source: 'Warm Bronze Pillars',
     desc: 'Picked from the aged bronze edges wrapping the tall dining pillars.',
-    img: './img/r-seat2.jpg',
+    img: './img/r-seat2.webp',
     cropPos: '19% 42%',
   },
 ]
@@ -389,7 +389,7 @@ export default function ContextD({ onNext }) {
           aria-hidden="true"
         >
           <motion.img loading="lazy" decoding="async"
-            src="./img/r-sculpt.jpg"
+            src="./img/r-sculpt.webp"
             alt=""
             className="cxd-photo"
             style={
@@ -411,7 +411,7 @@ export default function ContextD({ onNext }) {
           aria-hidden="true"
         >
           <img loading="lazy" decoding="async"
-            src="./img/r-seat2.jpg"
+            src="./img/r-seat2.webp"
             alt=""
             className="cxd-photo"
             style={{
@@ -434,7 +434,7 @@ export default function ContextD({ onNext }) {
               style={reduce ? { opacity: 0.06 } : { opacity: grillPhotoOp }}
             >
               <img loading="lazy" decoding="async"
-                src="./img/r-grill-closeup.jpg"
+                src="./img/r-grill-closeup.webp"
                 alt="Close-up of Svanya pierced brushed brass fretwork grill screen"
                 style={{ objectPosition: '50% 50%' }}
               />
