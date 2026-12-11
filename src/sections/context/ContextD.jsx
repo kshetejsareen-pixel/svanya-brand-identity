@@ -388,7 +388,7 @@ export default function ContextD({ onNext }) {
           style={reduce ? { opacity: 0 } : { opacity: s1ImgOp }}
           aria-hidden="true"
         >
-          <motion.img
+          <motion.img loading="lazy" decoding="async"
             src="./img/r-sculpt.jpg"
             alt=""
             className="cxd-photo"
@@ -410,7 +410,7 @@ export default function ContextD({ onNext }) {
           style={reduce ? { opacity: 0 } : { opacity: slide2BgOp }}
           aria-hidden="true"
         >
-          <img
+          <img loading="lazy" decoding="async"
             src="./img/r-seat2.jpg"
             alt=""
             className="cxd-photo"
@@ -433,7 +433,7 @@ export default function ContextD({ onNext }) {
               className="cxd-grill-crop"
               style={reduce ? { opacity: 0.06 } : { opacity: grillPhotoOp }}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src="./img/r-grill-closeup.jpg"
                 alt="Close-up of Svanya pierced brushed brass fretwork grill screen"
                 style={{ objectPosition: '50% 50%' }}
@@ -574,7 +574,7 @@ export default function ContextD({ onNext }) {
             {ALIGNED_SURFACE_SWATCHES.map((sw) => (
               <div key={sw.id} className="cxd-swatch-col">
                 <div className="cxd-crop-ring">
-                  <img src={sw.img} alt={sw.source} style={{ objectPosition: sw.cropPos }} />
+                  <img loading="lazy" decoding="async" src={sw.img} alt={sw.source} style={{ objectPosition: sw.cropPos }} />
                   <span
                     className="cxd-extracted-bead"
                     style={{ background: sw.hex }}

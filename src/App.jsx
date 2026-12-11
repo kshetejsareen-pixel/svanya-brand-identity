@@ -378,8 +378,8 @@ export default function App() {
               <div style={{ maxHeight: '72vh', overflow: 'hidden', background: '#050505', display: 'grid', placeItems: 'center' }}>
                 {zoomItem.pair ? (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, width: '100%', maxHeight: '72vh', padding: 16 }}>
-                    <img src={zoomItem.pair.men} alt={`${zoomItem.title} — Men's Cut`} style={{ maxHeight: '68vh', width: '100%', objectFit: 'contain', objectPosition: '50% 15%' }} />
-                    <img src={zoomItem.pair.women} alt={`${zoomItem.title} — Women's Cut`} style={{ maxHeight: '68vh', width: '100%', objectFit: 'contain', objectPosition: '50% 15%' }} />
+                    <img decoding="async" src={zoomItem.pair.men} alt={`${zoomItem.title} — Men's Cut`} style={{ maxHeight: '68vh', width: '100%', objectFit: 'contain', objectPosition: '50% 15%' }} />
+                    <img decoding="async" src={zoomItem.pair.women} alt={`${zoomItem.title} — Women's Cut`} style={{ maxHeight: '68vh', width: '100%', objectFit: 'contain', objectPosition: '50% 15%' }} />
                   </div>
                 ) : zoomItem.videoSrc ? (
                   <video
@@ -393,7 +393,7 @@ export default function App() {
                     style={{ maxHeight: '72vh', width: '100%', objectFit: 'contain' }}
                   />
                 ) : (
-                  <img
+                  <img decoding="async"
                     src={zoomItem.img}
                     alt={zoomItem.title}
                     style={{ maxHeight: '72vh', width: '100%', objectFit: 'contain' }}

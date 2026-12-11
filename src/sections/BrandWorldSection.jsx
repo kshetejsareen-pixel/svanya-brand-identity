@@ -755,7 +755,7 @@ export default function BrandWorldSection({ onZoom }) {
                             wardrobeCut === 'both' ? (
                               <div className="bw-stage-pair">
                                 <div className="bw-stage-pair-frame">
-                                  <img
+                                  <img decoding="async"
                                     src={activeItem.src}
                                     alt={`${activeItem.title} — Men's Cut`}
                                     style={{ objectPosition: '50% 15%' }}
@@ -765,7 +765,7 @@ export default function BrandWorldSection({ onZoom }) {
                                   </span>
                                 </div>
                                 <div className="bw-stage-pair-frame">
-                                  <img
+                                  <img decoding="async"
                                     src={activeItem.womenSrc}
                                     alt={`${activeItem.title} — Women's Cut`}
                                     style={{ objectPosition: '50% 15%' }}
@@ -777,7 +777,7 @@ export default function BrandWorldSection({ onZoom }) {
                               </div>
                             ) : (
                               <div className="bw-stage-single-portrait">
-                                <img
+                                <img decoding="async"
                                   src={
                                     wardrobeCut === 'women'
                                       ? activeItem.womenSrc
@@ -1006,7 +1006,7 @@ export default function BrandWorldSection({ onZoom }) {
                               className="bw-stage-video"
                             />
                           ) : (
-                            <motion.img
+                            <motion.img decoding="async"
                               src={displaySrc}
                               alt={activeItem.title}
                               className={`bw-stage-img ${displayFit === 'contain' ? 'is-contain' : ''}`}
@@ -1452,13 +1452,13 @@ export default function BrandWorldSection({ onZoom }) {
                             <div className="bw-filmstrip-media">
                               {item.layout === 'pair' ? (
                                 <div className="bw-filmstrip-pair">
-                                  <img
+                                  <img decoding="async"
                                     src={item.src}
                                     alt={`${item.title} men's cut`}
                                     loading="lazy"
                                     style={{ objectPosition: '50% 15%' }}
                                   />
-                                  <img
+                                  <img decoding="async"
                                     src={item.womenSrc}
                                     alt={`${item.title} women's cut`}
                                     loading="lazy"
@@ -1466,7 +1466,7 @@ export default function BrandWorldSection({ onZoom }) {
                                   />
                                 </div>
                               ) : (
-                                <img
+                                <img decoding="async"
                                   src={item.src}
                                   alt={item.title}
                                   loading="lazy"
@@ -1574,13 +1574,13 @@ export default function BrandWorldSection({ onZoom }) {
                         >
                           {item.layout === 'pair' ? (
                             <div className="bw-card-pair">
-                              <img
+                              <img decoding="async"
                                 src={item.src}
                                 alt={`${item.title} — Men's Cut`}
                                 loading="lazy"
                                 style={{ objectPosition: '50% 15%' }}
                               />
-                              <img
+                              <img decoding="async"
                                 src={item.womenSrc}
                                 alt={`${item.title} — Women's Cut`}
                                 loading="lazy"
@@ -1588,7 +1588,7 @@ export default function BrandWorldSection({ onZoom }) {
                               />
                             </div>
                           ) : (
-                            <img
+                            <img decoding="async"
                               src={cardSrc}
                               alt={item.title}
                               loading="lazy"
@@ -1694,13 +1694,13 @@ export default function BrandWorldSection({ onZoom }) {
                         <div className="bw-index-thumb">
                           {item.layout === 'pair' ? (
                             <div className="bw-index-pair">
-                              <img
+                              <img decoding="async"
                                 src={item.src}
                                 alt={`${item.title} men's cut`}
                                 loading="lazy"
                                 style={{ objectPosition: '50% 15%' }}
                               />
-                              <img
+                              <img decoding="async"
                                 src={item.womenSrc}
                                 alt={`${item.title} women's cut`}
                                 loading="lazy"
@@ -1708,7 +1708,7 @@ export default function BrandWorldSection({ onZoom }) {
                               />
                             </div>
                           ) : (
-                            <img
+                            <img decoding="async"
                               src={item.src}
                               alt={item.title}
                               loading="lazy"

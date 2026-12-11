@@ -10194,7 +10194,12 @@ html.perf-idle .anatomy-pin-ring,
 html.perf-idle .scroll-cue-sun .sun-corona,
 html.perf-idle .pos-cycle-dot,
 html.perf-idle .bw-reel-dot,
-html.perf-idle .curr-wave-lane {
+html.perf-idle .curr-wave-lane,
+html.perf-idle .sa-el,
+html.perf-idle .type-cascade-line::after,
+html.perf-idle .pf-ambient *,
+html.perf-idle .pf-ambient::before,
+html.perf-idle .pf-ambient::after {
   animation-play-state: paused !important;
 }
 
