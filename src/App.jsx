@@ -20,6 +20,7 @@ import TypographySection from './sections/TypographySection.jsx'
 import SceneChoreographer from './components/SceneChoreographer.jsx'
 import BrandWorldSection from './sections/BrandWorldSection.jsx'
 import CloseSection from './sections/CloseSection.jsx'
+import { usePageStops } from './components/useActStops.js'
 
 // Module-level so it is the same function every render (memo-safe props).
 const scrollTo = (id) => {
@@ -278,6 +279,8 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  usePageStops()
 
   const activeObj = CHAPTERS.find((c) => c.id === activeChapter) || CHAPTERS[0]
   const navCenterTitle = activeObj.full

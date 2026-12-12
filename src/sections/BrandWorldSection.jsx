@@ -9,15 +9,13 @@ import {
   useSpring,
 } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import DockedMark from '../components/DockedMark.jsx'
-import { PATTERNS, PatternFrieze } from '../components/PatternSystem.jsx'
+import { PATTERNS } from '../components/PatternSystem.jsx'
 import {
   Cue,
   FilmChapterEnvelope,
   GoldHairline,
   LUX_EASE,
   ParallaxBleed,
-  ScrubbedMarquee,
   SpecularSweep,
   SplitLineReveal,
 } from '../components/MotionPrimitives.jsx'
@@ -220,7 +218,7 @@ export default function BrandWorldSection({ onZoom }) {
     setSelectedId(id)
     setWipeTick((t) => t + 1)
     if (scrollStageIntoView && stageRef.current) {
-      stageRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
@@ -391,72 +389,79 @@ export default function BrandWorldSection({ onZoom }) {
       {/* Atmospheric architectural backdrop */}
       <ParallaxBleed src="./img/r-brass.webp" alt="" />
 
-      <PatternFrieze pattern="p01" className="pattern-frieze-bw-top" />
-
-      {/* Scrubbed Marquee Ribbon */}
-      <ScrubbedMarquee
-        className="bw-scrub-marquee"
-        items={[
-          'Table & Service',
-          'Doorway & Signage',
-          'Brigade Wardrobe',
-          'Food & Beverage Books',
-          'Stationery & Foil',
-          'Packaging & Carry',
-          'Gifting & Objects',
-          'Social Media Directions',
-          'P01 Fretwork & Grill Star Looms',
-        ]}
-      />
-
       <FilmChapterEnvelope className="chapter-inner">
-        {/* Single Overture Header */}
-        <div className="section-dock-head bw-overture-head">
-          <div>
-            <Cue delay={0.1} y={14}>
+        <div className="bw-head">
+          <div className="bw-head-title">
+            <Cue delay={0.05} y={14}>
               <ChapterCrest label="The Living Brand World" />
             </Cue>
-            <SplitLineReveal
-              as="h2"
-              className="display-h1"
-              style={{ fontSize: 'clamp(42px, 5.2vw, 76px)' }}
-              delay={0.3}
-            >
+            <SplitLineReveal as="h2" className="display-h1 bw-headline" delay={0.15}>
               One house. <em className="gold-word">Every touchpoint.</em>
             </SplitLineReveal>
-            <Cue delay={0.95} y={14}>
-              <p className="lead-copy" style={{ marginTop: 14, maxWidth: '44em' }}>
-                Every approved object, garment, menu, foil sheet, carrier, social grid, and live pattern weave.
-              </p>
-            </Cue>
-            <Cue delay={1.25} y={12}>
-              <p className="bw-edition-note">
-                {BRAND_WORLD_ITEMS.length} approved touchpoints across {BRAND_WORLD_CATEGORIES.length - 1} disciplines — from doorway brass to table linen.
-              </p>
-            </Cue>
           </div>
-
-          <div className="section-dock-slot bw-dock-slot">
-            <div
-              id="brand-world-stage-dock"
-              className="mark-dock"
-              style={{ width: 208, height: 208 }}
-            >
-              <div className="mark-dock-vitrine" />
-              <DockedMark
-                id="brand-world-docked-mark"
-                mode="full"
-                caption="One mark across collar, cover & table"
+          <Cue className="bw-controls-right" delay={0.3} y={12}>
+            <label className="bw-search-field">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7.5" />
+                <path d="M16.5 16.5L21 21" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter foil, facade, coaster, collar, menu..."
+                aria-label="Filter Brand World works"
               />
-            </div>
-          </div>
-        </div>
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="bw-search-clear"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear filter"
+                >
+                  Clear
+                </button>
+              )}
+            </label>
 
-        <GoldHairline ornament delay={1.5} style={{ margin: '28px 0 24px' }} />
+            <div
+              className="chip-tabs bw-view-tabs"
+              role="tablist"
+              aria-label="Explorer layout mode"
+            >
+              {VIEW_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === m.id}
+                  className={`chip-tab ${viewMode === m.id ? 'on' : ''}`}
+                  onClick={() => setViewMode(m.id)}
+                >
+                  {viewMode === m.id && (
+                    <motion.span
+                      layoutId="bw-view-pill"
+                      className="chip-tab-bg"
+                    />
+                  )}
+                  <span>{m.label}</span>
+                </button>
+              ))}
+            </div>
+          </Cue>
+        </div>
 
         <div id="bw-showcase-body">
           {/* Unified Toolbar */}
-          <Cue delay={1.6} y={14} className="bw-toolbar">
+          <Cue delay={0.4} y={14} className="bw-toolbar">
             <div
               className="bw-cats-strip"
               role="tablist"
@@ -492,87 +497,7 @@ export default function BrandWorldSection({ onZoom }) {
                 )
               })}
             </div>
-
-            <div className="bw-controls-right">
-              <label className="bw-search-field">
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="7.5" />
-                  <path d="M16.5 16.5L21 21" strokeLinecap="round" />
-                </svg>
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter foil, facade, coaster, collar, menu..."
-                  aria-label="Filter Brand World works"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    className="bw-search-clear"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear filter"
-                  >
-                    Clear
-                  </button>
-                )}
-              </label>
-
-              <div
-                className="chip-tabs bw-view-tabs"
-                role="tablist"
-                aria-label="Explorer layout mode"
-              >
-                {VIEW_MODES.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={viewMode === m.id}
-                    className={`chip-tab ${viewMode === m.id ? 'on' : ''}`}
-                    onClick={() => setViewMode(m.id)}
-                  >
-                    {viewMode === m.id && (
-                      <motion.span
-                        layoutId="bw-view-pill"
-                        className="chip-tab-bg"
-                      />
-                    )}
-                    <span>{m.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </Cue>
-
-          {/* Dynamic World Caption Bar */}
-          <div className="bw-world-caption">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentCategoryMeta.id}
-                className="bw-world-caption-text"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: LUX_EASE }}
-              >
-                <span className="bw-world-sub">{currentCategoryMeta.subtitle}</span>
-                <p className="bw-world-desc">{currentCategoryMeta.desc}</p>
-              </motion.div>
-            </AnimatePresence>
-            <div className="bw-world-count">
-              {filteredItems.length}{' '}
-              {filteredItems.length === 1 ? 'work' : 'works'}
-            </div>
-          </div>
 
           {/* Empty State */}
           {filteredItems.length === 0 ? (
@@ -1503,19 +1428,6 @@ export default function BrandWorldSection({ onZoom }) {
                       })}
                     </div>
 
-                    <div className="bw-filmstrip-bar">
-                      <span className="bw-filmstrip-status">
-                        Showing {String(activeIndex + 1).padStart(2, '0')} of{' '}
-                        {filteredItems.length} in Cinema Stage
-                      </span>
-                      <button
-                        type="button"
-                        className="pill-btn"
-                        onClick={() => setViewMode('grid')}
-                      >
-                        Browse All {filteredItems.length} in Lookbook Grid →
-                      </button>
-                    </div>
                   </div>
                 </motion.div>
               ) : viewMode === 'grid' ? (

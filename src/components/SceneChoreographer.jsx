@@ -22,7 +22,7 @@ const SCRIPT = {
   context: [['.cxd-hud-top', 8.4, 0, 12]],
   // Scene 06 times its own entrance in the stylesheet: the brush leads, the header settles last.
   mark: [['.mark-hud-top', 5.2, 0, 12]],
-  'brand-world': [['.bw-cat-btn', 1.7, 0.07, 10]],
+  'brand-world': [['.bw-cat-btn', 0.45, 0.04, 10]],
 }
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
