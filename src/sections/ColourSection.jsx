@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  animate,
   motion,
   useInView,
   useMotionValue,
@@ -11,17 +10,6 @@ import {
 } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
-import { useKeptInView } from '../components/sceneMemory.js'
-
-// The plates load one after another as the scene opens (time-based, 0 → 1); each hex chip follows its plate.
-const PILL_WINDOWS = {
-  black: [0, 0.24],
-  forest: [0.15, 0.39],
-  champagne: [0.3, 0.54],
-  burgundy: [0.45, 0.69],
-  antique: [0.6, 0.84],
-}
-const CHIP_LAG = 0.12
 
 // The pointer becomes the Svanya lockup over the plates; on every plate it takes the ink that pairs with it.
 const PAIRINGS = [
@@ -65,17 +53,9 @@ function PlateHalo({ hex, centre, pitch, logoX, logoOp }) {
  * One overlapping pill and the hex chip beneath it. Later pills sit on top of earlier ones and cast
  * a soft shadow back across them, so the row reads as a fan of lacquered plates.
  */
-function PillColumn({ colour, index, progress, sheenProgress, flat, dim, lit, onFocus, onBlur, onPick, children }) {
-  const [a, b] = PILL_WINDOWS[colour.id]
+function PillColumn({ colour, index, sheenProgress, flat, dim, lit, onFocus, onBlur, onPick, children }) {
   const isFoil = colour.id === 'champagne'
-  const colOp = useTransform(progress, [a, b], [0, 1])
-  const colY = useTransform(progress, [a, b], [64, 0])
-  const colScale = useTransform(progress, [a, b], [0.94, 1])
-  const chipOp = useTransform(progress, [a + CHIP_LAG, b + CHIP_LAG], [0, 1])
-  const chipScale = useTransform(progress, [a + CHIP_LAG, b + CHIP_LAG], [0.55, 1])
   const sheenX = useTransform(sheenProgress, [0.42, 0.64], ['-130%', '130%'])
-
-  const rise = flat ? { opacity: 1, y: 0, scale: 1 } : { opacity: colOp, y: colY, scale: colScale }
 
   return (
     <div
@@ -85,7 +65,7 @@ function PillColumn({ colour, index, progress, sheenProgress, flat, dim, lit, on
       <div className="pf-slot">
         <span className="pf-ghost" aria-hidden="true" />
         {/* Hover is read from this still layer, so a plate lifting cannot slip out from under the pointer */}
-        <motion.div className="pf-rise" style={rise} onMouseEnter={onFocus} onMouseLeave={onBlur}>
+        <div className="pf-rise" onMouseEnter={onFocus} onMouseLeave={onBlur}>
           <button
             type="button"
             className={`pf-pill ${isFoil ? 'is-foil' : ''}`}
@@ -104,13 +84,9 @@ function PillColumn({ colour, index, progress, sheenProgress, flat, dim, lit, on
             )}
             {children}
           </button>
-        </motion.div>
+        </div>
       </div>
-      <motion.div
-        className="pf-chip-wrap"
-        style={flat ? { opacity: 1, scale: 1 } : { opacity: chipOp, scale: chipScale }}
-        aria-hidden="true"
-      >
+      <div className="pf-chip-wrap" aria-hidden="true">
         <span
           className={`pf-chip ${isFoil ? 'is-foil' : ''}`}
           style={isFoil ? undefined : { background: colour.hex }}
@@ -121,7 +97,7 @@ function PillColumn({ colour, index, progress, sheenProgress, flat, dim, lit, on
           <b>{colour.pct}%</b>
           {colour.short}
         </span>
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -162,19 +138,8 @@ export default function ColourSection({ onCopy, onNext }) {
   // Smoothed scroll position, for the foil sweep across the Champagne plate
   const travel = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.6 })
 
-  // The plates load one after another as soon as the scene is on screen.
-  const enter = useMotionValue(0)
-  const inView = useKeptInView(stageRef, { amount: 0.55 })
   // Ambient motion only runs while the scene is actually on screen
   const live = useInView(stageRef, { amount: 0.05 })
-  useEffect(() => {
-    if (!inView) {
-      enter.set(0)
-      return undefined
-    }
-    const c = animate(enter, 1, { duration: 3.4, ease: [0.22, 0.61, 0.36, 1] })
-    return () => c.stop()
-  }, [inView, enter])
 
   // On phones the scene is a plain page (no pinned scroll), so show every plate at rest.
   const [compact, setCompact] = useState(false)
@@ -201,7 +166,6 @@ export default function ColourSection({ onCopy, onNext }) {
   const logoX = useMotionValue(0)
   const over = useMotionValue(0)
   const logoOp = useSpring(over, { stiffness: 500, damping: 42 })
-  const inkRowOp = useTransform(enter, [0.5, 1], [0.35, 1])
 
   // Over a plate the pointer turns into the lockup; anywhere else it is the ordinary pointer again.
   useEffect(() => {
@@ -397,7 +361,6 @@ export default function ColourSection({ onCopy, onNext }) {
                 key={c.id}
                 colour={c}
                 index={i}
-                progress={enter}
                 sheenProgress={travel}
                 flat={flat}
                 dim={focusId && focusId !== c.id}
@@ -446,10 +409,7 @@ export default function ColourSection({ onCopy, onNext }) {
         </div>
 
         {/* BOTTOM BACKBONE BAR: Interactive 5-Current Pills + Warm White Ink + Live Craft Readout + Next CTA */}
-        <motion.div
-          className="curr-bottom-band"
-          style={reduce ? { opacity: 1 } : { opacity: inkRowOp }}
-        >
+        <div className="curr-bottom-band">
           {/* Active Focus Craft Rule */}
           <div className="curr-rule-spotlight">
             <span className="curr-rule-badge">
@@ -493,7 +453,7 @@ export default function ColourSection({ onCopy, onNext }) {
               </button>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )
