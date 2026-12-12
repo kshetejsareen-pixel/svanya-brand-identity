@@ -285,6 +285,8 @@ export default function App() {
   return (
     <>
       <Backdrop />
+      {/* Scenes 08–11 have no backdrop of their own: this one crossfades to each scene's colour */}
+      <div className={`scene-wash is-${activeChapter}`} aria-hidden="true" />
 
       {/* Top Sticky Navigation */}
       <header className={`top-nav ${scrolled ? 'scrolled' : ''}`}>

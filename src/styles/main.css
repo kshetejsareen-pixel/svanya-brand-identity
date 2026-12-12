@@ -63,6 +63,38 @@ a {
   pointer-events: none;
 }
 
+/* One brand colour per scene from Typography on. Same stacking level as the foil, painted after it
+   and before the page, so it sits behind every word and under the drifting diamonds. */
+.scene-wash {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  background-color: transparent;
+  transition: background-color 2s ease-in-out;
+}
+.scene-wash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 78% at 50% 44%, transparent 28%, rgba(0, 0, 0, 0.5) 100%);
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+.scene-wash.is-typography { background-color: #0b2e20; }   /* Forest Green */
+.scene-wash.is-positioning { background-color: #440619; }  /* Burgundy */
+.scene-wash.is-brand-world { background-color: #3e3a1d; }  /* Antique Gold */
+.scene-wash.is-close { background-color: #000000; }        /* Jet Black */
+.scene-wash.is-typography::after,
+.scene-wash.is-positioning::after,
+.scene-wash.is-brand-world::after,
+.scene-wash.is-close::after { opacity: 1; }
+/* the gold grade sits above everything and would turn these colours brown, so it steps back */
+html:has(.scene-wash:is(.is-typography, .is-positioning, .is-brand-world, .is-close)) .cinema-grade-root {
+  opacity: 0.2;
+}
+
 .foil-shader-bg canvas {
   width: 100% !important;
   height: 100% !important;
@@ -6238,8 +6270,9 @@ html { scroll-snap-type: y proximity; }
   pointer-events: none;
   background:
     radial-gradient(ellipse at 78% 22%, rgba(212, 175, 55, 0.11), transparent 52%),
-    radial-gradient(ellipse at 18% 76%, rgba(138, 83, 39, 0.18), transparent 58%),
-    linear-gradient(175deg, rgba(22, 16, 11, 0.90) 0%, rgba(36, 25, 16, 0.92) 48%, rgba(17, 12, 8, 0.90) 100%);
+    radial-gradient(ellipse at 18% 76%, rgba(138, 83, 39, 0.1), transparent 58%),
+    /* thin, so the scene's Burgundy shows through */
+    linear-gradient(175deg, rgba(16, 2, 7, 0.16) 0%, rgba(68, 6, 25, 0.12) 48%, rgba(10, 2, 5, 0.3) 100%);
 }
 
 .positioning-dedicated-section .display-h1 {
@@ -7423,7 +7456,7 @@ html { scroll-snap-type: y proximity; }
   background:
     radial-gradient(65% 45% at 18% 12%, rgba(57, 5, 23, 0.18), transparent 65%),
     radial-gradient(55% 40% at 85% 32%, rgba(212, 175, 55, 0.09), transparent 62%),
-    linear-gradient(180deg, rgba(14, 10, 7, 0.88) 0%, rgba(10, 9, 8, 0.91) 100%);
+    linear-gradient(180deg, rgba(14, 10, 7, 0.24) 0%, rgba(10, 9, 8, 0.38) 100%);
   border-top: 1px solid rgba(212, 175, 55, 0.24);
   overflow-x: clip;
 }
