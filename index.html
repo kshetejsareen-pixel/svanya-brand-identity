@@ -10,7 +10,16 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Tiro+Telugu&display=swap" />
   <link rel="preload" href="./fonts/CormorantGaramond-Variable.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="./fonts/HankenGrotesk-Variable.ttf" as="font" type="font/ttf" crossorigin />
+  <script>
+    // First frame: hold everything off stage before any style is computed, so only the arc appears first.
+    (function () {
+      var q = location.search, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || location.hash || /[?&](isolate|pages)=/.test(q)) return;
+      document.documentElement.className += ' hero-black-hold hero-intro-hold';
+    })();
+  </script>
   <style>
+    html.hero-black-hold, html.hero-black-hold body { background: #000; }
     @font-face {
       font-family: 'Cormorant Garamond';
       src: url('./fonts/CormorantGaramond-Variable.ttf') format('truetype');

@@ -69,6 +69,7 @@ export default function DriftTestSection() {
                 <span className="drift-dial-label">House Alignment</span>
               </div>
             </div>
+            <i className="draw-rule at-bottom" data-beat="rule" data-step="320" aria-hidden="true" />
           </header>
 
           <div className="drift-body">

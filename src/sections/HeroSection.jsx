@@ -121,8 +121,11 @@ export default function HeroSection({ onEnter }) {
   // Hold background shaders, lattice, header, and index off-stage on initial load AND replay
   // so every opening begins on a pure black canvas while the gold ring builds alone first.
   useLayoutEffect(() => {
-    if (reduce || window.scrollY > 40) return undefined
     const root = document.documentElement
+    if (reduce || window.scrollY > 40) {
+      root.classList.remove('hero-black-hold', 'hero-intro-hold')
+      return undefined
+    }
     root.classList.add('hero-black-hold', 'hero-intro-hold')
     let bgDone = false
     let navDone = false

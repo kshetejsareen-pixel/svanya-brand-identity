@@ -27,6 +27,11 @@ const cellHash = (a, b) => {
 const TEXT_SELECTOR =
   'h2, h3, h4, p, li, blockquote, label, .eyebrow, .pill-btn, .stage-sun-next, .cta-gold, .chip-tabs, .svn-word-stage, .lexicon-phon-item, .pos-ledger-item, .pos-q-line, .drift-row, .drift-dial, .type-ruler, .type-foot-caption, .bw-metric, .bw-cats-strip, .triad-word-btn, .designer-interlude-kicker, .designer-interlude-axiom, .marquee-band, .mark-dock, [data-mark-dock="close"], .purpose-band, .pos-room-row, .pos-feature-copy, .voice-trait-tab, .voice-studio-stage'
 
+// Whole boxes the diamonds stay out of (measured as boxes, not as lines of text): in the Brand World the
+// renders, their copy and the controls are kept clear, so the pattern only shows in the empty space around them.
+const BOX_SELECTOR =
+  '#brand-world :is(.bw-head-title, .bw-controls-right, .bw-cats-strip, .bw-stage-viewport, .bw-stage-dossier, .bw-stage-filmstrip, .bw-card, .bw-index-row, .bw-empty)'
+
 const MOOD_BASE_RGB = [
   [194, 204, 218], // Cold Obsidian
   [172, 194, 178], // Forest Sage-Silver
@@ -153,7 +158,7 @@ export default function AmbientCanvas() {
     let liveBlocks = []
     let liveSy = -1
     const rectOf = (el, range) => {
-      if (el.matches('.mark-dock, [data-mark-dock], [data-glow-clear]')) return el.getBoundingClientRect()
+      if (el.matches(`.mark-dock, [data-mark-dock], [data-glow-clear], ${BOX_SELECTOR}`)) return el.getBoundingClientRect()
       range.selectNodeContents(el)
       return range.getBoundingClientRect()
     }
@@ -165,7 +170,7 @@ export default function AmbientCanvas() {
       const live = []
       document.querySelectorAll('.page-shell > section:not(#opening)').forEach((sec) => {
         if (sec.hasAttribute('data-glow-live')) {
-          sec.querySelectorAll(`${TEXT_SELECTOR}, [data-glow-clear]`).forEach((el) => live.push({ el, sec }))
+          live.push(sec)
           return
         }
         sec.querySelectorAll(TEXT_SELECTOR).forEach((el) => {
@@ -182,7 +187,14 @@ export default function AmbientCanvas() {
     const measureLive = (sy) => {
       const range = document.createRange()
       const out = []
-      liveEls.forEach(({ el, sec }) => {
+      // re-read the live scenes' elements each time, so views and filters that swap content stay clear
+      const els = []
+      liveEls.forEach((sec) => {
+        const r = sec.getBoundingClientRect()
+        if (r.bottom < -400 || r.top > window.innerHeight + 400) return
+        sec.querySelectorAll(`${TEXT_SELECTOR}, [data-glow-clear], ${BOX_SELECTOR}`).forEach((el) => els.push({ el, sec }))
+      })
+      els.forEach(({ el, sec }) => {
         // Only the step currently on screen counts; the others are stacked invisibly in the same spot.
         if (!sec.classList.contains('is-stacked') && el.closest('.type-step') && !el.closest('.type-step.is-active')) return
         const b = rectOf(el, range)

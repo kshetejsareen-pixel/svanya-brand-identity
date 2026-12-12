@@ -4,7 +4,6 @@ import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
 import { GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { useSceneActs } from '../components/useSceneActs.js'
-import { CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
 
 const LETTERS = [
   { char: 'S', label: 'S', svn: true, svnIndex: 0 },
@@ -134,18 +133,6 @@ export default function NamingSection({ onNext }) {
        ========================================================= */
     <section id="naming" ref={sectionRef} className="chapter-section stage-act naming-lexicon-act">
         <div className="naming-forest-band" aria-hidden="true" />
-        {/* The Opening's lattice wakes behind the landed mark, with the same slow sheen */}
-        <div className="naming-lattice" aria-hidden="true">
-          <svg width="100%" height="100%">
-            <defs>
-              <pattern id="naming-p01" width="120" height="120" patternUnits="userSpaceOnUse">
-                <path d={CUSPED_DIAMOND_D} transform="translate(60 60) scale(1.2) translate(-50 -50)" fill="none" stroke="#D4AF37" strokeWidth="1.15" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#naming-p01)" />
-          </svg>
-          <div className="hero-lattice-sheen" />
-        </div>
         <div className="chapter-inner naming-stage-inner">
           {/* Crest Centered at Top */}
           <div className="naming-stage-crest" data-act="0.3">

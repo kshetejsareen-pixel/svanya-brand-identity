@@ -10632,6 +10632,25 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
   #mark [data-three] .is-three > p { animation: mark-rise 1s var(--ease-lux) 2s backwards; }
   #mark [data-three] .is-three > .mark-ch3-next { animation: mark-rise 0.9s var(--ease-lux) 3.3s backwards; }
 
+  /* the line above each list draws just before its rows */
+  #mark .mark-index-list { position: relative; border-top-color: transparent; }
+  #mark .mark-index-list::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(212, 175, 55, 0.22);
+    transform-origin: 50% 50%;
+    pointer-events: none;
+  }
+  #mark:not([data-seen]) .is-one .mark-index-list::before,
+  #mark .mark-sticky-stage:not([data-two]) .is-two .mark-index-list::before { transform: scaleX(0); }
+  #mark[data-seen] .is-one .mark-index-list::before { animation: rule-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) 4.2s backwards; }
+  #mark [data-two] .is-two .mark-index-list::before { animation: rule-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) 1.9s backwards; }
+  #mark[data-done] .is-one .mark-index-list::before { animation: none; }
+
   #mark[data-done] .mark-stage-bg,
   #mark[data-done] .mark-emblem-core .pa-inner-fit,
   #mark[data-done] .mark-rays,
@@ -10836,6 +10855,49 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
 @keyframes beat-line {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
+}
+
+/* Drawn dividers. A divider is its own beat: it waits hidden, then draws out from the centre, bright, and
+   settles to its quiet colour — the way the Finale's horizon draws under the mark. The container keeps its
+   border width (so nothing shifts) but the colour moves onto the drawn line. */
+.rule-frame,
+.voice-section-block,
+.voice-studio,
+.drift-head { position: relative; }
+.draw-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rule-c, rgba(212, 175, 55, 0.22));
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.draw-rule.at-top { top: -1px; }
+.draw-rule.at-bottom { bottom: -1px; }
+.rule-frame > .draw-rule.at-top { top: 0; }
+.rule-frame > .draw-rule.at-bottom { bottom: 0; }
+.pos-roles-frame { --rule-c: var(--pos-line); margin: clamp(24px, 5vh, 56px) 0 0; }
+.pos-roles-frame > .pos-roles { margin: 0; border-top-color: transparent; border-bottom-color: transparent; }
+.cep-steps-frame { --rule-c: var(--cep-line); margin: 12px 0 0; }
+.cep-steps-frame > .cep-steps { margin: 0; border-top-color: transparent; border-bottom-color: transparent; }
+#positioning .voice-section-block { --rule-c: var(--pos-line); border-top-color: transparent; }
+#positioning .voice-studio { border-top-color: transparent; border-bottom-color: transparent; }
+#positioning .voice-studio > .draw-rule.at-top { --rule-c: rgba(212, 175, 55, 0.2); }
+#positioning .voice-studio > .draw-rule.at-bottom { --rule-c: rgba(212, 175, 55, 0.16); }
+#drift-test .drift-head { border-bottom-color: transparent; }
+.drift-head > .draw-rule { --rule-c: rgba(212, 175, 55, 0.24); }
+@media (max-width: 960px) {
+  .cep-steps-frame > .draw-rule.at-bottom { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(#positioning, #entry-points, #drift-test) [data-beat='rule'][data-on]:not([data-now]) {
+    animation: rule-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+}
+@keyframes rule-draw {
+  0% { transform: scaleX(0); background-color: rgba(255, 243, 196, 0.95); box-shadow: 0 0 10px rgba(227, 196, 106, 0.5); }
+  45% { transform: scaleX(1); background-color: rgba(255, 243, 196, 0.95); box-shadow: 0 0 10px rgba(227, 196, 106, 0.5); }
 }
 
 /* Scene 10 · Category Entry Points. Page one: what it means, the logo, how to use it.
@@ -11081,7 +11143,7 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
 .close-film-stage { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; }
 .close-film-horizon {
   position: absolute;
-  top: 262px;
+  top: 312px;
   left: 50%;
   width: 100vw;
   height: 1px;
@@ -11092,21 +11154,21 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
 }
 .close-film-glow {
   position: absolute;
-  top: 130px;
+  top: 155px;
   left: 50%;
-  width: 720px;
-  height: 720px;
+  width: 820px;
+  height: 820px;
   translate: -50% -50%;
   background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.06) 38%, transparent 68%);
   pointer-events: none;
 }
-.close-film-mark { position: relative; width: 264px; height: 260px; }
+.close-film-mark { position: relative; width: 315px; height: 310px; }
 .close-film-eyebrow { margin-top: clamp(18px, 3vh, 32px); }
 .close-film-title {
   margin: clamp(10px, 1.8vh, 20px) 0 0;
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(48px, min(7vw, 10vh), 124px);
+  font-size: clamp(46px, min(6.4vw, 8.6vh), 116px);
   line-height: 1.02;
   letter-spacing: -0.01em;
   color: var(--bone);
@@ -11147,17 +11209,17 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
 @keyframes close-fade { from { opacity: 0; } }
 @keyframes close-line { from { opacity: 0; filter: blur(14px); letter-spacing: 0.06em; translate: 0 18px; } }
 @media (min-width: 961px) and (max-height: 790px) {
-  .close-film-mark { width: 183px; height: 180px; }
-  .close-film-horizon { top: 182px; }
-  .close-film-glow { top: 90px; }
-  .close-film-glow { width: 540px; height: 540px; }
+  .close-film-mark { width: 209px; height: 206px; }
+  .close-film-horizon { top: 208px; }
+  .close-film-glow { top: 103px; }
+  .close-film-glow { width: 620px; height: 620px; }
 }
 @media (max-width: 960px) {
   .close-film { padding: 72px 20px 110px; }
-  .close-film-mark { width: 203px; height: 200px; }
-  .close-film-horizon { top: 202px; }
-  .close-film-glow { top: 100px; }
-  .close-film-glow { width: 420px; height: 420px; }
+  .close-film-mark { width: 264px; height: 260px; }
+  .close-film-horizon { top: 262px; }
+  .close-film-glow { top: 130px; }
+  .close-film-glow { width: 520px; height: 520px; }
   .close-film-title { font-size: clamp(40px, 11vw, 56px); }
 }
 
@@ -11405,6 +11467,9 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
 .naming-lexicon-act.has-acts .is-on .n2-word {
   animation-duration: 0.75s;
 }
+
+/* Room under "svan·ya" for the italic y's tail, so it never touches the rule below; in em so it scales with the name */
+.lexicon-plate .lexicon-headword { padding-bottom: 0.2em; }
 
 /* rules draw, as the credit dividers do on the Opening; the readings' panel is part of the act,
    so nothing sits there empty: the rule draws, the panel opens down from it, the words arrive */

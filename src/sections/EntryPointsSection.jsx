@@ -78,14 +78,18 @@ export default function EntryPointsSection() {
             <span className="cep-kicker" data-beat>
               How to use it
             </span>
-            <ol className="cep-steps">
-              {STEPS.map((step, i) => (
-                <li key={step} className="cep-step" data-beat data-step="420">
-                  <span className="cep-step-num">{String(i + 1).padStart(2, '0')}</span>
-                  <p>{step}</p>
-                </li>
-              ))}
-            </ol>
+            <div className="rule-frame cep-steps-frame">
+              <i className="draw-rule at-top" data-beat="rule" data-step="320" aria-hidden="true" />
+              <ol className="cep-steps">
+                {STEPS.map((step, i) => (
+                  <li key={step} className="cep-step" data-beat data-step="420">
+                    <span className="cep-step-num">{String(i + 1).padStart(2, '0')}</span>
+                    <p>{step}</p>
+                  </li>
+                ))}
+              </ol>
+              <i className="draw-rule at-bottom" data-beat="rule" data-step="320" aria-hidden="true" />
+            </div>
           </div>
         </div>
 

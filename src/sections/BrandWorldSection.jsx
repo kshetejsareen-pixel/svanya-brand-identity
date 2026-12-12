@@ -384,6 +384,7 @@ export default function BrandWorldSection({ onZoom }) {
     <section
       id="brand-world"
       ref={sectionRef}
+      data-glow-live
       className="chapter-section brand-world-section"
     >
       {/* Atmospheric architectural backdrop */}

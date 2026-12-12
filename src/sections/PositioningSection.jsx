@@ -61,14 +61,18 @@ export default function PositioningSection({ onNext }) {
             New to Vizianagaram, <em className="gold-word">at a table it already trusts.</em>
           </h2>
 
-          <ol className="pos-roles">
-            {ROLES.map((r) => (
-              <li key={r.k} className="pos-role" data-beat data-step="420">
-                <span className="pos-role-k">{r.k}</span>
-                <p className="pos-role-v">{r.v}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="rule-frame pos-roles-frame">
+            <i className="draw-rule at-top" data-beat="rule" data-step="320" aria-hidden="true" />
+            <ol className="pos-roles">
+              {ROLES.map((r) => (
+                <li key={r.k} className="pos-role" data-beat data-step="420">
+                  <span className="pos-role-k">{r.k}</span>
+                  <p className="pos-role-v">{r.v}</p>
+                </li>
+              ))}
+            </ol>
+            <i className="draw-rule at-bottom" data-beat="rule" data-step="320" aria-hidden="true" />
+          </div>
 
           <p className="pos-lede-close" data-beat>
             Twenty years of SVN’s kitchen make the new safe to try.
@@ -77,6 +81,7 @@ export default function PositioningSection({ onNext }) {
 
         {/* Act II — Interactive Dialogue Studio */}
         <div className="voice-section-block" data-part="voice">
+          <i className="draw-rule at-top" data-beat="rule" data-step="320" aria-hidden="true" />
           <div className="voice-section-head">
             <div data-beat>
               <span className="eyebrow" style={{ marginBottom: 12 }}>
@@ -94,6 +99,7 @@ export default function PositioningSection({ onNext }) {
           </div>
 
           <div className="voice-studio">
+            <i className="draw-rule at-top" data-beat="rule" data-step="320" aria-hidden="true" />
             <div className="voice-studio-rail" role="tablist" aria-label="Svanya Voice Qualities">
               {PERSONALITY_TRAITS.map((t, idx) => {
                 const isOn = activeTrait === idx
@@ -149,6 +155,7 @@ export default function PositioningSection({ onNext }) {
                 </motion.div>
               </AnimatePresence>
             </div>
+            <i className="draw-rule at-bottom" data-beat="rule" data-step="320" aria-hidden="true" />
           </div>
         </div>
 
