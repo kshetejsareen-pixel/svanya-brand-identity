@@ -20,11 +20,8 @@ const SCRIPT = {
     ['.purpose-beat-nav', 2.8, 0, 10],
   ],
   context: [['.cxd-hud-top', 5.6, 0, 12]],
-  mark: [
-    ['.mark-hud-top', 0.2, 0, 12],
-    ['.mark-plate-col', 0.55, 0, 0],
-    ['.mark-essay-col', 1.15, 0, 16],
-  ],
+  // Scene 06 times its own entrance in the stylesheet: the brush leads, the header settles last.
+  mark: [['.mark-hud-top', 5.2, 0, 12]],
   'brand-world': [['.bw-cat-btn', 1.7, 0.07, 10]],
 }
 

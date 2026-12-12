@@ -8,16 +8,21 @@ import {
   useTransform,
 } from 'framer-motion'
 import { useBeatProgress } from '../components/useBeatProgress.js'
+import { useActStops } from '../components/useActStops.js'
+import { useRewind } from '../components/sceneMemory.js'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import PaintArc from '../components/PaintArc.jsx'
 import SceneAmbient from '../components/SceneAmbient.jsx'
 import { GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
 import { MARK_PARTS } from '../data/brandData.js'
 
+// One resting place per act (fractions of the pinned scroll).
+const STOP_AT = [0, 0.45, 0.9]
+
 const MARK_CHAPTERS = [
-  { id: 'pass', label: 'I · One Pass', frac: 0.05 },
-  { id: 'inscription', label: 'II · Inscription', frac: 0.50 },
-  { id: 'margin', label: 'III · Quiet Margin', frac: 0.92 },
+  { id: 'pass', label: 'I · One Pass', frac: STOP_AT[0] },
+  { id: 'inscription', label: 'II · Inscription', frac: STOP_AT[1] },
+  { id: 'margin', label: 'III · Quiet Margin', frac: STOP_AT[2] },
 ]
 
 const MARK_FORMS = [
@@ -42,7 +47,9 @@ const R_ARC = 132
  */
 export default function MarkSection({ onNext }) {
   const trackRef = useRef(null)
+  const stageRef = useRef(null)
   const reduce = useReducedMotion()
+  useActStops(trackRef, '.mark-stop')
 
   const [activeChapter, setActiveChapter] = useState(0)
   const [form, setForm] = useState('lockup')
@@ -57,13 +64,23 @@ export default function MarkSection({ onNext }) {
 
   // Each chapter plays through once started: stops sit on the plateaus of ch1..ch3.
   const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.5, 1], {
-    bounds: [0.34, 0.7],
+    bounds: [0.22, 0.68],
     follow: true,
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {
     const next = v < 0.34 ? 0 : v < 0.70 ? 1 : 2
     setActiveChapter((prev) => (prev === next ? prev : next))
+    // Acts II and III enter piece by piece (CSS), once; after that they stay finished.
+    const stage = stageRef.current
+    if (!stage) return
+    if (v >= 0.27) stage.dataset.two = 'in'
+    if (v >= 0.63) stage.dataset.three = 'in'
+  })
+
+  useRewind(() => {
+    delete stageRef.current?.dataset.two
+    delete stageRef.current?.dataset.three
   })
 
   const jumpToChapter = (frac) => {
@@ -107,6 +124,12 @@ export default function MarkSection({ onNext }) {
   // Act III's size is whatever lets the guide box clear the header and the tabs by ~22px on every screen
   // (capped at 1.24 where there is room).
   const act3Scale = useMotionValue(1.24)
+  const act3Y = useMotionValue(0)
+  const plateY = useTransform([smoothProgress, act3Y], ([v, y]) => {
+    if (v <= 0.68) return 0
+    if (v >= 0.88) return y
+    return y * ((v - 0.68) / 0.2)
+  })
   const plateScale = useTransform([smoothProgress, act3Scale], ([v, a]) => {
     if (v <= 0.68) return 1.78
     if (v >= 0.88) return a
@@ -123,16 +146,25 @@ export default function MarkSection({ onNext }) {
       if (!hud || !forms || !rig) return
       // The rig sits at the centre of its plate, so the guide can only grow as far as the nearer edge allows.
       const rr = rig.getBoundingClientRect()
-      const centre = rr.top + rr.height / 2
-      const avail = 2 * Math.min(centre - hud.getBoundingClientRect().bottom, forms.getBoundingClientRect().top - centre)
+      const centre = rr.top + rr.height / 2 - plateY.get()
+      const top = hud.getBoundingClientRect().bottom
+      const bottom = forms.getBoundingClientRect().top
       const boxAtUnitScale = (rig.offsetHeight * 494) / 572
-      act3Scale.set(Math.max(0.9, Math.min(1.24, (avail - 44) / boxAtUnitScale)))
+      const centred = (2 * Math.min(centre - top, bottom - centre) - 44) / boxAtUnitScale
+      if (centred >= 0.9) {
+        act3Scale.set(Math.min(1.24, centred))
+        act3Y.set(0)
+      } else {
+        // Phones: the mark sits low in its plate, so the guide is centred in the space above the tabs instead.
+        act3Scale.set(Math.max(0.6, Math.min(1.24, (bottom - top - 24) / boxAtUnitScale)))
+        act3Y.set((top + bottom) / 2 - centre)
+      }
     }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(root)
     return () => ro.disconnect()
-  }, [reduce, act3Scale])
+  }, [reduce, act3Scale, act3Y, plateY])
   const raysOp = useTransform(smoothProgress, [0, 0.24, 0.42, 0.62, 0.82, 1], [0.85, 0.85, 0.16, 0.18, 0.88, 0.88])
   const marginLinesOp = useTransform(smoothProgress, [0.64, 0.82, 1], [0, 1, 1])
 
@@ -197,7 +229,7 @@ export default function MarkSection({ onNext }) {
       <div className="mark-plate-viewport">
         <motion.div
           className="mark-plate-rig"
-          style={staticLayout ? { scale: 1 } : { scale: plateScale }}
+          style={staticLayout ? { scale: 1 } : { scale: plateScale, y: plateY }}
         >
           {/* Single consolidated SVG engraving + margin guide registered 1:1 with the mark */}
           <svg
@@ -207,6 +239,7 @@ export default function MarkSection({ onNext }) {
           >
             {/* Quiet 2 o'clock 48° opening rays */}
             <motion.g
+              className="mark-rays"
               style={staticLayout ? { opacity: 0.72 } : { opacity: raysOp }}
             >
               <line
@@ -254,6 +287,7 @@ export default function MarkSection({ onNext }) {
 
               {/* Core mark tangent box */}
               <rect
+                className="mk-core"
                 x="-125"
                 y="-123.5"
                 width="250"
@@ -265,6 +299,7 @@ export default function MarkSection({ onNext }) {
 
               {/* Outer x = 1/2 w boundary */}
               <rect
+                className="mk-outer"
                 x="-250"
                 y="-247"
                 width="500"
@@ -276,7 +311,7 @@ export default function MarkSection({ onNext }) {
               />
 
               {/* Corner bookbinding crop marks */}
-              <g stroke="#E3C46A" strokeWidth="1.1" fill="none">
+              <g className="mk-crop" stroke="#E3C46A" strokeWidth="1.1" fill="none">
                 <path d="M -250 -235 L -250 -247 L -238 -247" />
                 <path d="M 238 -247 L 250 -247 L 250 -235" />
                 <path d="M -250 235 L -250 247 L -238 247" />
@@ -285,6 +320,7 @@ export default function MarkSection({ onNext }) {
 
               {/* Quiet caliper annotations */}
               <text
+                className="mk-note"
                 x="-232"
                 y="-226"
                 textAnchor="start"
@@ -296,6 +332,7 @@ export default function MarkSection({ onNext }) {
                 x = ½ mark breathing room on every edge
               </text>
               <text
+                className="mk-note"
                 x="-232"
                 y="234"
                 textAnchor="start"
@@ -445,7 +482,11 @@ export default function MarkSection({ onNext }) {
             </div>
           </div>
         ) : (
-          <div className="mark-sticky-stage" onPointerMove={handlePlatePointer}>
+          <>
+          {STOP_AT.map((f) => (
+            <i key={f} className="mark-stop" style={{ top: `calc((100% - 100svh) * ${f})` }} aria-hidden="true" />
+          ))}
+          <div ref={stageRef} className="mark-sticky-stage" onPointerMove={handlePlatePointer}>
             {/* Dedicated GPU-composited per-chapter chromatic grounds (I Forest -> II Burgundy -> III Antique Bronze/Black) */}
             <motion.div
               className="mark-stage-bg is-forest"
@@ -509,7 +550,7 @@ export default function MarkSection({ onNext }) {
               <div className="mark-essay-col">
                 {/* Chapter I · Stroke & Opening */}
                 <motion.div
-                  className="mark-essay-chapter"
+                  className="mark-essay-chapter is-one"
                   style={{
                     opacity: ch1Op,
                     y: ch1Y,
@@ -528,7 +569,7 @@ export default function MarkSection({ onNext }) {
 
                 {/* Chapter II · Type Inside the Arc */}
                 <motion.div
-                  className="mark-essay-chapter"
+                  className="mark-essay-chapter is-two"
                   style={{
                     opacity: ch2Op,
                     y: ch2Y,
@@ -547,7 +588,7 @@ export default function MarkSection({ onNext }) {
 
                 {/* Chapter III · Breathing Room & Printed Scale */}
                 <motion.div
-                  className="mark-essay-chapter"
+                  className="mark-essay-chapter is-three"
                   style={{
                     opacity: ch3Op,
                     y: ch3Y,
@@ -574,6 +615,7 @@ export default function MarkSection({ onNext }) {
               </div>
             </div>
           </div>
+          </>
         )}
       </div>
 
