@@ -45,6 +45,9 @@ const GOLD_BASE_RGB = [212, 175, 55]
 const GOLD_BRIGHT_RGB = [255, 243, 196]
 const MOOD_TINT_MIX = 0.38
 
+// Scenes with their own backdrops: the star field never draws over them.
+const QUIET_SCENES = ['ideology', 'context', 'mark', 'colour']
+
 export default function AmbientCanvas() {
   const canvasRef = useRef(null)
   const reduce = useReducedMotion()
@@ -197,6 +200,51 @@ export default function AmbientCanvas() {
       blockTimer = setTimeout(measureBlocks, 260)
     }
 
+    // Scene 04's star field belongs to Scene 04. The scenes around it keep plain backdrops, so the
+    // field is erased over them, scrolls in with Scene 04, and wakes after its gold arc has drawn.
+    // (With reduced motion the field is a single still frame, so none of this applies.)
+    const root = document.documentElement
+    let seenAt = 0
+    const syncPurpose = () => {
+      const r = !reduce && document.getElementById('purpose')?.getBoundingClientRect()
+      canvas.toggleAttribute('data-field-on', Boolean(r) && r.top < window.innerHeight && r.bottom > 0)
+    }
+    const isQuiet = () => root.classList.contains('scene-04-quiet-bg') && !canvas.hasAttribute('data-field-on')
+    const keepToScenes = () => {
+      if (reduce) return
+      const feather = 120
+      ctx.globalCompositeOperation = 'destination-out'
+      QUIET_SCENES.forEach((id) => {
+        const r = document.getElementById(id)?.getBoundingClientRect()
+        if (!r || r.bottom + feather <= 0 || r.top - feather >= h) return
+        const top = r.top - feather
+        const span = r.height + feather * 2
+        const g = ctx.createLinearGradient(0, top, 0, top + span)
+        g.addColorStop(0, 'rgba(0, 0, 0, 0)')
+        g.addColorStop(feather / span, '#000')
+        g.addColorStop(1 - feather / span, '#000')
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)')
+        ctx.fillStyle = g
+        ctx.fillRect(0, top, w, span)
+      })
+      const sec = document.getElementById('purpose')
+      if (sec) {
+        if (!sec.hasAttribute('data-seen')) seenAt = 0
+        else if (!seenAt) seenAt = performance.now()
+        const woken = sec.hasAttribute('data-done')
+          ? 1
+          : seenAt
+            ? smoothstep(900, 2400, performance.now() - seenAt)
+            : 0
+        const r = sec.getBoundingClientRect()
+        if (woken < 1 && r.bottom > 0 && r.top < h) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${1 - woken})`
+          ctx.fillRect(0, r.top, w, r.height)
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over'
+    }
+
     const IDLE_SLEEP_MS = 3200
     let lastActivity = performance.now()
     let raf = 0
@@ -245,7 +293,11 @@ export default function AmbientCanvas() {
       pointer.active = false
     }
 
-    const onScroll = () => wakeLoop()
+    const onScroll = () => {
+      syncPurpose()
+      if (isQuiet()) onVisibility()
+      else wakeLoop()
+    }
 
     const onDown = (e) => {
       if (reduce) return
@@ -565,11 +617,12 @@ export default function AmbientCanvas() {
       }
 
       ctx.globalAlpha = 1
+      keepToScenes()
     }
 
     const frame = (now) => {
       raf = 0
-      if (document.hidden || document.documentElement.classList.contains('scene-04-quiet-bg')) return
+      if (document.hidden || isQuiet()) return
 
       const elapsedMs = now - prev
       if (elapsedMs < 34) {
@@ -604,14 +657,13 @@ export default function AmbientCanvas() {
 
     function wakeLoop() {
       lastActivity = performance.now()
-      if (reduce || raf || document.hidden || document.documentElement.classList.contains('scene-04-quiet-bg')) return
+      if (reduce || raf || document.hidden || isQuiet()) return
       prev = lastActivity
       raf = requestAnimationFrame(frame)
     }
 
     const onVisibility = () => {
-      const quiet = document.documentElement.classList.contains('scene-04-quiet-bg')
-      if (document.hidden || quiet) {
+      if (document.hidden || isQuiet()) {
         if (raf) {
           cancelAnimationFrame(raf)
           raf = 0
@@ -625,10 +677,11 @@ export default function AmbientCanvas() {
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
     document.addEventListener('visibilitychange', onVisibility)
+    syncPurpose()
 
     if (reduce) {
       renderScene(16, 800)
-    } else if (!document.hidden && !document.documentElement.classList.contains('scene-04-quiet-bg')) {
+    } else if (!document.hidden && !isQuiet()) {
       wakeLoop()
     }
 

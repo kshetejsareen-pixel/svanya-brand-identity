@@ -173,18 +173,18 @@ export default function NamingSection({ onNext }) {
               </h2>
             </div>
 
-            <div className="lexicon-phonetic-ledger" data-act="1.4" aria-label="Hospitality pronunciation guide">
-              <div className="lexicon-phon-item n2" style={d(0.2)}>
+            <div className="lexicon-phonetic-ledger" data-act="1.7" aria-label="Hospitality pronunciation guide">
+              <div className="lexicon-phon-item n2" style={d(0.55)}>
                 <span className="lexicon-phon-tag">Say It Like</span>
                 <span className="lexicon-respell">Svaan · ya</span>
               </div>
-              <div className="lexicon-phon-item n2" style={d(0.6)}>
+              <div className="lexicon-phon-item n2" style={d(0.9)}>
                 <span className="lexicon-phon-tag">Inspired By</span>
                 <span className="lexicon-origin-inline">
                   French “Soignée” — tended with care
                 </span>
               </div>
-              <div className="lexicon-phon-item n2" style={d(1)}>
+              <div className="lexicon-phon-item n2" style={d(1.25)}>
                 <span className="lexicon-phon-tag">House Meaning</span>
                 <span className="lexicon-pos-inline">Quiet hospitality at every table</span>
               </div>

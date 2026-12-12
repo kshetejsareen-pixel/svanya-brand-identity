@@ -2,7 +2,6 @@ import { useEffect, useId, useMemo, useRef } from 'react'
 import {
   animate,
   motion,
-  useInView,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -14,6 +13,7 @@ import SceneAmbient from '../../components/SceneAmbient.jsx'
 import ChapterCrest from '../../components/ChapterCrest.jsx'
 import { CUSPED_DIAMOND_D } from '../../components/PatternSystem.jsx'
 import { useFoilSync } from '../../components/foilSync.js'
+import { useKeptInView, useRewind } from '../../components/sceneMemory.js'
 
 const ALIGNED_SURFACE_SWATCHES = [
   {
@@ -250,7 +250,7 @@ export default function ContextD({ onNext }) {
   const reduce = useReducedMotion()
   const trackRef = useRef(null)
   const stageRef = useRef(null)
-  const isStageInView = useInView(stageRef, { amount: 0.25, once: true })
+  const isStageInView = useKeptInView(stageRef, { amount: 0.25 })
   const foilSync = useFoilSync()
 
   const { scrollYProgress } = useScroll({
@@ -266,8 +266,7 @@ export default function ContextD({ onNext }) {
     perUnit: 4.6,
     min: 2.1,
     max: 3.4,
-    stepwise: true,
-    lock: { ref: trackRef, holdAt: [0.04, 0.185, 0.435, 0.67, 0.81, 0.94] },
+    follow: true,
     // Act I draws itself over ~6s. If the opening already played on its own, only the remainder is left.
     legTime: (idx, dir) => (idx === 1 && dir > 0 ? Math.max(1.4, 6 * (1 - s1Phase.get())) : undefined),
   })
@@ -292,6 +291,12 @@ export default function ContextD({ onNext }) {
     return () => s1AutoCtrlRef.current?.stop()
   }, [isStageInView, reduce, s1Phase])
 
+  useRewind(() => {
+    s1AutoCtrlRef.current?.stop()
+    s1ScrollTakenRef.current = false
+    s1Phase.set(reduce ? 1 : 0)
+  })
+
   useMotionValueEvent(smoothP, 'change', (v) => {
     if (reduce) return
     const scrollNorm = Math.max(0, Math.min(1, v / 0.18))
@@ -301,11 +306,7 @@ export default function ContextD({ onNext }) {
       s1Phase.set(1)
       return
     }
-    if (s1ScrollTakenRef.current) {
-      s1AutoCtrlRef.current?.stop()
-      s1Phase.set(scrollNorm)
-      return
-    }
+    // Once drawn it stays drawn: scrolling back up never un-draws it.
     if (v > 0.015 && scrollNorm >= s1Phase.get()) {
       s1AutoCtrlRef.current?.stop()
       s1Phase.set(scrollNorm)

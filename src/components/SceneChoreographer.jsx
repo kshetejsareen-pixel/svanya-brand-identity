@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import { MEMORY, REWIND, announce } from './sceneMemory.js'
 
 /**
  * Site-wide choreography layer. It does three things, all with transform / opacity only:
@@ -7,15 +8,16 @@ import { useReducedMotion } from 'framer-motion'
  * 1. ARRIVAL  — adds `is-arrived` to a scene while it sits in the middle of the screen, so CSS can run a
  *    timed entrance (elements marked `.cho`) and replay it the next time the scene is reached.
  * 2. SCRIPT   — marks the elements of pinned scenes that enter on that timeline (who, when, how far).
- * 3. EXIT     — publishes `--exit` (0 to 1) as a scene's last screen leaves, so its content hands over
- *    to the next scene instead of scrolling away at full strength.
+ * 3. FOCUS    — publishes `--light` for each scene, so the whole of it (not just its words) dims as it
+ *    leaves or waits, and only the scene holding the screen is lit.
+ * 4. MEMORY   — marks what has been played, so the way back up finds it finished (see sceneMemory.js).
  */
 
 // [selector, startSeconds, stepSeconds between matches, risePx]
 const SCRIPT = {
   purpose: [
-    ['.purpose-crest-group', 0.2, 0, 12],
-    ['.purpose-beat-nav', 0.7, 0, 10],
+    ['.purpose-crest-group', 2.5, 0, 12],
+    ['.purpose-beat-nav', 2.8, 0, 10],
   ],
   context: [['.cxd-hud-top', 0.2, 0, 12]],
   mark: [
@@ -26,11 +28,11 @@ const SCRIPT = {
   'brand-world': [['.bw-cat-btn', 1.7, 0.07, 10]],
 }
 
-// Scenes that leave through the shared exit. Positioning and Brand World already exit through
-// FilmChapterEnvelope; the finale stays at full strength on purpose.
-const EXIT_IDS = ['naming', 'ideology', 'purpose', 'context', 'mark', 'colour', 'typography']
-
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const soft = (v) => {
+  const t = clamp01(v)
+  return t * t * (3 - 2 * t)
+}
 
 export default function SceneChoreographer() {
   const reduce = useReducedMotion()
@@ -55,13 +57,21 @@ export default function SceneChoreographer() {
       })
     })
 
+    let remembered = false
+
     // 1. Arrival: a scene is "arrived" while it overlaps the middle band of the screen.
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           e.target.classList.toggle('is-arrived', e.isIntersecting)
           // The script clock: delays inside the scene count from this moment.
-          if (e.isIntersecting) e.target.dataset.arrivedAt = String(performance.now())
+          if (e.isIntersecting) {
+            e.target.dataset.arrivedAt = String(performance.now())
+            if (e.target.id !== 'opening') {
+              e.target.dataset.seen = ''
+              remembered = true
+            }
+          }
           else delete e.target.dataset.arrivedAt
         })
       },
@@ -69,33 +79,69 @@ export default function SceneChoreographer() {
     )
     sections.forEach((sec) => io.observe(sec))
 
-    // 3. Exit: only the last screen of a scene, as its bottom edge rises through the viewport.
-    const exits = EXIT_IDS.map((id) => document.getElementById(id)).filter(Boolean)
-    exits.forEach((sec) => sec.classList.add('cho-exit'))
+    // 3. Focus: only the scene that holds the screen is lit. A scene dims as a whole (borders, rules,
+    //    friezes and backdrop with it) once its bottom edge rises past, and while it waits below. Its
+    //    edge lines are held back until it has settled, so no seam ever cuts across the frame.
+    const staged = sections.filter((sec) => sec.id !== 'opening')
+    staged.forEach((sec) => sec.classList.add('cho-stage'))
     let raf = 0
+    let stillTimer = 0
     const last = new Map()
     const update = () => {
       raf = 0
       const vh = window.innerHeight
-      exits.forEach((sec) => {
-        const b = sec.getBoundingClientRect().bottom
-        const v = clamp01((vh * 0.62 - b) / (vh * 0.5))
-        const prev = last.get(sec)
-        if (prev === undefined || Math.abs(prev - v) > 0.004) {
-          last.set(sec, v)
-          sec.style.setProperty('--exit', v.toFixed(3))
+      const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 2
+      let changed = false
+      // Back at the opening: the next journey down plays from the start.
+      if (remembered && window.scrollY < vh * 0.25) {
+        staged.forEach((sec) => {
+          delete sec.dataset.seen
+          delete sec.dataset.done
+        })
+        remembered = false
+        announce(REWIND)
+      }
+      staged.forEach((sec, i) => {
+        const r = sec.getBoundingClientRect()
+        // A long, soft-shouldered handover; the stylesheet also eases each change over time.
+        const exit = i === staged.length - 1 ? 0 : soft((vh * 0.86 - r.bottom) / (vh * 0.55))
+        const enter = atEnd ? 0 : soft((r.top - vh * 0.14) / (vh * 0.55))
+        const light = (1 - 0.9 * exit) * (1 - 0.9 * enter)
+        // Settled as finished only while out of sight: passed above, or seen and now below.
+        const passed = r.bottom <= 1 || (r.top >= vh - 1 && sec.hasAttribute('data-seen'))
+        if (passed && !sec.hasAttribute('data-done')) {
+          sec.dataset.done = ''
+          remembered = true
+          changed = true
         }
+        const prev = last.get(sec)
+        if (prev !== undefined && Math.abs(prev - light) < 0.004) return
+        last.set(sec, light)
+        sec.style.setProperty('--light', light.toFixed(3))
+        sec.classList.toggle('is-dim', light < 0.97)
+        if (light < 0.97) sec.classList.remove('is-edged')
+      })
+      if (changed) announce(MEMORY)
+    }
+    // Gold rules and patterned bands come back last, once the page is still, so they never travel.
+    const settle = () => {
+      staged.forEach((sec) => {
+        if ((last.get(sec) ?? 0) >= 0.97) sec.classList.add('is-edged')
       })
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(update)
+      clearTimeout(stillTimer)
+      stillTimer = setTimeout(settle, 260)
     }
     update()
+    settle()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
 
     return () => {
       cancelAnimationFrame(raf)
+      clearTimeout(stillTimer)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
       io.disconnect()
@@ -108,9 +154,11 @@ export default function SceneChoreographer() {
         sec.classList.remove('is-arrived')
         delete sec.dataset.arrivedAt
       })
-      exits.forEach((sec) => {
-        sec.classList.remove('cho-exit')
-        sec.style.removeProperty('--exit')
+      staged.forEach((sec) => {
+        sec.classList.remove('cho-stage', 'is-dim', 'is-edged')
+        delete sec.dataset.seen
+        delete sec.dataset.done
+        sec.style.removeProperty('--light')
       })
     }
   }, [reduce])

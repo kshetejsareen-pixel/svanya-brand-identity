@@ -2415,7 +2415,8 @@ a {
   padding: 0 !important;
   overflow: visible !important;
   background: #000000;
-  height: 320svh;
+  /* a short hold while the plates load; there is no logo journey to scroll through any more */
+  height: 140svh;
   border-top: 1px solid rgba(212, 175, 55, 0.24);
 }
 
@@ -5026,8 +5027,8 @@ a {
 
 @media (min-width: 961px) {
   .ideology-section {
-    height: 195svh;
-    min-height: 195svh;
+    height: 128svh;
+    min-height: 128svh;
   }
 
   .ideology-stage {
@@ -5342,6 +5343,19 @@ a {
 .purpose-reduced-inner {
   position: relative;
   z-index: 4;
+}
+
+/* Scene 04 rests once on each act. Nothing moves the page: this is the browser's native snapping,
+   and only these four points take part in it. */
+html { scroll-snap-type: y proximity; }
+.purpose-stop {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .purpose-sticky-stage {
@@ -8788,11 +8802,13 @@ html.hero-black-hold .ambient-canvas,
 html.hero-black-hold .vignette-layer,
 html.hero-black-hold .cinema-grade-root,
 html.scene-04-quiet-bg .foil-shader-bg,
-html.scene-04-quiet-bg .ambient-canvas,
+html.scene-04-quiet-bg .ambient-canvas:not([data-field-on]),
 html.scene-04-quiet-bg .cinema-grade-root {
   opacity: 0 !important;
-  transition: opacity 0.55s ease-out;
+  transition: opacity 1.4s ease-in-out;
 }
+/* While Scene 04 is on screen the canvas masks itself scene by scene, so it needs no slow fade */
+.ambient-canvas[data-field-on] { transition: opacity 0.3s linear; }
 
 /* Header and index wait off stage until their cue on first arrival and replay */
 html.hero-intro-hold .top-nav { opacity: 0; transform: translateY(-16px); pointer-events: none; }
@@ -10265,7 +10281,9 @@ html.perf-idle .pf-ambient::after {
 .curr-flow-stage {
   background:
     radial-gradient(ellipse 62% 70% at 50% 58%, rgba(22, 68, 50, 0.55) 0%, rgba(11, 46, 32, 0.22) 46%, rgba(0, 0, 0, 0) 74%),
-    linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(255, 243, 196, 0.035) 52%, rgba(0, 0, 0, 0) 100%);
+    radial-gradient(ellipse 50% 48% at 52% 50%, rgba(255, 243, 196, 0.035) 0%, rgba(255, 243, 196, 0) 100%);
+  /* no clipping: the plates' glow fades on its own instead of stopping at a straight line */
+  overflow: visible;
 }
 
 .pf-stage {
@@ -10308,7 +10326,7 @@ html.perf-idle .pf-ambient::after {
   border: 1px solid rgba(212, 175, 55, 0.2);
   background: linear-gradient(180deg, rgba(255, 243, 196, 0.035), rgba(255, 243, 196, 0));
 }
-.pf-rise { position: absolute; inset: 0; }
+.pf-rise { position: absolute; inset: 0; border-radius: var(--r); }
 
 .pf-pill {
   position: absolute;
@@ -10360,7 +10378,7 @@ html.perf-idle .pf-ambient::after {
     0 34px 46px -26px rgba(0, 0, 0, 0.8);
   filter: brightness(1.1) saturate(1.08);
 }
-.pf-pill:hover,
+.pf-rise:hover .pf-pill,
 .pf-pill:focus-visible { translate: 0 -12px; outline: none; }
 .pf-col.is-dim .pf-pill { filter: brightness(0.5) saturate(0.7); }
 
@@ -10395,6 +10413,8 @@ html.perf-idle .pf-ambient::after {
 .pf-chip-wrap {
   position: relative;
   z-index: 3;
+  /* the chips are decoration: the pointer passes through to the plate beneath */
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -10449,30 +10469,37 @@ html.perf-idle .pf-ambient::after {
   color: #f0d77f;
 }
 
-/* the travelling lockup: sits above every plate; one cropped, inked copy per plate */
-.pf-travel {
+/* the pointer's lockup: one inked copy inside each plate, placed where the pointer is */
+.pf-cursor-mark {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: var(--travel-h, 60%);
-  z-index: 20;
-  pointer-events: none;
-}
-.pf-clip {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  overflow: hidden;
-}
-.pf-travel-mark {
-  position: absolute;
-  left: 0;
-  top: 50%;
+  z-index: 2;
+  left: var(--lx, -999px);
+  top: var(--ly, -999px);
+  width: var(--mark-w, 200px);
   aspect-ratio: 1020 / 1007;
-  translate: 0 -50%;
+  translate: -50% -50%;
+  scale: 0.86;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, scale 0.25s var(--ease-lux);
 }
+html.logo-pointer .pf-cursor-mark { opacity: 1; scale: 1; }
+/* the neighbouring plates still step back, but by a veil beneath the lockup, so its inks stay true */
+.pf-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+html.logo-pointer .pf-col.is-dim .pf-pill { filter: saturate(0.7); }
+html.logo-pointer .pf-col.is-dim .pf-pill::after { opacity: 0.5; }
 .pf-ink { position: absolute; inset: 0; }
+/* while the pointer is the lockup, the usual ring and dot step aside */
+html.logo-pointer .mag-cursor { opacity: 0 !important; }
 .pf-ink.is-gold {
   background: linear-gradient(var(--bdeg, 122deg), #8f681b 0%, #d4af37 32%, #fff6d2 50%, #d4af37 68%, #6d5015 100%);
 }
@@ -10891,7 +10918,7 @@ html.perf-idle .pf-ambient::after {
    Site choreography layer — arrival script, exit hand-over, quiet ambient life
    ===================================================================== */
 .cho { opacity: 0; }
-.is-arrived .cho {
+[data-seen] .cho {
   opacity: 1;
   animation: choIn var(--cho-dur, 1s) cubic-bezier(0.22, 1, 0.36, 1) var(--cho-d, 0s) backwards;
 }
@@ -10899,10 +10926,41 @@ html.perf-idle .pf-ambient::after {
   from { opacity: 0; translate: 0 var(--cho-y, 14px); }
   to { opacity: 1; translate: 0 0; }
 }
+.page-shell > section[data-done] .cho {
+  opacity: 1;
+  animation: none;
+}
 
-/* A scene's last screen hands over: its content dims as the bottom edge rises. */
-.page-shell > section.cho-exit > :not([aria-hidden="true"]) {
-  opacity: calc(1 - var(--exit, 0) * 0.84);
+/* Only the scene holding the screen is lit; the rest of each scene, structure and all, dims. */
+.page-shell > section.cho-stage {
+  opacity: var(--light, 1);
+  /* brightness glides to where the scroll has put it, so a flick or a snap never cuts */
+  transition: opacity 1.2s cubic-bezier(0.25, 0.5, 0.35, 1), border-color 0.9s var(--ease-silk);
+}
+
+.page-shell > section.cho-stage .pattern-frieze {
+  transition: opacity 1s var(--ease-silk);
+}
+
+.page-shell > section.cho-stage:not(.is-edged) {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.page-shell > section.cho-stage:not(.is-edged) .pattern-frieze {
+  opacity: 0;
+}
+
+/* Coming back to a finished scene: its ground lights first, the words a breath later, easing down. */
+.page-shell > section.cho-stage[data-done] > :not([aria-hidden='true']) {
+  transition: opacity 1.4s ease-in-out 0.15s, translate 1.4s var(--ease-silk) 0.15s;
+}
+
+.page-shell > section.cho-stage[data-done].is-dim > :not([aria-hidden='true']) {
+  opacity: 0.35;
+  translate: 0 -8px;
+  transition-duration: 1.1s;
+  transition-delay: 0s;
 }
 
 .scene-ambient { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -10964,9 +11022,9 @@ html.perf-idle .pf-ambient::after {
 
 @media (prefers-reduced-motion: reduce) {
   .cho { opacity: 1; }
-  .is-arrived .cho { animation: none; }
+  [data-seen] .cho { animation: none; }
   .sa-el { animation: none !important; opacity: 0.25; }
-  .page-shell > section.cho-exit > :not([aria-hidden="true"]) { opacity: 1; }
+  .page-shell > section.cho-stage { opacity: 1; }
 }
 
 /* Scene 08 · while it rests, a slow reading light passes down the six sizes */
@@ -11100,13 +11158,23 @@ html.perf-idle .pf-ambient::after {
   animation-duration: 0.75s;
 }
 
-/* rules draw, as the credit dividers do on the Opening */
+/* rules draw, as the credit dividers do on the Opening; the readings' panel is part of the act,
+   so nothing sits there empty: the rule draws, the panel opens down from it, the words arrive */
 .naming-lexicon-act.has-acts .lexicon-phonetic-ledger {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.naming-lexicon-act.has-acts .philosophy-pillars-grid {
   position: relative;
   border-top-color: transparent;
 }
 
-.naming-lexicon-act.has-acts .lexicon-phonetic-ledger::before {
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger::before,
+.naming-lexicon-act.has-acts .philosophy-pillars-grid::before {
   content: '';
   position: absolute;
   top: -1px;
@@ -11117,8 +11185,34 @@ html.perf-idle .pf-ambient::after {
   transform: scaleX(0);
 }
 
-.naming-lexicon-act.has-acts .lexicon-phonetic-ledger.is-on::before {
+.naming-lexicon-act.has-acts .philosophy-pillars-grid::before {
+  background: rgba(236, 229, 216, 0.12);
+}
+
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: -1;
+  background: rgba(6, 20, 14, 0.36);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  transform-origin: top;
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger.is-on::before,
+.naming-lexicon-act.has-acts .philosophy-pillars-grid.is-on::before {
   animation: n2-draw-x 1.1s var(--ease-silk) var(--base, 0s) both;
+}
+
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger.is-on::after {
+  animation: n2-unfold 0.95s var(--ease-silk) calc(var(--base, 0s) + 0.3s) both;
+}
+
+@keyframes n2-unfold {
+  from { opacity: 0; transform: scaleY(0); }
+  to { opacity: 1; transform: scaleY(1); }
 }
 
 .naming-lexicon-act.has-acts .is-on .lexicon-phon-item + .lexicon-phon-item::before {
@@ -11150,4 +11244,138 @@ html.perf-idle .pf-ambient::after {
 @keyframes n2-draw-x {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
+}
+
+/* ---------- Scene 03 choreography ---------- */
+.ideology-inner {
+  flex-direction: column;
+}
+
+.ideology-rule {
+  display: block;
+  width: min(220px, 40vw);
+  height: 1px;
+  margin-top: clamp(26px, 4vh, 40px);
+  background: linear-gradient(90deg, transparent, rgba(227, 196, 106, 0.75), transparent);
+}
+
+/* the hold: the statement keeps being said, a phrase at a time */
+.ideology-section[data-set] .ideology-word-glyph {
+  animation: ideo-say-1 9s ease-in-out 1.2s infinite;
+}
+
+.ideology-section[data-set] .ideology-word[data-phrase='1'] .ideology-word-glyph {
+  animation-name: ideo-say-2;
+}
+
+.ideology-section[data-set] .ideology-word[data-phrase='2'] .ideology-word-glyph {
+  animation-name: ideo-say-3;
+}
+
+@keyframes ideo-say-1 {
+  0%, 30%, 100% { opacity: 1; }
+  38%, 92% { opacity: 0.58; }
+}
+
+@keyframes ideo-say-2 {
+  0%, 36%, 63%, 100% { opacity: 1; }
+  8%, 28%, 71%, 92% { opacity: 0.58; }
+}
+
+@keyframes ideo-say-3 {
+  0%, 69%, 100% { opacity: 1; }
+  8%, 61% { opacity: 0.58; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ideology-section[data-set] .ideology-word-glyph {
+    animation: none;
+  }
+}
+
+.naming-lexicon-act[data-done] .naming-lattice {
+  opacity: 0.075;
+}
+
+/* ---------- Scene 04 choreography ---------- */
+.purpose-act-frame .p4 {
+  opacity: 0;
+}
+
+.purpose-act-frame.is-played .p4 {
+  opacity: 1;
+  animation: p4-rise 1s var(--ease-lux) calc(var(--base, 0s) + var(--d, 0s) * var(--quick, 1)) backwards;
+}
+
+/* The first act arrives stately; the ones you scroll to answer at twice the pace */
+.purpose-act-frame ~ .purpose-act-frame { --quick: 0.5; }
+
+.purpose-act-headline .p4 {
+  display: block;
+}
+
+.purpose-act-anchor {
+  position: relative;
+  border-top-color: transparent;
+}
+
+.purpose-act-anchor::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.24);
+}
+
+.purpose-act-frame.is-played .purpose-act-anchor::before {
+  animation: p4-draw 1.1s var(--ease-silk) calc(var(--base, 0s) + var(--d, 0s)) backwards;
+}
+
+.purpose-whisper-text {
+  display: inline-block;
+  opacity: 0;
+}
+
+[data-seen] .purpose-whisper-text {
+  opacity: 1;
+  animation: p4-rise 1s var(--ease-lux) 3.2s backwards;
+}
+
+.page-shell > section[data-done] .purpose-whisper-text {
+  opacity: 1;
+  animation: none;
+}
+
+/* the hold: the brackets breathe */
+.purpose-partial-arcs path {
+  animation: p4-breathe 7s ease-in-out infinite;
+}
+
+.purpose-partial-arcs .purpose-cap-outer {
+  opacity: 0.5;
+  animation: none;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  /* the wide compass rings have no room on an upright phone; the brackets carry the turn */
+  .purpose-compass-wrap {
+    display: none;
+  }
+}
+
+@keyframes p4-rise {
+  from { opacity: 0; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes p4-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes p4-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
 }

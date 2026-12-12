@@ -4,7 +4,6 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -12,11 +11,7 @@ import {
 } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import { COLOUR_PROPORTIONS, TYPE_ON_DARK } from '../data/brandData.js'
-
-const FLOW_BEATS = [
-  { id: 'palette', label: 'I · The Palette', frac: 0.02 },
-  { id: 'pairings', label: 'II · Pairings', frac: 0.2 },
-]
+import { useKeptInView } from '../components/sceneMemory.js'
 
 // The plates load one after another as the scene opens (time-based, 0 → 1); each hex chip follows its plate.
 const PILL_WINDOWS = {
@@ -28,7 +23,7 @@ const PILL_WINDOWS = {
 }
 const CHIP_LAG = 0.12
 
-// The Svanya lockup travels left to right; on every plate it takes the ink that pairs with it.
+// The pointer becomes the Svanya lockup over the plates; on every plate it takes the ink that pairs with it.
 const PAIRINGS = [
   { ink: 'gold', label: 'Champagne foil on Jet Black' },
   { ink: 'white', label: 'Warm White on Forest Green' },
@@ -36,10 +31,6 @@ const PAIRINGS = [
   { ink: 'gold', label: 'Champagne foil on Burgundy' },
   { ink: 'white', label: 'Warm White on Antique Gold' },
 ]
-// The logo's journey is tied to the scroll position and never rests: it starts over the first plate at T0
-// and reaches the last plate at T1, in one continuous glide.
-const T0 = 0.12
-const T1 = 0.94
 
 // Ambient background: gold dust motes drifting up, fixed values so they never jump on re-render.
 const DUST = Array.from({ length: 26 }, (_, i) => {
@@ -62,28 +53,12 @@ const DUST = Array.from({ length: 26 }, (_, i) => {
 const HALO_HEX = { black: '#4a4a4a', forest: '#1c6b4b', champagne: '#d4af37', burgundy: '#8a1239', antique: '#7a6e2c' }
 
 /**
- * A soft pool of one plate's own colour behind the row. It brightens as the logo passes over that plate,
- * so the whole stage seems to be lit by the colour the logo is crossing.
+ * A soft pool of one plate's own colour behind the row. It brightens as the pointer's logo crosses that plate,
+ * so the whole stage seems to be lit by the colour under it.
  */
 function PlateHalo({ hex, centre, pitch, logoX, logoOp }) {
   const op = useTransform([logoX, logoOp], ([x, o]) => 0.16 + o * 0.62 * Math.max(0, 1 - Math.abs(x - centre) / (pitch * 1.15)))
   return <motion.span className="pf-halo" style={{ left: centre, background: `radial-gradient(closest-side, ${hex}, transparent)`, opacity: op }} />
-}
-
-/**
- * One copy of the travelling lockup, cropped to a single plate's visible face and inked for that plate.
- * Stacked side by side, the copies read as one logo whose colour changes exactly where it crosses
- * from one plate onto the next.
- */
-function TravelClip({ ink, left, width, logoX, markW, scale }) {
-  const x = useTransform(logoX, (v) => v - left)
-  return (
-    <div className="pf-clip" style={{ left, width }}>
-      <motion.div className="pf-travel-mark" style={{ x, scale, width: markW, marginLeft: -markW / 2 }}>
-        <span className={`mask-el m-lockup pf-ink is-${ink}`} />
-      </motion.div>
-    </div>
-  )
 }
 
 /**
@@ -109,12 +84,11 @@ function PillColumn({ colour, index, progress, sheenProgress, flat, dim, lit, on
     >
       <div className="pf-slot">
         <span className="pf-ghost" aria-hidden="true" />
-        <motion.div className="pf-rise" style={rise}>
+        {/* Hover is read from this still layer, so a plate lifting cannot slip out from under the pointer */}
+        <motion.div className="pf-rise" style={rise} onMouseEnter={onFocus} onMouseLeave={onBlur}>
           <button
             type="button"
             className={`pf-pill ${isFoil ? 'is-foil' : ''}`}
-            onMouseEnter={onFocus}
-            onMouseLeave={onBlur}
             onFocus={onFocus}
             onBlur={onBlur}
             onClick={onPick}
@@ -161,10 +135,7 @@ export default function ColourSection({ onCopy, onNext }) {
   const trackRef = useRef(null)
   const stageRef = useRef(null)
   const reduce = useReducedMotion()
-  const [activeBeat, setActiveBeat] = useState(0)
   const [focusId, setFocusId] = useState(null)
-  const [pairIdx, setPairIdx] = useState(0)
-  const travelRef = useRef({ centres: [], lefts: [], width: 0 })
   const [geo, setGeo] = useState(null)
 
   const black = COLOUR_PROPORTIONS[0] // 50% Jet Black #000000
@@ -180,53 +151,30 @@ export default function ColourSection({ onCopy, onNext }) {
         rule: 'Set directly across dark grounds for calm candlelight legibility — never used as a background card.',
       }
     }
-    const shownId = focusId || (activeBeat === 1 ? COLOUR_PROPORTIONS[pairIdx].id : null)
-    return COLOUR_PROPORTIONS.find((c) => c.id === shownId) || black
-  }, [focusId, black, activeBeat, pairIdx])
+    return COLOUR_PROPORTIONS.find((c) => c.id === focusId) || black
+  }, [focusId, black])
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
   })
 
-  // The logo's journey follows the scroll itself. A soft spring smooths it, so it keeps pace with the
-  // wheel or finger: quick scrolling sends it racing across, slow scrolling lets it drift.
+  // Smoothed scroll position, for the foil sweep across the Champagne plate
   const travel = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.6 })
 
   // The plates load one after another as soon as the scene is on screen.
   const enter = useMotionValue(0)
-  const inView = useInView(stageRef, { amount: 0.55, once: true })
+  const inView = useKeptInView(stageRef, { amount: 0.55 })
   // Ambient motion only runs while the scene is actually on screen
   const live = useInView(stageRef, { amount: 0.05 })
   useEffect(() => {
-    if (!inView) return undefined
+    if (!inView) {
+      enter.set(0)
+      return undefined
+    }
     const c = animate(enter, 1, { duration: 3.4, ease: [0.22, 0.61, 0.36, 1] })
     return () => c.stop()
   }, [inView, enter])
-
-  // Place the logo for a scroll position: one continuous glide from the first plate to the last.
-  const place = (p) => {
-    setActiveBeat((prev) => {
-      const next = p < 0.1 ? 0 : 1
-      return prev === next ? prev : next
-    })
-    const { centres, lefts } = travelRef.current
-    if (centres.length !== 5) return
-    const u = Math.max(0, Math.min(1, (p - T0) / (T1 - T0)))
-    const x = centres[0] + (centres[4] - centres[0]) * u
-    logoX.set(x)
-    let idx = 0
-    for (let i = 4; i >= 0; i -= 1) {
-      if (x >= lefts[i]) {
-        idx = i
-        break
-      }
-    }
-    setPairIdx((prev) => (prev === idx ? prev : idx))
-  }
-  const placeRef = useRef(place)
-  placeRef.current = place
-  useMotionValueEvent(travel, 'change', (p) => placeRef.current(p))
 
   // On phones the scene is a plain page (no pinned scroll), so show every plate at rest.
   const [compact, setCompact] = useState(false)
@@ -239,10 +187,76 @@ export default function ColourSection({ onCopy, onNext }) {
   }, [])
   const flat = reduce || compact
 
+  // The pointer trick needs a real pointer; touch screens keep two still logos on the plates instead
+  const [fine, setFine] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: fine)')
+    const on = () => setFine(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  const pointerLogo = fine && !flat
+
   const logoX = useMotionValue(0)
-  const logoOp = useTransform(travel, [0.04, 0.1], [0, 1])
-  const logoScale = useTransform(travel, [0.04, 0.1], [0.92, 1])
+  const over = useMotionValue(0)
+  const logoOp = useSpring(over, { stiffness: 500, damping: 42 })
   const inkRowOp = useTransform(enter, [0.5, 1], [0.35, 1])
+
+  // Over a plate the pointer turns into the lockup; anywhere else it is the ordinary pointer again.
+  useEffect(() => {
+    const row = stageRef.current && stageRef.current.querySelector('.pf-stage')
+    if (!row || !pointerLogo || !live) return undefined
+    const root = document.documentElement
+    const pills = [...row.querySelectorAll('.pf-pill')]
+    let px = -1
+    let py = -1
+    let raf = 0
+    // Every plate holds its own copy of the lockup, placed under the pointer. The plate's own shape
+    // trims it, and the plate above covers it, so it follows their edges as they lift and breathe.
+    const paint = () => {
+      pills.forEach((pill) => {
+        const r = pill.getBoundingClientRect()
+        pill.style.setProperty('--lx', `${(px - r.left - pill.clientLeft).toFixed(1)}px`)
+        pill.style.setProperty('--ly', `${(py - r.top - pill.clientTop).toFixed(1)}px`)
+      })
+      raf = requestAnimationFrame(paint)
+    }
+    const show = (on) => {
+      root.classList.toggle('logo-pointer', on)
+      over.set(on ? 1 : 0)
+      if (on && !raf) paint()
+      else if (!on && raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }
+    const follow = (target) => {
+      const inside = Boolean(target && target.closest && target.closest('.pf-rise')) && row.contains(target)
+      if (inside) logoX.set(px - row.getBoundingClientRect().left)
+      show(inside)
+    }
+    const onMove = (e) => {
+      if (e.pointerType === 'touch') return
+      px = e.clientX
+      py = e.clientY
+      follow(e.target)
+    }
+    // The plates can slide under a still pointer
+    const onScroll = () => {
+      if (px >= 0) follow(document.elementFromPoint(px, py))
+    }
+    const onLeave = () => show(false)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    root.addEventListener('pointerleave', onLeave)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
+      root.removeEventListener('pointerleave', onLeave)
+      show(false)
+    }
+  }, [pointerLogo, live, logoX, over])
 
   // Where each plate's visible face is centred, measured from the live layout so it follows resizes.
   useEffect(() => {
@@ -258,17 +272,15 @@ export default function ColourSection({ onCopy, onNext }) {
       const slot = row.querySelector('.pf-slot')
       const slotH = slot ? slot.getBoundingClientRect().height : 0
       // The lockup must fit inside a plate, so it shrinks with the plate's height too.
-      const width = Math.max(72, Math.min(250, (lefts[1] - lefts[0]) * 0.84, slotH - 56))
-      travelRef.current = { centres, lefts, width }
-      row.style.setProperty('--travel-h', `${slotH}px`)
-      setGeo({ lefts, rights, centres, width })
-      placeRef.current(travel.get())
+      const width = Math.max(110, Math.min(320, (lefts[1] - lefts[0]) * 1.15, slotH - 24))
+      row.style.setProperty('--mark-w', `${width}px`)
+      setGeo({ lefts, centres })
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(row)
     return () => ro.disconnect()
-  }, [flat, travel])
+  }, [flat])
 
   // Smooth rAF sconce highlight tracking pointer angle on metallic gold elements only
   useEffect(() => {
@@ -305,17 +317,7 @@ export default function ColourSection({ onCopy, onNext }) {
     }
   }, [reduce])
 
-  const jumpToBeat = (frac) => {
-    const el = trackRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const trackTop = window.scrollY + rect.top
-    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
-    window.scrollTo({
-      top: trackTop + scrollable * frac,
-      behavior: 'smooth',
-    })
-  }
+  const hovered = COLOUR_PROPORTIONS.findIndex((c) => c.id === focusId)
 
   const triggerCopy = (id, name, hex) => {
     setFocusId(id)
@@ -367,29 +369,6 @@ export default function ColourSection({ onCopy, onNext }) {
           </div>
 
           <div className="curr-hud-right">
-            <div className="curr-beat-nav" role="tablist" aria-label="Colour flow chapters">
-              {FLOW_BEATS.map((b, idx) => {
-                const isOn = activeBeat === idx
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isOn}
-                    className={`curr-beat-btn ${isOn ? 'is-on' : ''}`}
-                    onClick={() => jumpToBeat(b.frac)}
-                  >
-                    {b.label}
-                  </button>
-                )
-              })}
-              <div className="curr-beat-track" aria-hidden="true">
-                <motion.div
-                  className="curr-beat-fill"
-                  style={reduce ? { scaleX: 1 } : { scaleX: travel }}
-                />
-              </div>
-            </div>
             <p className="curr-lead">
               Hover or click any plate to isolate its craft rule and copy its hex.
             </p>
@@ -422,48 +401,29 @@ export default function ColourSection({ onCopy, onNext }) {
                 sheenProgress={travel}
                 flat={flat}
                 dim={focusId && focusId !== c.id}
-                lit={activeBeat === 1 && pairIdx === i}
+                lit={focusId === c.id}
                 onFocus={() => setFocusId(c.id)}
                 onBlur={() => setFocusId(null)}
                 onPick={() => triggerCopy(c.id, c.name, c.hex)}
               >
-                {flat && c.id === 'black' && (
-                  <motion.span
-                    className="pf-logo is-lockup"
-                    aria-hidden="true"
-                    style={flat ? { opacity: 1, scale: 1 } : { opacity: logoOp, scale: logoScale }}
-                  >
-                    <span className="mask-el m-lockup curr-foil-mark" />
-                  </motion.span>
+                {pointerLogo && (
+                  <span className="pf-cursor-mark" aria-hidden="true">
+                    <span className={`mask-el m-lockup pf-ink is-${PAIRINGS[i].ink}`} />
+                  </span>
                 )}
-                {flat && c.id === 'forest' && (
-                  <motion.span
-                    className="pf-logo is-arc"
-                    aria-hidden="true"
-                    style={flat ? { opacity: 1, scale: 1 } : { opacity: logoOp, scale: logoScale }}
-                  >
+                {!pointerLogo && c.id === 'black' && (
+                  <span className="pf-logo is-lockup" aria-hidden="true">
+                    <span className="mask-el m-lockup curr-foil-mark" />
+                  </span>
+                )}
+                {!pointerLogo && c.id === 'forest' && (
+                  <span className="pf-logo is-arc" aria-hidden="true">
                     <span className="mask-el m-mark curr-foil-mark" />
-                  </motion.span>
+                  </span>
                 )}
               </PillColumn>
             ))}
 
-            {/* One lockup that follows the scroll across the plates; each plate shows its own slice, in its own ink */}
-            {!flat && geo && (
-              <motion.div className="pf-travel" aria-hidden="true" style={{ opacity: logoOp }}>
-                {PAIRINGS.map((pr, i) => (
-                  <TravelClip
-                    key={pr.label}
-                    ink={pr.ink}
-                    left={geo.lefts[i]}
-                    width={(i < 4 ? geo.lefts[i + 1] : geo.rights[i]) - geo.lefts[i]}
-                    logoX={logoX}
-                    markW={geo.width}
-                    scale={logoScale}
-                  />
-                ))}
-              </motion.div>
-            )}
           </div>
 
           {/* Phones: the plates are too narrow for their own chips, so the chips sit in one even row */}
@@ -497,7 +457,7 @@ export default function ColourSection({ onCopy, onNext }) {
               <b>{activeTone.hex}</b>
             </span>
             <p className="curr-rule-line">
-              {!focusId && activeBeat === 1 ? `${PAIRINGS[pairIdx].label} — ` : ''}
+              {pointerLogo && hovered >= 0 ? `${PAIRINGS[hovered].label} — ` : ''}
               {activeTone.rule}
             </p>
           </div>

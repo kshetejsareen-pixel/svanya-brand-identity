@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  animate,
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -12,20 +14,64 @@ import { CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
 import { GoldHairline } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 import { onStableResize, svhPx } from '../components/viewport.js'
+import { useKeptInView, useRewind, useSceneDone } from '../components/sceneMemory.js'
 
 /**
  * The one partial arc on the site: two open brackets that frame the words and turn slowly.
  * Drawn in screen pixels, not scene units, so they sit inside the screen on every shape of
  * viewport (the compass rings around them are clipped on narrow ones).
+ *
+ * An upright phone is too narrow for brackets at the sides, so there they sit above and below the
+ * words instead, measured from the beat on screen so they can never cross the type.
  */
-function PartialArcs({ rotate, scale }) {
-  const [box, setBox] = useState({ w: 1440, h: 900 })
+const CHORD = 96 // half the width of a phone bracket
+
+function phoneCap(stage, beat) {
+  const center = stage.querySelector('.purpose-stage-center')
+  const frame = stage.querySelectorAll('.purpose-act-frame')[beat]
+  const hud = stage.querySelector('.purpose-hud-top')
+  const foot = stage.querySelector('.purpose-scroll-whisper')
+  if (!center || !frame || !hud || !foot) return null
+  const base = center.offsetTop + frame.offsetTop
+  const last = frame.lastElementChild
+  const top = base + frame.firstElementChild.offsetTop
+  const bottom = base + last.offsetTop + last.offsetHeight
+  // dir -1 sits above the words, +1 below; the curve's ends never reach back into them.
+  const cap = (edge, limit, dir) => {
+    const apex = dir < 0 ? Math.max(edge - 30, limit) : Math.min(edge + 30, limit)
+    const drop = Math.min(24, (apex - edge) * dir - 4)
+    return drop >= 6 ? { apex, drop, dir } : null
+  }
+  return [cap(top, hud.offsetTop + hud.offsetHeight + 8, -1), cap(bottom, foot.offsetTop - 10, 1)]
+}
+
+const capPath = (w, { apex, drop, dir }, out = 0) => {
+  const R = (CHORD * CHORD + drop * drop) / (2 * drop)
+  const y = apex - dir * drop + dir * out
+  return `M ${w / 2 - CHORD} ${y.toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${dir < 0 ? 1 : 0} ${w / 2 + CHORD} ${y.toFixed(1)}`
+}
+
+function PartialArcs({ rotate, scale, draw, beat }) {
+  const ref = useRef(null)
+  const [box, setBox] = useState({ w: 1440, h: 900, caps: null })
   useEffect(() => {
-    const read = () => setBox({ w: window.innerWidth, h: svhPx() })
+    let alive = true
+    const read = () => {
+      const stage = ref.current?.parentElement
+      if (!alive || !stage) return
+      const w = window.innerWidth
+      const h = svhPx()
+      setBox({ w, h, caps: w <= 760 && h > w ? phoneCap(stage, beat) : null })
+    }
     read()
-    return onStableResize(read)
-  }, [])
-  const { w, h } = box
+    document.fonts?.ready.then(read)
+    const off = onStableResize(read)
+    return () => {
+      alive = false
+      off()
+    }
+  }, [beat])
+  const { w, h, caps } = box
   const R = Math.max(150, Math.min(354 * Math.max(w / 1040, h / 600), w / 2 - 20))
   const span = w < 720 ? 84 : 104
   const arc = (c) => {
@@ -33,34 +79,56 @@ function PartialArcs({ rotate, scale }) {
     const a1 = ((c + span / 2) * Math.PI) / 180
     return `M ${(R * Math.cos(a0)).toFixed(1)} ${(R * Math.sin(a0)).toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${(R * Math.cos(a1)).toFixed(1)} ${(R * Math.sin(a1)).toFixed(1)}`
   }
+  const gold = { fill: 'none', stroke: 'rgba(236, 206, 126, 0.62)', strokeWidth: 1.6, strokeLinecap: 'round' }
   return (
     <svg
+      ref={ref}
       className="purpose-partial-arcs"
-      viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`}
+      viewBox={caps ? `0 0 ${w} ${h}` : `${-w / 2} ${-h / 2} ${w} ${h}`}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
-      <motion.g style={{ rotate, scale }}>
-        {[0, 180].map((c) => (
-          <path
-            key={c}
-            d={arc(c)}
-            fill="none"
-            stroke="rgba(236, 206, 126, 0.62)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        ))}
-      </motion.g>
+      {caps ? (
+        caps.map(
+          (cap, i) =>
+            cap && (
+              <g key={i}>
+                <motion.path
+                  {...gold}
+                  initial={false}
+                  animate={{ d: capPath(w, cap) }}
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ pathLength: draw }}
+                />
+                {/* the outer dashed ring keeps turning from beat to beat */}
+                <motion.path
+                  {...gold}
+                  className="purpose-cap-outer"
+                  strokeWidth={0.9}
+                  strokeDasharray="2 9"
+                  initial={false}
+                  animate={{ d: capPath(w, cap, 8), strokeDashoffset: beat * cap.dir * 33 }}
+                  transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </g>
+            ),
+        )
+      ) : (
+        <motion.g style={{ rotate, scale }}>
+          {[0, 180].map((c) => (
+            <motion.path key={c} d={arc(c)} {...gold} style={{ pathLength: draw }} />
+          ))}
+        </motion.g>
+      )}
     </svg>
   )
 }
 
 const HORIZON_STOPS = [
-  { id: 'purpose', label: '01 · Purpose', frac: 0.04 },
-  { id: 'mission', label: '02 · Mission', frac: 0.44 },
-  { id: 'vision', label: '03 · Vision', frac: 0.72 },
-  { id: 'promise', label: 'House Promise', frac: 0.96 },
+  { id: 'purpose', label: '01 · Purpose', frac: 0 },
+  { id: 'mission', label: '02 · Mission', frac: 0.3 },
+  { id: 'vision', label: '03 · Vision', frac: 0.6 },
+  { id: 'promise', label: 'House Promise', frac: 0.9 },
 ]
 
 /**
@@ -69,6 +137,8 @@ const HORIZON_STOPS = [
  * Moves strictly from city roots -> live hearth & bar craft -> coastal horizon
  * using pure GPU transforms and light crossfades without competing against Scene 05 photos.
  */
+const STOP_AT = [0, 0.3, 0.6, 0.9]
+
 export default function PurposeSection({ onNext }) {
   const trackRef = useRef(null)
   const reduce = useReducedMotion()
@@ -81,15 +151,46 @@ export default function PurposeSection({ onNext }) {
 
   // Each beat plays through once started: resting stops sit on the plateaus of b1..b4.
   const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.44, 0.72, 1], {
-    bounds: [0.27, 0.59, 0.83],
-    stepwise: true,
-    lock: { ref: trackRef, holdAt: [0.1, 0.44, 0.7, 0.92] },
+    bounds: [0.15, 0.45, 0.75],
+    follow: true,
+    // Quick turns, so an act is on screen while you are still on its stretch of the scroll
+    legTime: () => 0.9,
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {
     const next = v < 0.27 ? 0 : v < 0.59 ? 1 : v < 0.83 ? 2 : 3
     setActiveBeat((prev) => (prev === next ? prev : next))
   })
+
+  // Staged like the Opening: the gold arc draws alone, the field wakes, then the words one at a
+  // time, and the header last. Each later beat says itself the first time it is reached.
+  const arrived = useKeptInView(trackRef, { margin: '-32% 0px -32% 0px' })
+  const done = useSceneDone(trackRef)
+  const [played, setPlayed] = useState(() => new Set())
+  useEffect(() => {
+    if (!arrived) return
+    setPlayed((prev) => (prev.has(activeBeat) ? prev : new Set(prev).add(activeBeat)))
+  }, [arrived, activeBeat])
+  useRewind(() => setPlayed(new Set()))
+  const act = (i) => `purpose-act-frame ${done || played.has(i) ? 'is-played' : ''}`
+  const base = (i) => (done ? '-30s' : i === 0 ? '1.1s' : '0.15s')
+  const d = (s) => ({ '--d': `${s}s` })
+
+  const intro = useMotionValue(0)
+  useEffect(() => {
+    if (reduce || done) {
+      intro.set(1)
+      return undefined
+    }
+    if (!arrived) {
+      intro.set(0)
+      return undefined
+    }
+    const run = animate(intro, 1, { duration: 2.2, delay: 0.1, ease: [0.3, 0, 0.2, 1] })
+    return () => run.stop()
+  }, [arrived, done, reduce, intro])
+  const arcDraw = useTransform(intro, [0, 0.62], [0, 1])
+  const fieldIn = useTransform(intro, [0.3, 1], [0, 1])
 
   const jumpToBeat = (frac) => {
     const el = trackRef.current
@@ -117,6 +218,7 @@ export default function PurposeSection({ onNext }) {
   const compassScale = useTransform(smoothProgress, STOPS, [0.925, 0.79, 0.73, 0.88])
   const arcStrokeLen = useTransform(smoothProgress, [0, 0.2, 0.85, 1], [0.76, 0.92, 1, 1])
   const arcGroupOp = useTransform(smoothProgress, [0, 0.35, 0.78, 1], [0.24, 0.32, 0.42, 0.5])
+  const openArcLen = useTransform([arcDraw, arcStrokeLen], ([i, l]) => i * l)
   const meridianLen = useTransform(smoothProgress, [0.04, 0.38, 0.78], [0.16, 0.52, 1])
   const coastalNodesOp = useTransform(smoothProgress, [0.56, 0.7, 0.92], [0, 0.9, 0.75])
 
@@ -199,6 +301,10 @@ export default function PurposeSection({ onNext }) {
 
   return (
     <section id="purpose" ref={trackRef} data-glow-live className="chapter-section purpose-horizon-section">
+      {/* One resting place per act: the browser's own snapping settles each swipe on the next one */}
+      {STOP_AT.map((f) => (
+        <i key={f} className="purpose-stop" style={{ top: `calc((100% - 100svh) * ${f})` }} aria-hidden="true" />
+      ))}
       <div className="purpose-sticky-stage">
         {/* Scroll-Shifting Atmospheric Washes */}
         <motion.div
@@ -229,7 +335,7 @@ export default function PurposeSection({ onNext }) {
             className="purpose-compass-svg"
           >
             {/* Outer astrolabe meridian rings — gentle rotation */}
-            <motion.g style={{ rotate: ringRotate }}>
+            <motion.g style={{ rotate: ringRotate, opacity: fieldIn }}>
               <circle
                 cx="0"
                 cy="0"
@@ -242,7 +348,7 @@ export default function PurposeSection({ onNext }) {
             </motion.g>
 
             {/* Inner counter-rotating meridian arc ring */}
-            <motion.g style={{ rotate: innerRingRotate }}>
+            <motion.g style={{ rotate: innerRingRotate, opacity: fieldIn }}>
               <circle
                 cx="0"
                 cy="0"
@@ -306,7 +412,7 @@ export default function PurposeSection({ onNext }) {
                 stroke="rgba(227, 196, 106, 0.72)"
                 strokeWidth="1.6"
                 strokeLinecap="round"
-                style={{ pathLength: arcStrokeLen }}
+                style={{ pathLength: openArcLen }}
               />
               <motion.path
                 d="M 275.83 9.63 A 276 276 0 1 1 191.73 -198.54"
@@ -314,13 +420,13 @@ export default function PurposeSection({ onNext }) {
                 stroke="rgba(212, 175, 55, 0.34)"
                 strokeWidth="0.8"
                 strokeLinecap="round"
-                style={{ pathLength: arcStrokeLen }}
+                style={{ pathLength: openArcLen }}
               />
             </motion.g>
           </svg>
         </motion.div>
 
-        <PartialArcs rotate={ringRotate} scale={compassScale} />
+        <PartialArcs rotate={ringRotate} scale={compassScale} draw={arcDraw} beat={activeBeat} />
 
         {/* Top Edge Vignette */}
         <div className="purpose-top-vignette" aria-hidden="true" />
@@ -364,84 +470,85 @@ export default function PurposeSection({ onNext }) {
           {/* BEAT 01 · PURPOSE */}
           <motion.article
             id={pillar1.id}
-            className="purpose-act-frame"
+            className={act(0)}
             style={{
+              '--base': base(0),
               opacity: b1Op,
               y: b1Y,
               pointerEvents: activeBeat === 0 ? 'auto' : 'none',
             }}
           >
-            <div className="purpose-act-meta">
+            <div className="purpose-act-meta p4" style={d(0)}>
               <span className="purpose-act-num">{pillar1.num}</span>
               <span className="purpose-act-word">{pillar1.word}</span>
             </div>
             <h2 className="purpose-act-headline">
-              Rooted in one city.
-              <br />
-              <em className="gold-word">{pillar1.titleLead} {pillar1.titleEm}</em>
+              <span className="p4" style={d(0.2)}>Rooted in one city.</span>{' '}
+              <em className="gold-word p4" style={d(0.5)}>{pillar1.titleLead} {pillar1.titleEm}</em>
             </h2>
-            <p className="purpose-act-copy">
+            <p className="purpose-act-copy p4" style={d(0.85)}>
               {pillar1.copy} Carrying two decades of Hotel SVN Lake Palace hospitality into Vizianagaram’s first modern Indian table.
             </p>
-            <div className="purpose-act-anchor">{pillar1.anchor}</div>
+            <div className="purpose-act-anchor p4" style={d(1.25)}>{pillar1.anchor}</div>
           </motion.article>
 
           {/* BEAT 02 · MISSION */}
           <motion.article
             id={pillar2.id}
-            className="purpose-act-frame"
+            className={act(1)}
             style={{
+              '--base': base(1),
               opacity: b2Op,
               y: b2Y,
               pointerEvents: activeBeat === 1 ? 'auto' : 'none',
             }}
           >
-            <div className="purpose-act-meta">
+            <div className="purpose-act-meta p4" style={d(0)}>
               <span className="purpose-act-num">{pillar2.num}</span>
               <span className="purpose-act-word">{pillar2.word}</span>
             </div>
             <h2 className="purpose-act-headline">
-              {pillar2.titleLead}
-              <br />
-              <em className="gold-word">{pillar2.titleEm}</em>
+              <span className="p4" style={d(0.2)}>{pillar2.titleLead}</span>{' '}
+              <em className="gold-word p4" style={d(0.5)}>{pillar2.titleEm}</em>
             </h2>
-            <p className="purpose-act-copy">{pillar2.copy}</p>
-            <div className="purpose-act-anchor">{pillar2.anchor}</div>
+            <p className="purpose-act-copy p4" style={d(0.85)}>{pillar2.copy}</p>
+            <div className="purpose-act-anchor p4" style={d(1.25)}>{pillar2.anchor}</div>
           </motion.article>
 
           {/* BEAT 03 · VISION */}
           <motion.article
             id={pillar3.id}
-            className="purpose-act-frame"
+            className={act(2)}
             style={{
+              '--base': base(2),
               opacity: b3Op,
               y: b3Y,
               pointerEvents: activeBeat === 2 ? 'auto' : 'none',
             }}
           >
-            <div className="purpose-act-meta">
+            <div className="purpose-act-meta p4" style={d(0)}>
               <span className="purpose-act-num">{pillar3.num}</span>
               <span className="purpose-act-word">{pillar3.word}</span>
             </div>
             <h2 className="purpose-act-headline">
-              {pillar3.titleLead}
-              <br />
-              <em className="gold-word">{pillar3.titleEm}</em>
+              <span className="p4" style={d(0.2)}>{pillar3.titleLead}</span>{' '}
+              <em className="gold-word p4" style={d(0.5)}>{pillar3.titleEm}</em>
             </h2>
-            <p className="purpose-act-copy">{pillar3.copy}</p>
-            <div className="purpose-act-anchor">{pillar3.anchor}</div>
+            <p className="purpose-act-copy p4" style={d(0.85)}>{pillar3.copy}</p>
+            <div className="purpose-act-anchor p4" style={d(1.25)}>{pillar3.anchor}</div>
           </motion.article>
 
           {/* BEAT 04 · THE HOUSE PROMISE */}
           <motion.div
-            className="purpose-act-frame is-promise"
+            className={`${act(3)} is-promise`}
             style={{
+              '--base': base(3),
               opacity: b4Op,
               y: b4Y,
               pointerEvents: activeBeat === 3 ? 'auto' : 'none',
             }}
           >
-            <div className="purpose-promise-star" aria-hidden="true">
+            <div className="purpose-promise-star p4" style={d(0)} aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 100 100">
                 <path
                   d={CUSPED_DIAMOND_D}
@@ -451,15 +558,16 @@ export default function PurposeSection({ onNext }) {
                 />
               </svg>
             </div>
-            <span className="eyebrow" style={{ marginBottom: 12 }}>The House Promise</span>
+            <span className="eyebrow p4" style={{ marginBottom: 12, ...d(0.25) }}>The House Promise</span>
             <h2 className="purpose-promise-headline">
-              The kitchen <em className="gold-word">keeps its promise.</em>
+              <span className="p4" style={d(0.5)}>The kitchen</span>{' '}
+              <em className="gold-word p4" style={d(0.9)}>keeps its promise.</em>
             </h2>
-            <p className="purpose-act-copy" style={{ marginTop: 18 }}>
+            <p className="purpose-act-copy p4" style={{ marginTop: 18, ...d(1.3) }}>
               Every flame tended, every pour balanced, every table held without hurry.
             </p>
             {onNext && (
-              <div className="purpose-promise-cta-wrap">
+              <div className="purpose-promise-cta-wrap p4" style={d(1.7)}>
                 <button
                   type="button"
                   className="stage-sun-next"
@@ -479,7 +587,7 @@ export default function PurposeSection({ onNext }) {
           className={`purpose-scroll-whisper ${activeBeat === 3 ? 'is-hidden' : ''}`}
           aria-hidden="true"
         >
-          <span>Scroll to cross Purpose → Mission → Vision</span>
+          <span className="purpose-whisper-text">Scroll to cross Purpose → Mission → Vision</span>
         </div>
       </div>
     </section>

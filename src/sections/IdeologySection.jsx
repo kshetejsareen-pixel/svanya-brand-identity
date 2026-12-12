@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { useBeatProgress } from '../components/useBeatProgress.js'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { landRipple } from '../components/useBeatProgress.js'
+import { useRewind, useSceneDone } from '../components/sceneMemory.js'
 import { CUSPED_DIAMOND_D, PatternFrieze } from '../components/PatternSystem.jsx'
 import { smoothstep } from '../components/cinemaGrade.js'
 import SceneAmbient from '../components/SceneAmbient.jsx'
@@ -9,6 +10,9 @@ const STATEMENT_WORDS =
   'Built from finished interiors outward\u00A0— turning architecture into identity so physical space and screen speak as one.'.split(
     ' ',
   )
+
+// The statement is said in three phrases; each takes a breath before the next.
+const phraseOf = (i) => (i < 5 ? 0 : i < 9 ? 1 : 2)
 
 const RING_COUNT = 12
 const RAY_COUNT = 28
@@ -210,9 +214,10 @@ function IdeologyOpticalCanvas({ scrollYProgress, pointerRef, reduce }) {
 function IdeologyWord({ word, index, total, scrollYProgress, reduce, setSlotRef, setGlyphRef }) {
   const denom = Math.max(1, total - 1)
   const t = index / denom
-  const enterStart = 0.14 + t * 0.24
-  const enterEnd = enterStart + 0.11
-  const settleAt = enterEnd + 0.09
+  const phrase = phraseOf(index)
+  const enterStart = 0.1 + t * 0.24 + phrase * 0.04
+  const enterEnd = enterStart + 0.1
+  const settleAt = Math.min(0.6, enterEnd + 0.08)
   const exitStart = 0.68 + t * 0.1
   const exitEnd = exitStart + 0.12
 
@@ -255,6 +260,7 @@ function IdeologyWord({ word, index, total, scrollYProgress, reduce, setSlotRef,
     <motion.span
       ref={setSlotRef}
       className="ideology-word"
+      data-phrase={phrase}
       style={reduce ? undefined : { opacity, y, scale, color }}
     >
       <span ref={setGlyphRef} className="ideology-word-glyph">
@@ -275,17 +281,41 @@ export default function IdeologySection() {
   const pointerRef = useRef({ x: 0, y: 0, nx: 0, ny: 0, active: false })
   const kickWaveRef = useRef(null)
 
-  const { scrollYProgress } = useScroll({
+  // Staged like the Opening: the entrance plays once on arrival (0 to 0.6), the lit statement holds,
+  // and only the exit (0.6 to 1) is tied to the scroll. One scroll is enough to move on.
+  const entry = useMotionValue(reduce ? 0.6 : 0)
+  const [isSet, setIsSet] = useState(false)
+  const arrived = useInView(trackRef, { margin: '0px 0px -62% 0px' })
+  const done = useSceneDone(trackRef)
+  const { scrollYProgress: leave } = useScroll({
     target: trackRef,
-    offset: ['start end', 'end start'],
+    offset: ['end 108%', 'end 36%'],
   })
+  const smoothProgress = useTransform([entry, leave], ([a, e]) => (reduce || done ? 0.6 : a + (1 - a) * e))
 
-  // The wave runs through every word once it starts (about three seconds), rests lit, then exits.
-  const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.6, 1], {
-    bounds: [0.16, 0.8],
-    perUnit: 5.4,
-    min: 1.6,
-    max: 3.6,
+  useEffect(() => {
+    if (reduce || done || !arrived || entry.get() >= 0.6) return undefined
+    const run = animate(entry, 0.6, {
+      delay: 0.2,
+      duration: 4.6 * (1 - entry.get() / 0.6),
+      ease: [0.3, 0, 0.3, 1],
+      onComplete: () => {
+        setIsSet(true)
+        landRipple()
+      },
+    })
+    return () => run.stop()
+  }, [arrived, done, entry, reduce])
+
+  // Played: it waits assembled for the way back. Only a return to the opening starts it over.
+  useEffect(() => {
+    if (!done) return
+    entry.set(0.6)
+    setIsSet(true)
+  }, [done, entry])
+  useRewind(() => {
+    entry.set(reduce ? 0.6 : 0)
+    setIsSet(false)
   })
 
   const outerRotate = useTransform(smoothProgress, [0, 1], [-12, 18])
@@ -293,7 +323,9 @@ export default function IdeologySection() {
   const innerRotate = useTransform(smoothProgress, [0, 1], [14, -16])
   const innerScale = useTransform(smoothProgress, [0, 0.5, 1], [1.03, 0.99, 1.02])
   const portalScale = useTransform(smoothProgress, [0.08, 0.48, 0.9], [0.92, 1.03, 0.95])
-  const portalOpacity = useTransform(smoothProgress, [0.06, 0.36, 0.64, 0.92], [0.25, 0.65, 0.65, 0.25])
+  // The rings build alone first, then the words.
+  const portalOpacity = useTransform(smoothProgress, [0, 0.14, 0.64, 0.92], [0, 0.65, 0.65, 0.25])
+  const ruleDraw = useTransform(smoothProgress, [0.5, 0.6, 0.66, 0.8], [0, 1, 1, 0])
   const dollyScale = useTransform(smoothProgress, [0, 0.5, 1], [0.9, 1.0, 1.12])
   const dollyTracking = useTransform(smoothProgress, [0, 0.5, 1], ['-0.024em', '-0.008em', '0.012em'])
   const rackFocus = useTransform(
@@ -477,7 +509,7 @@ export default function IdeologySection() {
   }
 
   return (
-    <section id="ideology" ref={trackRef} className="ideology-section">
+    <section id="ideology" ref={trackRef} className="ideology-section" data-set={isSet || undefined}>
       <div className="ideology-obsidian-bg" aria-hidden="true" />
       <PatternFrieze pattern="p01" className="ideology-frieze" />
 
@@ -575,6 +607,11 @@ export default function IdeologySection() {
               </Fragment>
             ))}
           </p>
+          <motion.span
+            className="ideology-rule"
+            style={reduce ? undefined : { scaleX: ruleDraw, opacity: ruleDraw }}
+            aria-hidden="true"
+          />
         </motion.div>
       </div>
     </section>

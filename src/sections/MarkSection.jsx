@@ -58,9 +58,7 @@ export default function MarkSection({ onNext }) {
   // Each chapter plays through once started: stops sit on the plateaus of ch1..ch3.
   const smoothProgress = useBeatProgress(scrollYProgress, [0, 0.5, 1], {
     bounds: [0.34, 0.7],
-    stepwise: true,
-    // one flick = one act, and the page is held on it until it has played (never reaches Scene 07 early)
-    lock: { ref: trackRef, holdAt: [0.1, 0.52, 0.9] },
+    follow: true,
   })
 
   useMotionValueEvent(smoothProgress, 'change', (v) => {

@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import { MEMORY, REWIND } from './sceneMemory.js'
 
 /**
  * The opening scene's grammar for a scene that is longer than one screen.
  *
  * Each `[data-act]` inside the scene is one "lead": it starts when it is on screen, and never before the
  * act ahead of it has had its moment (`data-act` holds that moment in seconds). The scene's clock starts
- * when `ready` says the stage is set, and an act that leaves the screen plays again when it returns.
+ * when `ready` says the stage is set. An act plays once per journey: on the way back up it is already
+ * there (see sceneMemory.js).
  * As an act reaches the header it bows out (`--bow`, 0 to 1), so only one thing holds the eye.
  */
 const MAX_WAIT = 3.4
@@ -38,10 +40,7 @@ export function useSceneActs(ref, ready = (sec) => sec.classList.contains('is-ar
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) onScreen.add(e.target)
-          else {
-            onScreen.delete(e.target)
-            e.target.classList.remove('is-on')
-          }
+          else onScreen.delete(e.target)
         })
         play()
       },
@@ -57,8 +56,29 @@ export function useSceneActs(ref, ready = (sec) => sec.classList.contains('is-ar
       if (live) {
         free = performance.now() / 1000 + 0.35
         play()
-      } else acts.forEach((el) => el.classList.remove('is-on'))
+      }
     }
+
+    // A finished scene: every act stands at the end of its entrance.
+    const finish = () => {
+      if (!sec.hasAttribute('data-done')) return
+      acts.forEach((el) => {
+        if (el.dataset.finished) return
+        el.dataset.finished = '1'
+        el.style.setProperty('--base', '-30s')
+        el.classList.add('is-on')
+      })
+    }
+    const rewind = () => {
+      live = false
+      acts.forEach((el) => {
+        delete el.dataset.finished
+        el.classList.remove('is-on')
+        el.style.removeProperty('--bow')
+      })
+    }
+    window.addEventListener(MEMORY, finish)
+    window.addEventListener(REWIND, rewind)
     const mo = new MutationObserver(check)
     mo.observe(sec, { attributes: true, attributeFilter: ['class'] })
     check()
@@ -86,8 +106,11 @@ export function useSceneActs(ref, ready = (sec) => sec.classList.contains('is-ar
       window.removeEventListener('scroll', onScroll)
       io.disconnect()
       mo.disconnect()
+      window.removeEventListener(MEMORY, finish)
+      window.removeEventListener(REWIND, rewind)
       sec.classList.remove('has-acts')
       acts.forEach((el) => {
+        delete el.dataset.finished
         el.classList.remove('is-on')
         el.style.removeProperty('--base')
         el.style.removeProperty('--bow')

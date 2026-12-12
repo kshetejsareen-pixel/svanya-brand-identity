@@ -1,6 +1,7 @@
 import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { LUX_EASE, REVEAL_VIEWPORT } from './MotionPrimitives.jsx'
+import { useKeptInView } from './sceneMemory.js'
 
 /**
  * Minimal flush-left section label + animated gold hairline underline
@@ -9,7 +10,7 @@ import { LUX_EASE, REVEAL_VIEWPORT } from './MotionPrimitives.jsx'
 export default function ChapterCrest({ label = '' }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const inView = useInView(ref, REVEAL_VIEWPORT)
+  const inView = useKeptInView(ref, REVEAL_VIEWPORT)
   const shown = reduce || inView
 
   return (

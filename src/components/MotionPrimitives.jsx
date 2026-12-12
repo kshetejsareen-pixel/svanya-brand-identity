@@ -10,6 +10,7 @@ import {
 } from 'framer-motion'
 import { CUSPED_DIAMOND_D, JaliGlareOverlay } from './PatternSystem.jsx'
 import { useBeatProgress } from './useBeatProgress.js'
+import { useKeptInView } from './sceneMemory.js'
 
 export const LUX_EASE = [0.22, 1, 0.36, 1]
 export const HERO_EASE = [0.32, 0.72, 0, 1]
@@ -49,7 +50,7 @@ export const Cue = forwardRef(function Cue(
 ) {
   const localRef = useRef(null)
   const reduce = useReducedMotion()
-  const inView = useInView(localRef, REVEAL_VIEWPORT)
+  const inView = useKeptInView(localRef, REVEAL_VIEWPORT)
   const shown = reduce || inView
   const Comp = motion[as] || motion.div
 
@@ -167,7 +168,7 @@ export function CurtainImage({
 }) {
   const frameRef = useRef(null)
   const reduce = useReducedMotion()
-  const inView = useInView(frameRef, REVEAL_VIEWPORT)
+  const inView = useKeptInView(frameRef, REVEAL_VIEWPORT)
   const shown = reduce || inView
 
   const { scrollYProgress } = useScroll({
@@ -226,7 +227,7 @@ export function CurtainImage({
 export function SplitLineReveal({ children, delay = 0, as = 'div', className = '', style = {}, ...rest }) {
   const wrapRef = useRef(null)
   const reduce = useReducedMotion()
-  const inView = useInView(wrapRef, REVEAL_VIEWPORT)
+  const inView = useKeptInView(wrapRef, REVEAL_VIEWPORT)
   const shown = reduce || inView
   const Comp = motion[as] || motion.div
 
@@ -267,7 +268,7 @@ export function SplitLineReveal({ children, delay = 0, as = 'div', className = '
 export function RevealCard({ children, className = '', style = {}, delay = 0, ...rest }) {
   const localRef = useRef(null)
   const reduce = useReducedMotion()
-  const inView = useInView(localRef, REVEAL_VIEWPORT)
+  const inView = useKeptInView(localRef, REVEAL_VIEWPORT)
   const shown = reduce || inView
 
   return (
@@ -296,7 +297,7 @@ export function RevealCard({ children, className = '', style = {}, delay = 0, ..
 export function GoldHairline({ delay: delayProp = 0, style = {}, ornament = false, flush = false }) {
   const ref = useRef(null)
   const reduce = useReducedMotion()
-  const inView = useInView(ref, REVEAL_VIEWPORT)
+  const inView = useKeptInView(ref, REVEAL_VIEWPORT)
   const shown = reduce || inView
   const delay = shown ? remainingDelay(ref.current, delayProp) : delayProp
 
