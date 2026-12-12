@@ -8,6 +8,7 @@ export const CHAPTERS = [
   { id: 'colour', label: 'Colour', full: 'Colour System' },
   { id: 'typography', label: 'Type', full: 'Typography' },
   { id: 'positioning', label: 'Positioning', full: 'First to the City · Market Position' },
+  { id: 'entry-points', label: 'Entry Points', full: 'Category Entry Points · How Guests Choose' },
   { id: 'brand-world', label: 'Brand World', full: 'The Living Brand World' },
   { id: 'close', label: 'Close', full: 'House Standard & Opening Night' },
 ];
@@ -45,19 +46,25 @@ export const STRATEGY_PILLARS = [
   },
 ];
 
-// The moments when someone asks where to eat. 01–03 are the site's hero questions; 04–10 come from the
-// brand bible's "Ten Category Entry Points".
+// Scene 10 · the ten moments when someone asks where to eat, grouped by occasion.
+export const CEP_GROUPS = [
+  { id: 'evenings', title: 'Evenings', who: 'Friends, family, colleagues and couples' },
+  { id: 'lunch', title: 'Lunch', who: 'Offices and hosts nearby' },
+  { id: 'celebrations', title: 'Celebrations', who: 'Birthdays and festivals' },
+  { id: 'guests', title: 'Guests in Town', who: 'Visitors and the hotel' },
+]
+
 export const CATEGORY_ENTRY_POINTS = [
-  { tag: 'Something New', title: '“Let’s try something new.”', line: 'Sushi, dimsum and bao, shared across the table.', use: 'Show one new dish in each post and name it plainly: prawn har gow, kumbhi bao, avocado maki.' },
-  { tag: 'Lunch', title: 'A client lunch near the office', line: 'Indian or something new, so everyone at the table can order.', use: 'Send nearby offices the menu early in the week.' },
-  { tag: 'Lunch', title: 'The monthly kitty party', line: 'Plates to share, and dessert to finish.', use: 'Show hosts a shared table of sushi, dimsum and dessert.' },
-  { tag: 'Dinner', title: 'Three generations, one table', line: 'Familiar dishes done properly, in a room that welcomes grandparents and children alike.', use: 'Shoot family tables for weekend posts and name the familiar dishes.' },
-  { tag: 'Occasion', title: 'A birthday without a banquet hall', line: 'Live tiramisu, cheesecake or tres leches to finish.', use: 'Show the tiramisu being prepared live.' },
-  { tag: 'Visitors', title: 'Guests from out of town', line: 'A name you are proud to suggest, at a hotel they already trust.', use: 'Keep the map listing and photos current.' },
-  { tag: 'Work', title: 'The team did well', line: 'Starters to share across the table, then dinner.', use: 'Show a full table in posts aimed at nearby offices.' },
-  { tag: 'Festival', title: 'Too many guests to cook for', line: 'Festive tables at Dasara and Sankranti, booked early.', use: 'Open Dasara and Sankranti bookings weeks ahead, then remind past guests.' },
-  { tag: 'Two', title: 'A quiet night out for two', line: 'A cocktail first, then dinner.', use: 'Show a table for two in weekend posts; clear any drink promotion against excise rules first.' },
-  { tag: 'Staying', title: 'Hotel guests and wedding families', line: 'A restaurant worth leaving the room for, a few steps away.', use: 'Brief the Lake Palace front desk to point hotel guests to Svanya.' },
+  { group: 'evenings', tag: 'Something New', title: '“Let’s try something new.”', line: 'Sushi, dimsum and bao, shared across the table.', use: 'Show one new dish in each post and name it plainly: prawn har gow, kumbhi bao, avocado maki.' },
+  { group: 'evenings', tag: 'Dinner', title: 'Three generations, one table', line: 'Familiar dishes done properly, in a room that welcomes grandparents and children alike.', use: 'Shoot family tables for weekend posts and name the familiar dishes.' },
+  { group: 'evenings', tag: 'Work', title: 'The team did well', line: 'Starters to share across the table, then dinner.', use: 'Show a full table in posts aimed at nearby offices.' },
+  { group: 'evenings', tag: 'Two', title: 'A quiet night out for two', line: 'A cocktail first, then dinner.', use: 'Show a table for two in weekend posts; clear any drink promotion against excise rules first.' },
+  { group: 'lunch', tag: 'Lunch', title: 'A client lunch near the office', line: 'Indian or something new, so everyone at the table can order.', use: 'Send nearby offices the menu early in the week.' },
+  { group: 'lunch', tag: 'Lunch', title: 'The monthly kitty party', line: 'Plates to share, and dessert to finish.', use: 'Show hosts a shared table of sushi, dimsum and dessert.' },
+  { group: 'celebrations', tag: 'Occasion', title: 'A birthday without a banquet hall', line: 'Live tiramisu, cheesecake or tres leches to finish.', use: 'Show the tiramisu being prepared live.' },
+  { group: 'celebrations', tag: 'Festival', title: 'Too many guests to cook for', line: 'Festive tables at Dasara and Sankranti, booked early.', use: 'Open Dasara and Sankranti bookings weeks ahead, then remind past guests.' },
+  { group: 'guests', tag: 'Visitors', title: 'Guests from out of town', line: 'A name you are proud to suggest, at a hotel they already trust.', use: 'Keep the map listing and photos current.' },
+  { group: 'guests', tag: 'Staying', title: 'Hotel guests and wedding families', line: 'A restaurant worth leaving the room for, a few steps away.', use: 'Brief the Lake Palace front desk to point hotel guests to Svanya.' },
 ];
 
 export const PERSONALITY_TRAITS = [

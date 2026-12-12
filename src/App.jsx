@@ -14,6 +14,7 @@ import IdeologySection from './sections/IdeologySection.jsx'
 import ContextSection from './sections/ContextSection.jsx'
 import PurposeSection from './sections/PurposeSection.jsx'
 import PositioningSection from './sections/PositioningSection.jsx'
+import EntryPointsSection from './sections/EntryPointsSection.jsx'
 import MarkSection from './sections/MarkSection.jsx'
 import ColourSection from './sections/ColourSection.jsx'
 import TypographySection from './sections/TypographySection.jsx'
@@ -101,7 +102,8 @@ const PageContent = memo(function PageContent({
         <MarkSection onNext={goColour} />
         <ColourSection onCopy={onToast} onNext={goTypography} />
         <TypographySection onNext={goPositioning} />
-        <PositioningSection onNext={goBrandWorld} />
+        <PositioningSection onNext={goEntryPoints} />
+        <EntryPointsSection />
         <BrandWorldSection onZoom={onZoom} />
         <CloseSection onTop={goOpening} onExploreWorld={goBrandWorld} />
       </main>
@@ -114,6 +116,7 @@ const goIdeology = () => scrollTo('ideology')
 const goContext = () => scrollTo('context')
 const goPurpose = () => scrollTo('purpose')
 const goPositioning = () => scrollTo('positioning')
+const goEntryPoints = () => scrollTo('entry-points')
 const goMark = () => scrollTo('mark')
 const goColour = () => scrollTo('colour')
 const goTypography = () => scrollTo('typography')
