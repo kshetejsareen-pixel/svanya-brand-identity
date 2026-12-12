@@ -5380,7 +5380,8 @@ html:has(.scene-wash:is(.is-typography, .is-positioning, .is-brand-world, .is-cl
 /* Scene 04 rests once on each act. Nothing moves the page: this is the browser's native snapping,
    and only these four points take part in it. */
 html { scroll-snap-type: y proximity; }
-.purpose-stop {
+.purpose-stop,
+.cxd-stop {
   position: absolute;
   left: 0;
   width: 1px;
@@ -9219,7 +9220,7 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
 /* ---------- Scene 04 · Design Thinking (Architectural Dissolve · Definitive) ---------- */
 .cxd-section {
   position: relative;
-  height: 300svh;
+  height: 240svh;
   padding: 0 !important;
   overflow: visible !important;
   border-top: 1px solid rgba(212, 175, 55, 0.24);
@@ -9401,6 +9402,33 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
   height: 100%;
   transform-origin: 0 50%;
   background: linear-gradient(90deg, var(--gold), var(--gold-pale));
+}
+
+/* Act I hold: the finished arc breathes */
+.cxd-open-arc-frame { animation: cxd-breathe 7s ease-in-out 7s infinite; }
+@keyframes cxd-breathe { 50% { opacity: 0.8; } }
+
+/* Act II: the headline leads, then each surface lands in turn: circle, its colour, its words */
+.cxd-cap.is-b2 h2,
+.cxd-swatch-col > * {
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 0.8s ease, translate 1s cubic-bezier(0.16, 1, 0.3, 1), scale 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cxd-swatch-col > .cxd-crop-ring { translate: none; scale: 0.84; }
+.cxd-crop-ring .cxd-extracted-bead {
+  scale: 0;
+  transition: scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-colours] .cxd-cap.is-b2 h2,
+[data-colours] .cxd-swatch-col > * { opacity: 1; translate: 0 0; }
+[data-colours] .cxd-cap.is-b2 h2 { transition-delay: 0.15s; }
+[data-colours] .cxd-swatch-col > .cxd-crop-ring { translate: none; scale: 1; transition-delay: calc(0.8s + var(--i) * 0.42s); }
+[data-colours] .cxd-swatch-col > :not(.cxd-crop-ring) { transition-delay: calc(1.05s + var(--i) * 0.42s); }
+[data-colours] .cxd-crop-ring .cxd-extracted-bead { scale: 1; transition-delay: calc(1.3s + var(--i) * 0.42s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cxd-open-arc-frame { animation: none; }
 }
 
 /* Bottom Editorial Act Caption Dock (centred cleanly above longer bottom gradient) */
@@ -9824,6 +9852,17 @@ html.hero-intro-hold .astrolabe-index-dock { opacity: 0; pointer-events: none; }
     font-size: 11px;
     padding: 4px 10px;
   }
+}
+
+/* Phones, Act II: the headline sits lower so all five surfaces fit clear of the scene title */
+@media (max-width: 600px) {
+  .cxd-sticky-stage .cxd-slide2-layer { padding: 108px var(--gutter) calc(var(--cxd-cap-top) - 20px); }
+  .cxd-sticky-stage .cxd-cap.is-b2 { margin-top: 64px; }
+}
+@media (max-width: 600px) and (max-height: 740px) {
+  .cxd-sticky-stage .cxd-swatch-row { row-gap: 8px; }
+  .cxd-sticky-stage .cxd-crop-ring { width: 44px; margin-bottom: 9px; }
+  .cxd-sticky-stage .cxd-swatch-note { font-size: 11px; line-height: 1.25; }
 }
 
 /* =========================================================

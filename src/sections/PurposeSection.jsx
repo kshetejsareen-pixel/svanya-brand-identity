@@ -15,6 +15,7 @@ import { GoldHairline } from '../components/MotionPrimitives.jsx'
 import { STRATEGY_PILLARS } from '../data/brandData.js'
 import { onStableResize, svhPx } from '../components/viewport.js'
 import { useKeptInView, useRewind, useSceneDone } from '../components/sceneMemory.js'
+import { useActStops } from '../components/useActStops.js'
 
 /**
  * The one partial arc on the site: two open brackets that frame the words and turn slowly.
@@ -141,6 +142,7 @@ const STOP_AT = [0, 0.3, 0.6, 0.9]
 
 export default function PurposeSection({ onNext }) {
   const trackRef = useRef(null)
+  useActStops(trackRef, '.purpose-stop')
   const reduce = useReducedMotion()
   const [activeBeat, setActiveBeat] = useState(0)
 

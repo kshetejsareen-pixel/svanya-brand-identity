@@ -19,7 +19,7 @@ const SCRIPT = {
     ['.purpose-crest-group', 2.5, 0, 12],
     ['.purpose-beat-nav', 2.8, 0, 10],
   ],
-  context: [['.cxd-hud-top', 0.2, 0, 12]],
+  context: [['.cxd-hud-top', 5.6, 0, 12]],
   mark: [
     ['.mark-hud-top', 0.2, 0, 12],
     ['.mark-plate-col', 0.55, 0, 0],

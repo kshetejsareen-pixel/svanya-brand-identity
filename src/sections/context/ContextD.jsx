@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from 'react'
 import {
   animate,
+  easeInOut,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -14,6 +15,7 @@ import ChapterCrest from '../../components/ChapterCrest.jsx'
 import { CUSPED_DIAMOND_D } from '../../components/PatternSystem.jsx'
 import { useFoilSync } from '../../components/foilSync.js'
 import { useKeptInView, useRewind } from '../../components/sceneMemory.js'
+import { useActStops } from '../../components/useActStops.js'
 
 const ALIGNED_SURFACE_SWATCHES = [
   {
@@ -246,9 +248,37 @@ function GrillToStarOverlay({
  *   Scroll 3 (0.50–0.76): Brass Grill Closeup (r-grill-closeup.jpg) -> Darken -> P01 Square -> Inner Star
  *   Scroll 4 (0.74–1.00): Full-bleed Private Dining (r-pdr.jpg) -> Wall slats, stone & soft light led to bold type on black
  */
+// One resting place per act (fractions of the pinned scroll): Curves, Colours, Grill to Star.
+const STOP_AT = [0, 0.45, 0.9]
+
+// Act III plays itself every time you arrive from above: photo, square, a breath, pattern, a breath,
+// star. Each entry is [progress reached, seconds taken to get there].
+const GRILL_BEATS = [[0.66, 1.4], [0.72, 2.4], [0.722, 1], [0.815, 2.2], [0.82, 0.8], [1, 3.2]]
+
+// The same run picked up from wherever it was left.
+function grillPath(from) {
+  const keys = []
+  const times = [0]
+  let prev = 0.48
+  let at = from
+  let total = 0
+  for (const [to, seconds] of GRILL_BEATS) {
+    if (to > at) {
+      total += seconds * Math.min(1, (to - at) / (to - prev))
+      keys.push(to)
+      times.push(total)
+      at = to
+    }
+    prev = to
+  }
+  if (!keys.length) return undefined
+  return { keys: keys.slice(0, -1), times: times.map((t) => t / total), duration: total }
+}
+
 export default function ContextD({ onNext }) {
   const reduce = useReducedMotion()
   const trackRef = useRef(null)
+  useActStops(trackRef, '.cxd-stop')
   const stageRef = useRef(null)
   const isStageInView = useKeptInView(stageRef, { amount: 0.25 })
   const foilSync = useFoilSync()
@@ -259,20 +289,18 @@ export default function ContextD({ onNext }) {
   })
 
   // Each beat plays through once started: curves, swatches, grill step 1, grill step 2, star.
-  // Stops sit on the plateaus of the curves below.
-  // Stop 0.18 is Act I (the curves) fully drawn; it gets a beat of its own so it can be seen.
-  const smoothP = useBeatProgress(scrollYProgress, [0, 0.18, 0.48, 0.72, 0.81, 1], {
-    bounds: [0.1, 0.27, 0.6, 0.74, 0.88],
+  // Stops sit on the plateaus of the curves below, one per act.
+  const smoothP = useBeatProgress(scrollYProgress, [0, 0.48, 1], {
+    bounds: [0.22, 0.68],
     perUnit: 4.6,
     min: 2.1,
     max: 3.4,
     follow: true,
-    // Act I draws itself over ~6s. If the opening already played on its own, only the remainder is left.
-    legTime: (idx, dir) => (idx === 1 && dir > 0 ? Math.max(1.4, 6 * (1 - s1Phase.get())) : undefined),
+    legPath: (idx, dir, from) => (idx === 2 && dir > 0 ? grillPath(from) : undefined),
   })
 
-  // Scroll 1 (0.00–0.26): Direction 1 — Bright Room Entry -> Curve Trace -> Iris Close-In -> Open Arc
-  // Hybrid automatic (0.65s hold then 2.35s reveal) + bidirectional scroll-linked progression
+  // Act I, on its own clock: gold curves draw alone on black -> the room wakes beneath them ->
+  // the iris closes -> the open arc paints -> headline -> sub-line. Scrolling on hurries it along.
   const s1Phase = useMotionValue(0)
   const s1AutoCtrlRef = useRef(null)
   const s1ScrollTakenRef = useRef(false)
@@ -284,9 +312,9 @@ export default function ContextD({ onNext }) {
     }
     if (!isStageInView || s1ScrollTakenRef.current) return undefined
     s1AutoCtrlRef.current = animate(s1Phase, 1, {
-      delay: 1,
-      duration: 5.4,
-      ease: [0.33, 0, 0.12, 1],
+      delay: 0.15,
+      duration: 6.6,
+      ease: 'linear',
     })
     return () => s1AutoCtrlRef.current?.stop()
   }, [isStageInView, reduce, s1Phase])
@@ -295,6 +323,12 @@ export default function ContextD({ onNext }) {
     s1AutoCtrlRef.current?.stop()
     s1ScrollTakenRef.current = false
     s1Phase.set(reduce ? 1 : 0)
+    delete stageRef.current?.dataset.colours
+  })
+
+  // Act II enters one swatch at a time (CSS), once; after that it stays finished.
+  useMotionValueEvent(smoothP, 'change', (v) => {
+    if (v >= 0.3 && stageRef.current) stageRef.current.dataset.colours = 'in'
   })
 
   useMotionValueEvent(smoothP, 'change', (v) => {
@@ -316,18 +350,20 @@ export default function ContextD({ onNext }) {
   const s1ImgOp = useTransform(smoothP, [0, 0.27, 0.36], [1, 1, 0])
   const s1ExitOp = useTransform(smoothP, [0, 0.26, 0.34], [1, 1, 0])
   const s1TxtY = useTransform(smoothP, [0, 0.26, 0.34], [0, 0, -14])
-  const s1RoomScale = useTransform(s1Phase, [0, 0.85, 1], [1.06, 1, 1])
-  const s1IrisOp = useTransform(s1Phase, [0.16, 0.72, 1], [0, 0.94, 0.96])
-  const s1CurveLen = useTransform(s1Phase, [0.1, 0.54], [0, 1])
-  const s1CurveOp = useTransform(s1Phase, [0.08, 0.26, 0.62, 0.9], [0, 0.78, 0.62, 0.14])
-  const s1GuideLen = useTransform(s1Phase, [0.26, 0.68], [0, 1])
-  const s1GuideOp = useTransform(s1Phase, [0.24, 0.44, 1], [0, 1, 1])
-  const arcSweepDeg = useTransform(s1Phase, [0.45, 0.96], ['-14deg', '360deg'])
-  const s1HeadInOp = useTransform(s1Phase, [0.36, 0.78], [0, 1])
-  const s1HeadInY = useTransform(s1Phase, [0.36, 0.78], [16, 0])
+  const inOut = { ease: easeInOut }
+  const s1RoomOp = useTransform(s1Phase, [0.2, 0.42], [0, 1], inOut)
+  const s1RoomScale = useTransform(s1Phase, [0.2, 0.85, 1], [1.06, 1, 1])
+  const s1IrisOp = useTransform(s1Phase, [0.46, 0.68, 1], [0, 0.94, 0.96], inOut)
+  const s1CurveLen = useTransform(s1Phase, [0.02, 0.26], [0, 1], inOut)
+  const s1CurveOp = useTransform(s1Phase, [0.01, 0.08, 0.6, 0.86], [0, 0.9, 0.62, 0.14])
+  const s1GuideLen = useTransform(s1Phase, [0.46, 0.72], [0, 1], inOut)
+  const s1GuideOp = useTransform(s1Phase, [0.45, 0.6, 1], [0, 1, 1])
+  const arcSweepDeg = useTransform(s1Phase, [0.5, 0.82], ['-14deg', '360deg'], inOut)
+  const s1HeadInOp = useTransform(s1Phase, [0.7, 0.85], [0, 1], inOut)
+  const s1HeadInY = useTransform(s1Phase, [0.7, 0.85], [16, 0], inOut)
   const s1HeadOp = useTransform([s1HeadInOp, s1ExitOp], ([enter, exit]) => enter * exit)
   const s1LeadY = useTransform([s1HeadInY, s1TxtY], ([rise, lift]) => rise + lift)
-  const s1SubInOp = useTransform(s1Phase, [0.44, 0.84], [0, 1])
+  const s1SubInOp = useTransform(s1Phase, [0.82, 0.96], [0, 1], inOut)
   const s1SubOp = useTransform([s1SubInOp, s1ExitOp], ([enter, exit]) => enter * exit)
   const arcScale = useTransform(smoothP, [0, 0.18, 0.34], [0.97, 1.02, 1.06])
   const arcRotate = useTransform(smoothP, [0, 0.33], [-4, 6])
@@ -353,8 +389,8 @@ export default function ContextD({ onNext }) {
   const step2Op = useTransform(smoothP, [0.72, 0.75, 0.84, 0.87], [0.42, 1, 1, 0.42])
   const step3Op = useTransform(smoothP, [0.84, 0.87, 1], [0.42, 1, 1])
 
-  const b3NextOp = useTransform(smoothP, [0.86, 0.93, 1], [0, 1, 1])
-  const b3NextY = useTransform(smoothP, [0.86, 0.93, 1], [12, 0, 0])
+  const b3NextOp = useTransform(smoothP, [0.96, 1], [0, 1])
+  const b3NextY = useTransform(smoothP, [0.96, 1], [12, 0])
 
   // Bottom captions for Scrolls 2 & 3
   const act2Op = useTransform(smoothP, [0.31, 0.38, 0.58, 0.64], [0, 1, 1, 0])
@@ -376,6 +412,9 @@ export default function ContextD({ onNext }) {
       ref={trackRef}
       className={`chapter-section cxd-section ${reduce ? 'is-reduced' : ''}`}
     >
+      {!reduce && STOP_AT.map((f) => (
+        <i key={f} className="cxd-stop" style={{ top: `calc((100% - 100svh) * ${f})` }} aria-hidden="true" />
+      ))}
       <div ref={stageRef} className="cxd-sticky-stage">
         {/* SCROLL 1 BACKDROP: Bright r-sculpt.jpg pulling back gently -> Iris Close-In */}
         <motion.div
@@ -390,7 +429,7 @@ export default function ContextD({ onNext }) {
             style={
               reduce
                 ? { objectPosition: '50% 50%' }
-                : { objectPosition: '50% 50%', scale: s1RoomScale }
+                : { objectPosition: '50% 50%', scale: s1RoomScale, opacity: s1RoomOp }
             }
           />
           <motion.div
@@ -568,8 +607,8 @@ export default function ContextD({ onNext }) {
           style={reduce ? { opacity: 0, visibility: 'hidden' } : { opacity: slide2Op, visibility: slide2Vis, y: slide2Y }}
         >
           <div className="cxd-swatch-row">
-            {ALIGNED_SURFACE_SWATCHES.map((sw) => (
-              <div key={sw.id} className="cxd-swatch-col">
+            {ALIGNED_SURFACE_SWATCHES.map((sw, i) => (
+              <div key={sw.id} className="cxd-swatch-col" style={{ '--i': i }}>
                 <div className="cxd-crop-ring">
                   <img loading="lazy" decoding="async" src={sw.img} alt={sw.source} style={{ objectPosition: sw.cropPos }} />
                   <span
@@ -616,7 +655,7 @@ export default function ContextD({ onNext }) {
                   Soft contours, sweeping brass, and rounded forms kept every composition open, never boxed.
                 </motion.p>
               </div>
-              <motion.div className="cxd-cap" style={{ opacity: act2Op }}>
+              <motion.div className="cxd-cap is-b2" style={{ opacity: act2Op }}>
                 <h2 className="display-h1">Lifted straight from the room’s surfaces and light.</h2>
               </motion.div>
               <motion.div className="cxd-cap is-b3" style={{ opacity: act3Op }}>

@@ -43,13 +43,15 @@ export function landRipple() {
 }
 
 export function useBeatProgress(source, stops, options = {}) {
-  const { bounds, perUnit = 3.4, min = 1, max = 2.6, hysteresis = 0.012, impact = true, follow = false, legTime = null } = options
+  const { bounds, perUnit = 3.4, min = 1, max = 2.6, hysteresis = 0.012, impact = true, follow = false, legTime = null, legPath = null } = options
   const reduce = useReducedMotion()
   const out = useMotionValue(stops[0])
   const stopsRef = useRef(stops)
   const boundsRef = useRef(bounds)
   const legRef = useRef(legTime)
   legRef.current = legTime
+  const pathRef = useRef(legPath)
+  pathRef.current = legPath
   stopsRef.current = stops
   boundsRef.current = bounds
 
@@ -86,12 +88,17 @@ export function useBeatProgress(source, stops, options = {}) {
       // legTime(destinationIndex, direction) -> seconds lets one leg run longer or shorter than the rest
       const custom = legRef.current ? legRef.current(idx, dir) : undefined
       const dur = seconds ?? custom ?? BEAT_PACE * Math.min(max, Math.max(carry ? min * 0.7 : min, dist * perUnit))
-      ctrl = animate(out, to, {
-        duration: dur,
-        ease: carry ? EASE_CARRY : EASE_SETTLE,
+      // legPath(destinationIndex, direction, from) -> { keys, times, duration } choreographs a leg with its
+      // own holds; keys are the progress values passed through on the way. It is never hurried as a
+      // revisit: having brushed past an act is not the same as having watched it.
+      const path = pathRef.current ? pathRef.current(idx, dir, from) : undefined
+      ctrl = animate(out, path ? [from, ...path.keys, to] : to, {
+        duration: path ? path.duration : dur,
+        times: path?.times,
+        ease: path ? 'easeInOut' : carry ? EASE_CARRY : EASE_SETTLE,
         onComplete: () => {
           ctrl = null
-          if (impact && !seconds) landRipple()
+          if (impact && (path || !seconds)) landRipple()
           const next = pending
           pending = null
           if (next !== null && next !== heading) run(next, false)
