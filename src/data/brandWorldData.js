@@ -262,7 +262,7 @@ export const BRAND_WORLD_ITEMS = [
     tag: 'Dining Room · Leadership',
     title: 'Floor Manager — Band Collar Jacket',
     finish: 'Tailored Black Jacket · Matte Trim',
-    note: 'Structured dining-room jacket tailored for steady pacing across eighty-four seats.',
+    note: 'Structured dining-room jacket tailored for steady pacing.',
     layout: 'pair',
     src: './img/u-foh02.webp',
     womenSrc: './img/u-w-foh02.webp',

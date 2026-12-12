@@ -41,7 +41,11 @@ function blocksOf(section, vh, room) {
       if (!child.offsetHeight) continue
       const { position } = getComputedStyle(child)
       if (position === 'absolute' || position === 'fixed') continue
-      if (child.offsetHeight > vh * 0.75 && child.children.length && depth < 6) walk(child, depth + 1)
+      // `data-page` is laid out as one screen: it gets one stop, with its own top on the screen top
+      if (child.hasAttribute('data-page')) {
+        const top = offsetOf(child) - base
+        found.push([top, top + Math.min(child.offsetHeight, room)])
+      } else if (child.offsetHeight > vh * 0.75 && child.children.length && depth < 6) walk(child, depth + 1)
       else {
         const top = offsetOf(child) - base
         found.push([top, top + child.offsetHeight])
@@ -80,6 +84,7 @@ function pageStops(section) {
   const head = document.querySelector('header')?.offsetHeight || 72
   const room = vh - head - FOOT_PX
   const blocks = blocksOf(section, vh, room)
+  const screens = [...section.querySelectorAll('[data-page]')].map((el) => offsetOf(el) - offsetOf(section) - head)
   const stops = [0]
   let last = 0
   while (last < end - 1) {
@@ -88,6 +93,9 @@ function pageStops(section) {
     let next = unseen[0] - head
     if (next <= last + vh * 0.25) next = last + room // one block taller than the screen
     if (next > end - vh * 0.1) next = end
+    // never stop just short of a one-screen page, or step over it: land on it
+    const screen = screens.find((y) => y > last + 8 && y <= next + vh * 0.25)
+    if (screen !== undefined) next = screen
     stops.push(Math.round(next))
     last = next
   }

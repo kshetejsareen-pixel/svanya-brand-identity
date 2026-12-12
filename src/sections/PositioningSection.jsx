@@ -1,328 +1,186 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
-import DockedMark from '../components/DockedMark.jsx'
 import { CornerJaliAura } from '../components/PatternSystem.jsx'
-import {
-  Cue,
-  CurtainImage,
-  FilmChapterEnvelope,
-  GoldHairline,
-  RevealCard,
-  SplitLineReveal,
-  LUX_EASE,
-} from '../components/MotionPrimitives.jsx'
-import { HERO_QUESTIONS, PERSONALITY_TRAITS } from '../data/brandData.js'
+import { FilmChapterEnvelope, LUX_EASE } from '../components/MotionPrimitives.jsx'
+import PaintArc from '../components/PaintArc.jsx'
+import { useRewind } from '../components/sceneMemory.js'
+import { useReadingOrder } from '../components/useReadingOrder.js'
+import { CATEGORY_ENTRY_POINTS, PERSONALITY_TRAITS } from '../data/brandData.js'
 
-const ROOM_LEDGER = [
-  {
-    num: '01',
-    label: 'The Kitchen',
-    badge: 'First in the City',
-    value: 'Unseen Modern Indian Plates',
-    note: 'Dishes the city travelled for, cooked fresh at home',
-    tone: 'forest',
-  },
-  {
-    num: '02',
-    label: 'The Bar',
-    badge: 'City’s First',
-    value: 'First Craft Cocktail Bar',
-    note: 'Botanical infusions, clear ice, and cut crystal under emerald light',
-    tone: 'burgundy',
-  },
-  {
-    num: '03',
-    label: 'The Theatre',
-    value: 'Open-Fire Hearth',
-    note: 'Tandoors, charcoal smoke, and live finishing in plain sight',
-    tone: 'umber',
-  },
-  {
-    num: '04',
-    label: 'The Room',
-    value: 'Eighty-Four Seats · Est. 2026',
-    note: 'Intimate dining-room pacing backed by twenty years of SVN trust',
-    tone: 'umber',
-  },
-]
-
-const KITCHEN_CUES = [
-  { k: 'Twenty-Four Hour Black Dal', v: 'Slow-simmered overnight over mellowed coal' },
-  { k: 'Open-Fire Tandoor', v: 'Smoke, hand-rolled breads, and tableside finish' },
-  { k: 'Made for Tonight', v: 'Built for weeknight dinners and milestone celebrations' },
+// Scene 09 names only what is on the final food and beverage menus.
+const TABLE_CUES = [
+  { k: 'Sushi', v: 'Avocado maki, spicy chicken mayo, dynamite prawn. No raw fish.' },
+  { k: 'Dimsum and Bao', v: 'Prawn har gow, chicken chili oil, kumbhi bao.' },
+  { k: 'Thai and Burmese', v: 'Green and red curry, pad thai, khao suey.' },
+  { k: 'Global', v: 'Chicken souvlaki, falafel and hummus, fish and chips.' },
 ]
 
 const BAR_CUES = [
-  { k: 'Daily Infusions', v: 'Botanical cordials steeped fresh behind the bar' },
-  { k: 'Cut Crystal & Clear Ice', v: 'Proper dilution, smoke, and citrus oil at the table' },
-  { k: 'Evening Ritual', v: 'Burgundy bar covers and brass tray service' },
+  { k: 'Guntur Chili Picante', v: 'Tequila, Guntur chili, agave and coriander.' },
+  { k: 'Gongura Berry Fizz', v: 'Gongura-infused gin, berry syrup and ginger ale.' },
+  { k: 'Curry Leaf and Mango Sour', v: 'Curry leaf whiskey and fresh mango.' },
+  { k: 'Without Alcohol', v: 'Seven zero-proof drinks too.' },
 ]
 
-// Scene 09 script (seconds after arrival), one lead at a time:
-//   0.10 crest -> 0.30 headline (lead) -> 0.95 lead copy
-//   1.20 ledger rule -> 1.45 / 1.85 / 2.25 / 2.65 the four room facts, each closed by its own hairline
-// Below the fold each act arrives as it is reached: heading first, then its panels in turn.
-const T = { crest: 0.1, head: 0.3, lead: 0.95, rule: 1.2, row0: 1.45, rowStep: 0.4 }
+// The entrance is one element at a time from the top: each `data-beat` below, in reading order.
 
 export default function PositioningSection({ onNext }) {
-  const [selectedQ, setSelectedQ] = useState('A')
-  const [userLocked, setUserLocked] = useState(false)
   const [activeTrait, setActiveTrait] = useState(0)
-  const arenaRef = useRef(null)
-  const inView = useInView(arenaRef, { amount: 0.18 })
+  const sectionRef = useRef(null)
+  useReadingOrder(sectionRef)
   const reduce = useReducedMotion()
-  const isCycling = inView && !reduce && !userLocked
-  const currentQ = HERO_QUESTIONS.find((q) => q.id === selectedQ) || HERO_QUESTIONS[0]
   const trait = PERSONALITY_TRAITS[activeTrait] || PERSONALITY_TRAITS[0]
 
+  // The logo under the entry points paints itself when its turn comes.
+  const markRef = useRef(null)
+  const [markOn, setMarkOn] = useState(false)
+  useRewind(() => setMarkOn(false))
   useEffect(() => {
-    if (!isCycling) return undefined
-    const timer = window.setInterval(() => {
-      setSelectedQ((prev) => {
-        const idx = HERO_QUESTIONS.findIndex((q) => q.id === prev)
-        const nextIdx = idx >= 0 ? (idx + 1) % HERO_QUESTIONS.length : 0
-        return HERO_QUESTIONS[nextIdx].id
-      })
-    }, 4600)
-    return () => window.clearInterval(timer)
-  }, [isCycling])
+    const el = markRef.current
+    const play = () => setMarkOn(true)
+    el?.addEventListener('beat', play)
+    return () => el?.removeEventListener('beat', play)
+  }, [])
+
+  // Each part of the scene has its own ground colour: tell the page which part holds the screen.
+  useEffect(() => {
+    const parts = Array.from(sectionRef.current?.querySelectorAll('[data-part]') ?? [])
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const middle = window.innerHeight / 2
+      // the last part to have crossed the middle of the screen, so gaps between parts never stick
+      const here = [...parts].reverse().find((el) => el.getBoundingClientRect().top <= middle) ?? parts[0]
+      if (here) document.documentElement.dataset.posPart = here.dataset.part
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(read)
+    }
+    read()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      delete document.documentElement.dataset.posPart
+    }
+  }, [])
 
   return (
-    <section id="positioning" className="chapter-section positioning-dedicated-section">
+    <section ref={sectionRef} id="positioning" className="chapter-section positioning-dedicated-section">
       <div className="positioning-umber-bg" aria-hidden="true" />
       <CornerJaliAura pattern="p01" corner="tr" />
       <FilmChapterEnvelope className="chapter-inner">
-        <div className="section-header-grid">
-          <div>
-            <Cue delay={T.crest} y={14}>
-              <ChapterCrest label="First to the City · Market Position" />
-            </Cue>
-            <SplitLineReveal as="h2" className="display-h1" style={{ fontSize: 'clamp(40px, 5vw, 72px)' }} delay={T.head}>
-              What Vizianagaram has <em className="gold-word">never tasted or poured.</em>
-            </SplitLineReveal>
+        {/* Act I — what is new: the headline, then the two City Firsts */}
+        <div className="pos-lede" data-part="market">
+          <div data-beat>
+            <ChapterCrest label="First to the City · Market Position" />
           </div>
-          <Cue delay={T.lead} y={16}>
-            <p className="lead-copy" style={{ marginTop: 0 }}>
-              Introducing modern Indian plates and craft cocktails to the city for the first time — in an eighty-four-seat room anchored by twenty years of SVN trust.
-            </p>
-          </Cue>
-        </div>
+          <h2 className="display-h1 pos-lede-title" data-beat data-step="600">
+            Sushi, dimsum and Thai, <em className="gold-word">new to Vizianagaram.</em>
+          </h2>
+          <p className="lead-copy pos-lede-line" data-beat data-step="600">
+            Anchored by twenty years of SVN trust.
+          </p>
 
-        {/* Act I — Unboxed Room Ledger + Smoked Brass Dock */}
-        <div className="pos-top-runway">
-          <div className="pos-dock-col">
-            <div id="positioning-stage-dock" className="mark-dock" style={{ width: 236, height: 236 }}>
-              <div className="mark-dock-vitrine" />
-              <DockedMark id="positioning-docked-mark" mode="full" caption="First in the City" />
-            </div>
-          </div>
-
-          <div className="pos-room-ledger">
-            <GoldHairline flush delay={T.rule} />
-            {ROOM_LEDGER.map((item, idx) => (
-              <Fragment key={item.num}>
-                <RevealCard
-                  delay={T.row0 + idx * T.rowStep}
-                  className={`pos-room-row is-tone-${item.tone}`}
-                >
-                  <span className="pos-room-num">{item.num}</span>
-                  <div className="pos-room-main">
-                    <div className="pos-room-row-head">
-                      <span className="pos-room-label">{item.label}</span>
-                      {item.badge && <span className="pos-room-badge">{item.badge}</span>}
-                    </div>
-                    <div className="pos-room-row-body">
-                      <strong className="pos-room-value">{item.value}</strong>
-                      <p className="pos-room-note">{item.note}</p>
-                    </div>
-                  </div>
-                </RevealCard>
-                <GoldHairline flush delay={T.row0 + idx * T.rowStep + 0.3} />
-              </Fragment>
-            ))}
-          </div>
-        </div>
-
-        {/* Act II — Centerpiece Photography Spreads */}
-        <div className="pos-vanguard-stage">
-          <GoldHairline flush delay={0.08} style={{ marginBottom: 34 }} />
-          <div className="pos-vanguard-head">
-            <div>
-              <Cue delay={0.1} y={12}>
-                <span className="eyebrow" style={{ marginBottom: 0 }}>
-                  Vizianagaram’s First Modern Kitchen &amp; Craft Bar
-                </span>
-              </Cue>
-              <SplitLineReveal as="h3" className="pos-vanguard-title" delay={0.25}>
-                Two <em className="gold-word">City Firsts</em>
-              </SplitLineReveal>
-            </div>
-            <Cue delay={0.7} y={12}>
-              <p className="pos-vanguard-lead">
-                Two standards under one roof — built for everyday dinner and proper evening drinks.
-              </p>
-            </Cue>
-          </div>
-
-          {/* The two City Firsts, set as a typographic diptych */}
           <div className="pos-diptych">
-            <Cue delay={0.2} y={24} duration={1.1} className="pos-first is-forest" as="article">
-              <span className="pos-first-num" aria-hidden="true">01</span>
-              <span className="eyebrow pos-first-eyebrow">City First · 01 · The Kitchen</span>
-              <h4 className="pos-first-title">
-                Flavours Vizianagaram has <em className="gold-word">never tasted locally.</em>
+            <article className="pos-first is-forest" data-beat="fade" data-step="200">
+              <h4 className="pos-first-title" data-beat>
+                New on the table
               </h4>
-              <p className="pos-first-lead">
-                Dishes the city once travelled for — slow-simmered dals, open-fire breads, and modern Indian plates finished fresh at your table.
-              </p>
               <ul className="pos-first-cues">
-                {KITCHEN_CUES.map((c) => (
-                  <li key={c.k} className="pos-first-cue">
+                {TABLE_CUES.map((c) => (
+                  <li key={c.k} className="pos-first-cue" data-beat data-step="240">
                     <span className="pos-first-cue-k">{c.k}</span>
                     <span className="pos-first-cue-v">{c.v}</span>
                   </li>
                 ))}
               </ul>
-            </Cue>
+            </article>
 
-            <Cue delay={0.75} y={24} duration={1.1} className="pos-first is-burgundy" as="article">
-              <span className="pos-first-num" aria-hidden="true">02</span>
-              <span className="eyebrow pos-first-eyebrow">City First · 02 · The Cocktail Bar</span>
-              <h4 className="pos-first-title">
-                High-end craft cocktails, <em className="gold-word">poured for the first time.</em>
+            <article className="pos-first is-burgundy" data-beat="fade" data-step="200">
+              <h4 className="pos-first-title" data-beat>
+                Cocktails with <em className="gold-word">Andhra flavours.</em>
               </h4>
-              <p className="pos-first-lead">
-                House-steeped botanical cordials, clear hand-cut ice, and cut crystal glassware served under warm emerald bar light.
-              </p>
               <ul className="pos-first-cues">
                 {BAR_CUES.map((c) => (
-                  <li key={c.k} className="pos-first-cue">
+                  <li key={c.k} className="pos-first-cue" data-beat data-step="240">
                     <span className="pos-first-cue-k">{c.k}</span>
                     <span className="pos-first-cue-v">{c.v}</span>
                   </li>
                 ))}
               </ul>
-            </Cue>
+            </article>
           </div>
 
-          {/* The Room: one wide cinematic band, caption set over the image */}
-          <article className="pos-panorama-spread">
-            <div className="pos-panorama-media">
-              <CurtainImage
-                src="./world/space-kitchen.webp"
-                alt="Svanya eighty-four seat dining room, brass fretwork pass, and emerald bar"
-                className="pos-panorama-frame"
-                ratio="16 / 9"
-                focus="50% 48%"
-              />
-              <div className="pos-panorama-vignette" aria-hidden="true" />
-              <Cue delay={0.7} y={20} duration={1.1} className="pos-panorama-caption">
-                <h4 className="pos-panorama-title">Eighty-four seats. Open flame in sight.</h4>
-                <p className="pos-panorama-copy">
-                  Close enough to watch rotis blister and feel the hearth’s warmth — calm enough that conversation never competes with the room.
-                </p>
-              </Cue>
-            </div>
-          </article>
+          <p className="pos-lede-close" data-beat>
+            And what you already love: tandoor, biryani and Andhra curries.
+          </p>
         </div>
 
-        {/* Act III — Open Editorial Split: Three Hero Questions */}
-        <Cue ref={arenaRef} delay={0.14} y={20} className="pos-arena-open">
-          <div>
-            <div className="pos-q-head-row">
-              <span className="eyebrow" style={{ marginBottom: 0 }}>
-                Three Hero Questions
-              </span>
-              {userLocked && !reduce ? (
-                <button
-                  type="button"
-                  className="pos-resume-btn"
-                  onClick={() => setUserLocked(false)}
-                >
-                  Resume Cycle
-                </button>
-              ) : isCycling ? (
-                <span className="pos-cycle-cue">
-                  <i className="pos-cycle-dot" aria-hidden="true" />
-                  Auto-cycling
-                </span>
-              ) : null}
+        {/* Act II — Category Entry Points, a page of its own */}
+        <div className="cep-page" data-part="entry" data-page>
+          <div className="cep-head">
+            <div data-beat>
+              <span className="eyebrow">Category Entry Points</span>
             </div>
-            <h3 className="pos-sub-title">Three questions the city asks first</h3>
-            <div className="pos-q-list" role="tablist" aria-label="Three Hero Questions">
-              {HERO_QUESTIONS.map((q) => {
-                const active = selectedQ === q.id
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`pos-q-line ${active ? 'on' : ''}`}
-                    onClick={() => {
-                      setSelectedQ(q.id)
-                      setUserLocked(true)
-                    }}
-                  >
-                    {active && <motion.span layoutId="pos-q-bar" className="pos-q-active-bar" />}
-                    <span className="pos-q-tag">{q.tag}</span>
-                    <strong>{q.question}</strong>
-                    {active && isCycling && (
-                      <motion.span
-                        key={`pos-prog-${q.id}-${selectedQ}`}
-                        className="pos-q-progress"
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 4.6, ease: 'linear' }}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                )
-              })}
+            <h3 className="cep-title" data-beat>Ten moments to own.</h3>
+            <p className="cep-lead" data-beat>
+              The moments when someone asks “where shall we eat?”. Svanya should come to mind in all ten. Every campaign, post and offer starts from one of them.
+            </p>
+          </div>
+          <div className="cep-cols" data-beat aria-hidden="true">
+            <span>For marketing</span>
+          </div>
+          <ol className="cep-grid">
+            {CATEGORY_ENTRY_POINTS.map((c, i) => (
+              <li key={c.title} className="cep-item" data-beat data-step="340">
+                <span className="cep-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="cep-tag">{c.tag}</span>
+                <h4 className="cep-moment">{c.title}</h4>
+                <p className="cep-line">{c.line}</p>
+                <p className="cep-use">
+                  <span>For marketing</span>
+                  {c.use}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="cep-mark" ref={markRef} data-beat="fade">
+            <div className="cep-mark-art">
+              {(reduce || markOn) && (
+                <>
+                  <PaintArc delay={0.05} />
+                  <div className="pa-inner-fit cep-mark-word">
+                    <div className="mask-el m-wname lus-surface lus-surface-crisp" />
+                  </div>
+                  <div className="pa-inner-fit cep-mark-word">
+                    <div className="mask-el m-desc lus-surface lus-surface-crisp" />
+                  </div>
+                </>
+              )}
             </div>
           </div>
+        </div>
 
-          <div className="pos-open-spotlight" role="tabpanel">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentQ.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.38, ease: LUX_EASE }}
-              >
-                <span className="eyebrow" style={{ marginBottom: 16 }}>{currentQ.tag}</span>
-                <div className="pos-big-quote">{currentQ.question}</div>
-                <p className="pos-quote-note">{currentQ.note}</p>
-                <p className="pos-quote-detail">{currentQ.detail}</p>
-                <div className="pos-proof-row">
-                  {currentQ.proofs.map((p) => (
-                    <span key={p} className="pos-proof-item">{p}</span>
-                  ))}
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </Cue>
-
-        {/* Act IV — Interactive Dialogue Studio */}
-        <div className="voice-section-block">
+        {/* Act III — Interactive Dialogue Studio */}
+        <div className="voice-section-block" data-part="voice">
           <div className="voice-section-head">
-            <Cue delay={0.1} y={12}>
+            <div data-beat>
               <span className="eyebrow" style={{ marginBottom: 12 }}>
                 Table Dialogue · Personality &amp; Voice
               </span>
-            </Cue>
-            <SplitLineReveal as="h3" className="voice-section-title" delay={0.25}>
+            </div>
+            <h3 className="voice-section-title" data-beat>
               Simple words. Real warmth. Zero clutter.
-            </SplitLineReveal>
-            <Cue delay={0.7} y={12}>
+            </h3>
+            <div data-beat>
               <p className="voice-section-lead">
                 Select a voice quality to hear how Svanya speaks at the doorway, at the pass, and in print.
               </p>
-            </Cue>
+            </div>
           </div>
 
           <div className="voice-studio">
@@ -335,6 +193,8 @@ export default function PositioningSection({ onNext }) {
                     key={t.id || t.title}
                     type="button"
                     role="tab"
+                    data-beat
+                    data-step="220"
                     aria-selected={isOn}
                     className={`voice-trait-tab ${isOn ? 'is-active' : ''}`}
                     onClick={() => setActiveTrait(idx)}
@@ -348,7 +208,7 @@ export default function PositioningSection({ onNext }) {
               })}
             </div>
 
-            <div className="voice-studio-stage" role="tabpanel">
+            <div className="voice-studio-stage" role="tabpanel" data-beat="fade" data-beat-once data-step="200">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={trait.id || trait.title}
@@ -358,18 +218,18 @@ export default function PositioningSection({ onNext }) {
                   transition={{ duration: 0.34, ease: LUX_EASE }}
                   className="voice-stage-panel"
                 >
-                  <div className="voice-stage-head">
+                  <div className="voice-stage-head" data-beat>
                     <h4 className="voice-stage-title">{trait.title}</h4>
                     <span className="voice-stage-anti">{trait.anti}</span>
                   </div>
-                  <p className="voice-stage-desc">{trait.desc}</p>
-                  <div className="voice-stage-rule">{trait.rule}</div>
+                  <p className="voice-stage-desc" data-beat>{trait.desc}</p>
+                  <div className="voice-stage-rule" data-beat>{trait.rule}</div>
 
                   <ul className="voice-stanza-list">
                     {trait.examples.map((ex) => {
                       const cleanLine = ex.line.replace(/^[“"]|[”"]$/g, '')
                       return (
-                        <li key={ex.context} className="voice-stanza-item">
+                        <li key={ex.context} className="voice-stanza-item" data-beat>
                           <span className="voice-stanza-context">{ex.context}</span>
                           <blockquote className="voice-stanza-line">“{cleanLine}”</blockquote>
                         </li>
@@ -383,12 +243,12 @@ export default function PositioningSection({ onNext }) {
         </div>
 
         {onNext && (
-          <Cue delay={0.2} y={12} className="stage-next-row">
+          <div className="stage-next-row" data-part="voice" data-beat>
             <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Next Act">
               <span className="stage-cue-pin" />
               <span>Enter the Brand World ↓</span>
             </button>
-          </Cue>
+          </div>
         )}
       </FilmChapterEnvelope>
     </section>

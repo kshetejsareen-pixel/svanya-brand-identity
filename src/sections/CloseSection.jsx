@@ -234,11 +234,8 @@ export default function CloseSection({ onTop, onExploreWorld }) {
               The fire is lit. <em className="gold-word">The arc stays open.</em>
             </SplitLineReveal>
             <p className="close-finale-whisper">
-              Eighty-four seats, live hearth smoke, and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
+              Live hearth smoke and Vizianagaram’s first taste of Svanya — from the house of Hotel SVN Lake Palace.
             </p>
-            <div className="close-finale-meta">
-              84 Seats · Brass &amp; Charcoal · Hotel SVN Lake Palace
-            </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 28 }}>
               <button type="button" className="cta-gold" data-cursor="Top" onClick={onTop}>

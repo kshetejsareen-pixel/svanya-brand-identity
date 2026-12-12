@@ -30,8 +30,8 @@ export const STRATEGY_PILLARS = [
     word: 'Mission',
     titleLead: 'Tend every plate',
     titleEm: 'and pour.',
-    copy: 'Eighty-four seats held without hurry — around an open hearth, craft cocktails, and warm table care.',
-    anchor: 'Eighty-Four Seats · Open Fire & Craft Bar',
+    copy: 'Cook modern Indian food over open flame, mix every drink with the same care, and let each table take its time.',
+    anchor: 'Open Fire & Craft Bar',
   },
   {
     id: 'vision-pillar',
@@ -45,31 +45,19 @@ export const STRATEGY_PILLARS = [
   },
 ];
 
-export const HERO_QUESTIONS = [
-  {
-    id: 'A',
-    tag: 'First in City · Unseen Menu',
-    question: '“Where can we eat really well tonight?”',
-    note: 'Owns the city’s default answer for dinner — introducing dishes Vizianagaram has never had locally.',
-    detail: 'From truffle cream-cheese dumplings and sushi rolls to crust-sealed dum handis, guests no longer leave town for ambitious plates.',
-    proofs: ['84-Seat Sanctuary', 'First-to-City Menu', 'Weeknight & Celebration'],
-  },
-  {
-    id: 'B',
-    tag: 'Theatre · The Open Kitchen',
-    question: '“Where can we watch food being fired live?”',
-    note: 'Brings tandoor embers, open flame, and live finishing straight into the room.',
-    detail: 'No swinging doors hiding the craft. Guests watch rotis blister, spices temper in browned ghee, and plates finish by candlelight.',
-    proofs: ['Visible Open-Fire Hearth', 'Finished to Order', 'Warm Pass-to-Table Flow'],
-  },
-  {
-    id: 'C',
-    tag: 'Bar First · Craft Cocktails',
-    question: '“Where do we go for craft cocktails?”',
-    note: 'Opens Vizianagaram’s first high-end cocktail bar — turning evening drinks into a genuine ritual.',
-    detail: 'Botanical infusions, wine spritzes, and hand-cut crystal glassware served on brushed brass salvers under emerald bar light.',
-    proofs: ['City’s First Craft Bar', 'Burgundy Beverage Book', 'Brass Salver Service'],
-  },
+// The moments when someone asks where to eat. 01–03 are the site's hero questions; 04–10 come from the
+// brand bible's "Ten Category Entry Points".
+export const CATEGORY_ENTRY_POINTS = [
+  { tag: 'Something New', title: '“Let’s try something new.”', line: 'Sushi, dimsum and bao, shared across the table.', use: 'Show one new dish in each post and name it plainly: prawn har gow, kumbhi bao, avocado maki.' },
+  { tag: 'Lunch', title: 'A client lunch near the office', line: 'Indian or something new, so everyone at the table can order.', use: 'Send nearby offices the menu early in the week.' },
+  { tag: 'Lunch', title: 'The monthly kitty party', line: 'Plates to share, and dessert to finish.', use: 'Show hosts a shared table of sushi, dimsum and dessert.' },
+  { tag: 'Dinner', title: 'Three generations, one table', line: 'Familiar dishes done properly, in a room that welcomes grandparents and children alike.', use: 'Shoot family tables for weekend posts and name the familiar dishes.' },
+  { tag: 'Occasion', title: 'A birthday without a banquet hall', line: 'Live tiramisu, cheesecake or tres leches to finish.', use: 'Show the tiramisu being prepared live.' },
+  { tag: 'Visitors', title: 'Guests from out of town', line: 'A name you are proud to suggest, at a hotel they already trust.', use: 'Keep the map listing and photos current.' },
+  { tag: 'Work', title: 'The team did well', line: 'Starters to share across the table, then dinner.', use: 'Show a full table in posts aimed at nearby offices.' },
+  { tag: 'Festival', title: 'Too many guests to cook for', line: 'Festive tables at Dasara and Sankranti, booked early.', use: 'Open Dasara and Sankranti bookings weeks ahead, then remind past guests.' },
+  { tag: 'Two', title: 'A quiet night out for two', line: 'A cocktail first, then dinner.', use: 'Show a table for two in weekend posts; clear any drink promotion against excise rules first.' },
+  { tag: 'Staying', title: 'Hotel guests and wedding families', line: 'A restaurant worth leaving the room for, a few steps away.', use: 'Brief the Lake Palace front desk to point hotel guests to Svanya.' },
 ];
 
 export const PERSONALITY_TRAITS = [
@@ -79,9 +67,9 @@ export const PERSONALITY_TRAITS = [
     desc: 'Speak calmly and simply. Good food needs no big claims or exclamation marks.',
     rule: 'Rule · Short, plain sentences. Zero exclamation marks.',
     examples: [
-      { context: 'Menu line', line: '“24-hour black dal, slow-cooked over charcoal with white butter.”' },
+      { context: 'Menu line', line: '“Black lentils slow-cooked with butter and tomato cream.”' },
       { context: 'Table booking', line: '“Your table is set for 8:00 pm. Call anytime if plans change.”' },
-      { context: 'Door sign', line: '“Doors open at 6:00 pm. Open grill fires at 7:00 pm.”' },
+      { context: 'Door sign', line: '“Svanya · Modern Indian Kitchen”' },
     ],
   },
   {
@@ -90,9 +78,9 @@ export const PERSONALITY_TRAITS = [
     desc: 'Look after guests like family while keeping easy respect.',
     rule: 'Rule · Greet warmly and guide guests gently through the room.',
     examples: [
-      { context: 'At the door', line: '“Good evening, welcome to Svanya. Near the live kitchen or a quieter corner?”' },
-      { context: 'Helping order', line: '“The malai broccoli roasts in our clay tandoor and finishes with toasted almonds.”' },
-      { context: 'At the bar', line: '“Our bartender muddles fresh citrus and mango for tonight’s white-wine spritz.”' },
+      { context: 'At the door', line: '“Good evening, welcome to Svanya. How many are joining you?”' },
+      { context: 'Helping order', line: '“The malai broccoli is grilled in our tandoor with hung curd and cheese.”' },
+      { context: 'At the bar', line: '“Our spritz tonight: Sauvignon Blanc, berries and elderflower.”' },
     ],
   },
   {
@@ -101,9 +89,9 @@ export const PERSONALITY_TRAITS = [
     desc: 'Share comfort and care at the table without pushing extra dishes.',
     rule: 'Rule · Speak like a caring host using “we” and “you”.',
     examples: [
-      { context: 'Bread service', line: '“We send hot butter kulchas straight from the tandoor as your curries arrive.”' },
-      { context: 'Group order', line: '“For four guests, two starters and two mains leave good room for dessert.”' },
-      { context: 'Takeaway note', line: '“Packed warm so breads stay crisp. Best eaten within the hour.”' },
+      { context: 'Bread service', line: '“We send hot butter naan straight from the tandoor as your curries arrive.”' },
+      { context: 'Group order', line: '“Sharing? Start with dimsum, and save room for dessert.”' },
+      { context: 'Takeaway note', line: '“Packed warm so breads stay crisp.”' },
     ],
   },
   {
@@ -112,8 +100,8 @@ export const PERSONALITY_TRAITS = [
     desc: 'Share honest timings, ingredients, and totals so guests never have to guess.',
     rule: 'Rule · State timings, ingredients, and bill details upfront.',
     examples: [
-      { context: 'Allergy check', line: '“This cashew gravy has no dairy. We can roast your rotis in olive oil instead.”' },
-      { context: 'Cooking time', line: '“The dum biryani takes twenty-two minutes fresh. Shall we start it now?”' },
+      { context: 'A dish', line: '“The Murg Matka is cooked in a clay pot and unveiled at your table.”' },
+      { context: 'Sushi', line: '“The dynamite prawn roll is crispy prawn, not raw fish.”' },
       { context: 'Bill folder', line: '“Four guests · Table 12 · All taxes shown clearly.”' },
     ],
   },
