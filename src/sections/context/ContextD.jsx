@@ -23,7 +23,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#000000',
     source: 'Dark Wood Walls',
     desc: 'Picked from the dark grooved wood framing the entrance and dining walls.',
-    img: './img/r-lobby.webp',
+    img: './img/thumbs/r-lobby.webp',
     cropPos: '18% 40%',
   },
   {
@@ -33,7 +33,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#0B2E20',
     source: 'Green Dining Chairs',
     desc: 'Picked from the rich green velvet upholstery across the seating.',
-    img: './img/r-brass.webp',
+    img: './img/thumbs/r-brass.webp',
     cropPos: '74% 72%',
   },
   {
@@ -43,7 +43,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: 'var(--metal)',
     source: 'Brass Ceiling & Screens',
     desc: 'Picked from the brushed gold tiles overhead and pierced screens.',
-    img: './img/r-brass.webp',
+    img: './img/thumbs/r-brass.webp',
     cropPos: '36% 27%',
   },
   {
@@ -53,7 +53,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#390517',
     source: 'Wine Seating & Wall Discs',
     desc: 'Picked from the deep red chairs and circular wall artwork.',
-    img: './img/r-pdr.webp',
+    img: './img/thumbs/r-pdr.webp',
     cropPos: '42% 66%',
   },
   {
@@ -63,7 +63,7 @@ const ALIGNED_SURFACE_SWATCHES = [
     hex: '#3E3A1D',
     source: 'Warm Bronze Pillars',
     desc: 'Picked from the aged bronze edges wrapping the tall dining pillars.',
-    img: './img/r-seat2.webp',
+    img: './img/thumbs/r-seat2.webp',
     cropPos: '19% 42%',
   },
 ]
@@ -78,9 +78,7 @@ function GrillToStarOverlay({
   growP,
   reduce,
 }) {
-  const uid = useId().replace(/:/g, '')
-  const starPatId = `cxd-grill-star-${uid}`
-  const rowMaskId = `cxd-grill-row-mask-${uid}`
+  const clipId = `cxd-grill-clip-${useId().replace(/:/g, '')}`
   const colW = 99.7
   const rowH = 126
 
@@ -114,35 +112,64 @@ function GrillToStarOverlay({
   const frameRefs = useRef([])
   const arcsRefs = useRef([])
   const starRefs = useRef([])
+  const clipRef = useRef(null)
   const CX = 49.85
   const CY = 63
-  const cellsByRing = useMemo(() => {
-    const out = Array.from({ length: RINGS }, () => [])
-    for (let i = -10; i <= 10; i++) {
-      for (let j = -5; j <= 5; j++) {
+  // Only the cells that can ever be on screen. Drawing them directly (instead of tiled patterns behind
+  // stacked masks) matters: iOS Safari allocates a full-resolution buffer per mask and runs out of memory.
+  const cells = useMemo(() => {
+    const out = []
+    for (let i = -5; i <= 5; i++) {
+      for (let j = -2; j <= 2; j++) {
         const d = Math.hypot(i, j * (rowH / colW))
-        out[Math.min(RINGS - 1, Math.floor(d))].push([i, j])
+        out.push({ key: `${i}_${j}`, x: -50.4 + colW * i, y: -63 + rowH * j, ring: Math.min(RINGS - 1, Math.floor(d)) })
       }
     }
     return out
   }, [])
   const place = (g) => {
-    for (let k = 0; k < RINGS; k++) {
+    const rings = Array.from({ length: RINGS }, (_, k) => {
       const t = Math.min(1, Math.max(0, (g - k * RING_DELAY) / (1 - (RINGS - 1) * RING_DELAY)))
       const e = t * t * (3 - 2 * t) // smoothstep
       const fs = Math.max(0.001, 1 - e)
       const ss = Math.max(0.001, e)
-      frameRefs.current[k]?.setAttribute('transform', `translate(${CX} ${CY}) scale(${fs}) translate(${-CX} ${-CY})`)
-      frameRefs.current[k]?.setAttribute('opacity', String(Math.min(1, fs * 1.6)))
-      // the star path is centred on (50, 50); it is pinned to the cell centre while it grows
-      starRefs.current[k]?.setAttribute('transform', `translate(${CX} ${CY}) scale(${ss}) translate(-50 -50)`)
-      starRefs.current[k]?.setAttribute('opacity', String(Math.min(1, e * 2.2)))
-      arcsRefs.current[k]?.setAttribute('opacity', String(1 - Math.max(0, (e - 0.88) / 0.12)))
-    }
+      return {
+        frame: `translate(${CX} ${CY}) scale(${fs}) translate(${-CX} ${-CY})`,
+        frameOp: String(Math.min(1, fs * 1.6)),
+        // the star path is centred on (50, 50); it is pinned to the cell centre while it grows
+        star: `translate(${CX} ${CY}) scale(${ss}) translate(-50 -50)`,
+        starOp: String(Math.min(1, e * 2.2)),
+        arcsOp: String(1 - Math.max(0, (e - 0.88) / 0.12)),
+      }
+    })
+    cells.forEach(({ ring }, n) => {
+      const v = rings[ring]
+      frameRefs.current[n]?.setAttribute('transform', v.frame)
+      frameRefs.current[n]?.setAttribute('opacity', v.frameOp)
+      starRefs.current[n]?.setAttribute('transform', v.star)
+      starRefs.current[n]?.setAttribute('opacity', v.starOp)
+      arcsRefs.current[n]?.setAttribute('opacity', v.arcsOp)
+    })
+  }
+  // Reveal rectangle opening from the centre cell to the whole grid.
+  const reveal = () => {
+    const rect = clipRef.current
+    if (!rect) return
+    const sx = reduce ? 1 : maskScaleX.get()
+    const sy = reduce ? 1 : maskScaleY.get()
+    rect.setAttribute('x', String(-1518 * sx))
+    rect.setAttribute('y', String(-1071 * sy))
+    rect.setAttribute('width', String(3036 * sx))
+    rect.setAttribute('height', String(2142 * sy))
+    rect.setAttribute('rx', String(14 * sx))
+    rect.setAttribute('ry', String(14 * sy))
   }
   useMotionValueEvent(growP, 'change', place)
+  useMotionValueEvent(maskScaleX, 'change', reveal)
+  useMotionValueEvent(maskScaleY, 'change', reveal)
   useEffect(() => {
     place(reduce ? 1 : growP.get())
+    reveal()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -155,64 +182,9 @@ function GrillToStarOverlay({
       aria-hidden="true"
     >
       <defs>
-        {cellsByRing.map((_, k) => (
-          <pattern
-            key={`pat-${k}`}
-            id={`${starPatId}-${k}`}
-            x={-50.4}
-            y={-63}
-            width={colW}
-            height={rowH}
-            patternUnits="userSpaceOnUse"
-          >
-            <g ref={(el) => (starRefs.current[k] = el)}>
-              <path
-                d={CUSPED_DIAMOND_D}
-                fill="rgba(212, 175, 55, 0.12)"
-                stroke="#FFF3C4"
-                strokeWidth="1.45"
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-            <g ref={(el) => (arcsRefs.current[k] = el)}>
-              <path d={arcsD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            </g>
-            <g ref={(el) => (frameRefs.current[k] = el)}>
-              <path d={frameD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            </g>
-          </pattern>
-        ))}
-
-        {/* Scroll-scrubbed GPU scale mask expanding symmetrically from center cell (132×126) -> 8-10/row grid */}
-        <mask
-          id={rowMaskId}
-          maskUnits="userSpaceOnUse"
-          x={-1518}
-          y={-1071}
-          width={3036}
-          height={2142}
-        >
-          <motion.rect
-            x={-1518}
-            y={-1071}
-            width={3036}
-            height={2142}
-            fill="#ffffff"
-            rx={14}
-            style={
-              reduce
-                ? { transformOrigin: '0px 0px', scaleX: 1, scaleY: 1 }
-                : { transformOrigin: '0px 0px', scaleX: maskScaleX, scaleY: maskScaleY }
-            }
-          />
-        </mask>
-        {cellsByRing.map((cells, k) => (
-          <mask key={`rm-${k}`} id={`${rowMaskId}-ring-${k}`} maskUnits="userSpaceOnUse" x={-1518} y={-1071} width={3036} height={2142}>
-            {cells.map(([i, j]) => (
-              <rect key={`${i}_${j}`} x={-50.4 + colW * i} y={-63 + rowH * j} width={colW} height={rowH} fill="#fff" />
-            ))}
-          </mask>
-        ))}
+        <clipPath id={clipId}>
+          <rect ref={clipRef} />
+        </clipPath>
       </defs>
 
       <motion.g
@@ -224,11 +196,25 @@ function GrillToStarOverlay({
       >
         {/* Stage 2 + 3: square frames and arcs row on row; each frame collapses while its star blooms,
             ring by ring from the centre out */}
-        <g mask={`url(#${rowMaskId})`}>
+        <g clipPath={`url(#${clipId})`}>
           <motion.g style={reduce ? { opacity: 0.94 } : { opacity: rowsOp }}>
-            {cellsByRing.map((_, k) => (
-              <g key={`ring-${k}`} mask={`url(#${rowMaskId}-ring-${k})`}>
-                <rect x={-1518} y={-1071} width={3036} height={2142} fill={`url(#${starPatId}-${k})`} />
+            {cells.map((c, n) => (
+              <g key={c.key} transform={`translate(${c.x} ${c.y})`}>
+                <g ref={(el) => (starRefs.current[n] = el)}>
+                  <path
+                    d={CUSPED_DIAMOND_D}
+                    fill="rgba(212, 175, 55, 0.12)"
+                    stroke="#FFF3C4"
+                    strokeWidth="1.45"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+                <g ref={(el) => (arcsRefs.current[n] = el)}>
+                  <path d={arcsD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                </g>
+                <g ref={(el) => (frameRefs.current[n] = el)}>
+                  <path d={frameD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                </g>
               </g>
             ))}
           </motion.g>
@@ -375,6 +361,14 @@ export default function ContextD({ onNext }) {
 
   const progressScale = useTransform(smoothP, [0, 1], [0, 1])
 
+  // A layer at zero opacity is also hidden, so Safari can release its memory.
+  const shown = (o) => (o > 0.002 ? 'inherit' : 'hidden')
+  const s1ImgVis = useTransform(s1ImgOp, shown)
+  const s1ExitVis = useTransform(s1ExitOp, shown)
+  const slide2BgVis = useTransform(slide2BgOp, shown)
+  const slide2Vis = useTransform(slide2Op, shown)
+  const slide3Vis = useTransform(slide3Op, shown)
+
   return (
     <section
       id="context"
@@ -385,7 +379,7 @@ export default function ContextD({ onNext }) {
         {/* SCROLL 1 BACKDROP: Bright r-sculpt.jpg pulling back gently -> Iris Close-In */}
         <motion.div
           className="cxd-full-bg"
-          style={reduce ? { opacity: 0 } : { opacity: s1ImgOp }}
+          style={reduce ? { opacity: 0, visibility: 'hidden' } : { opacity: s1ImgOp, visibility: s1ImgVis }}
           aria-hidden="true"
         >
           <motion.img loading="lazy" decoding="async"
@@ -407,7 +401,7 @@ export default function ContextD({ onNext }) {
         {/* SCROLL 2 BACKDROP: Wide Dining Room (r-seat2.jpg — same render sampled in 5% Antique Gold) */}
         <motion.div
           className="cxd-full-bg"
-          style={reduce ? { opacity: 0 } : { opacity: slide2BgOp }}
+          style={reduce ? { opacity: 0, visibility: 'hidden' } : { opacity: slide2BgOp, visibility: slide2BgVis }}
           aria-hidden="true"
         >
           <img loading="lazy" decoding="async"
@@ -426,7 +420,7 @@ export default function ContextD({ onNext }) {
         {/* SCROLL 3 BACKDROP: Scroll-Driven Reversible Single Square -> Rows Pattern -> Star */}
         <motion.div
           className="cxd-slide3-layer"
-          style={reduce ? { opacity: 0 } : { opacity: slide3Op }}
+          style={reduce ? { opacity: 0, visibility: 'hidden' } : { opacity: slide3Op, visibility: slide3Vis }}
         >
           <div className="cxd-grill-stage">
             <motion.div
@@ -457,6 +451,8 @@ export default function ContextD({ onNext }) {
                 growP={growP}
                 reduce={reduce}
               />
+              {/* Phones: a painted edge fade, standing in for the SVG layer's CSS mask */}
+              <motion.div className="cxd-grill-fade" style={reduce ? { opacity: 1 } : { opacity: rowsOp }} />
             </div>
           </div>
         </motion.div>
@@ -487,7 +483,7 @@ export default function ContextD({ onNext }) {
         {/* SCROLL 1 FOREGROUND: Room Curve Extraction -> Closing Iris -> Scrubbed/Auto Open Arc */}
         <motion.div
           className="cxd-s1-curves-layer"
-          style={reduce ? { opacity: 0, pointerEvents: 'none' } : { opacity: s1ExitOp }}
+          style={reduce ? { opacity: 0, visibility: 'hidden' } : { opacity: s1ExitOp, visibility: s1ExitVis }}
           aria-hidden="true"
         >
           <svg
@@ -529,8 +525,8 @@ export default function ContextD({ onNext }) {
           className="cxd-open-arc-stage"
           style={
             reduce
-              ? { opacity: 0, pointerEvents: 'none' }
-              : { opacity: s1ExitOp, scale: arcScale, rotate: arcRotate }
+              ? { opacity: 0, visibility: 'hidden' }
+              : { opacity: s1ExitOp, visibility: s1ExitVis, scale: arcScale, rotate: arcRotate }
           }
           aria-hidden="true"
         >
@@ -568,7 +564,7 @@ export default function ContextD({ onNext }) {
         {/* SCROLL 2 FOREGROUND: Lower-Anchored Colour Circles with Plain-English Provenance Notes */}
         <motion.div
           className="cxd-slide2-layer"
-          style={reduce ? { opacity: 0, pointerEvents: 'none' } : { opacity: slide2Op, y: slide2Y }}
+          style={reduce ? { opacity: 0, visibility: 'hidden' } : { opacity: slide2Op, visibility: slide2Vis, y: slide2Y }}
         >
           <div className="cxd-swatch-row">
             {ALIGNED_SURFACE_SWATCHES.map((sw) => (

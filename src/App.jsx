@@ -214,6 +214,19 @@ export default function App() {
     )
     sections.forEach((sec) => io.observe(sec))
 
+    // Scenes more than a screen away are not drawn at all, so Safari can free their layers.
+    // Nothing is unmounted: every animation keeps its state and is back well before the scene is.
+    const reach = Math.round(window.innerHeight)
+    const farIo = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-far', !entry.isIntersecting)
+        }
+      },
+      { rootMargin: `${reach}px 0px` },
+    )
+    sections.forEach((sec) => farIo.observe(sec))
+
     let idleTimer = 0
     const armIdle = () => {
       root.classList.remove('perf-idle')
@@ -244,9 +257,10 @@ export default function App() {
 
     return () => {
       io.disconnect()
+      farIo.disconnect()
       clearTimeout(idleTimer)
       root.classList.remove('perf-idle')
-      sections.forEach((sec) => sec.classList.remove('is-offscreen'))
+      sections.forEach((sec) => sec.classList.remove('is-offscreen', 'is-far'))
       window.removeEventListener('pointermove', armIdle)
       window.removeEventListener('pointerdown', armIdle)
       window.removeEventListener('scroll', armIdle)

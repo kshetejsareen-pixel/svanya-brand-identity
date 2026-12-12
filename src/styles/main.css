@@ -10990,3 +10990,48 @@ html.perf-idle .pf-ambient::after {
   100% { transform: translate3d(0, 520%, 0); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .type-cascade-line::after { animation: none; display: none; } }
+
+/* Phones: iOS Safari reloads the tab when it runs out of memory. In Ideology and Design Thinking,
+   drop the extra buffers: blanket will-change, and filters or masks over animating artwork. */
+@media (pointer: coarse) {
+  .ideology-portal-pulse,
+  .ideology-ring-svg,
+  .ideology-inner,
+  .ideology-word,
+  .cxd-s1-iris,
+  .cxd-photo,
+  .cxd-grill-crop,
+  .cxd-grill-isolation-mask,
+  .cxd-open-arc-stage {
+    will-change: auto;
+  }
+
+  .cxd-grill-vectors {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .cxd-grill-svg,
+  .cxd-open-arc-frame {
+    filter: none;
+  }
+}
+
+.cxd-grill-fade {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .cxd-grill-fade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(78% 60% at 50% 44%, transparent 36%, rgba(0, 0, 0, 0.5) 72%, #000 98%);
+  }
+}
+
+/* Scenes far from the screen keep their size and state but are not painted. */
+.page-shell > section.is-far > * {
+  visibility: hidden;
+}
