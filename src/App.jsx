@@ -20,6 +20,7 @@ import ColourSection from './sections/ColourSection.jsx'
 import TypographySection from './sections/TypographySection.jsx'
 import SceneChoreographer from './components/SceneChoreographer.jsx'
 import BrandWorldSection from './sections/BrandWorldSection.jsx'
+import DriftTestSection from './sections/DriftTestSection.jsx'
 import CloseSection from './sections/CloseSection.jsx'
 import { usePageStops } from './components/useActStops.js'
 
@@ -105,6 +106,7 @@ const PageContent = memo(function PageContent({
         <PositioningSection onNext={goEntryPoints} />
         <EntryPointsSection />
         <BrandWorldSection onZoom={onZoom} />
+        <DriftTestSection />
         <CloseSection onTop={goOpening} onExploreWorld={goBrandWorld} />
       </main>
       <SceneChoreographer />

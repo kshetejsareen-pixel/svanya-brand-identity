@@ -10,7 +10,8 @@ export const CHAPTERS = [
   { id: 'positioning', label: 'Positioning', full: 'First to the City · Market Position' },
   { id: 'entry-points', label: 'Entry Points', full: 'Category Entry Points · How Guests Choose' },
   { id: 'brand-world', label: 'Brand World', full: 'The Living Brand World' },
-  { id: 'close', label: 'Close', full: 'House Standard & Opening Night' },
+  { id: 'drift-test', label: 'Drift Test', full: 'House Standard · The Drift Test' },
+  { id: 'close', label: 'Finale', full: 'The Arc Stays Open' },
 ];
 
 export const STRATEGY_PILLARS = [
@@ -300,11 +301,16 @@ export const TYPE_ROLES = [
   { num: 'F', role: 'Detail', size: '10–12 pt', spec: 'Hanken Medium · tabular', sample: 'Table 12 · 4 Guests · ₹2,650', cls: 'detail' },
 ];
 
+// Scene 12 · ten yes/no questions, 10% each, in the order of the scenes that hold their rules.
 export const DRIFT_TEST_ITEMS = [
-  { id: 'dt-1', area: 'Mark Integrity', check: 'Open-at-two-o’clock artwork placed cleanly with half-mark breathing room.' },
-  { id: 'dt-2', area: 'Colour Ratio', check: 'Black leads at half; forest green and burgundy stay bounded.' },
-  { id: 'dt-3', area: 'Type Order', check: 'The Seasons leads headlines; Hanken Grotesk holds table notes.' },
-  { id: 'dt-4', area: 'Host Voice', check: 'Calm, plain hospitality — never stiff, zero exclamation marks.' },
-  { id: 'dt-5', area: 'Room Light', check: 'Warm 3000K brass glow matching the entrance halo.' },
-  { id: 'dt-6', area: 'Brigade Cut', check: 'Band collars unified across the room; gold piping reserved for Servers.' },
+  { id: 'dt-1', area: 'The Name', question: 'Is it spelled Svanya, with Modern Indian Kitchen as the descriptor?', rule: 'naming' },
+  { id: 'dt-2', area: 'One Look', question: 'Does it look the same in print, on screen and in the room?', rule: 'ideology' },
+  { id: 'dt-3', area: 'Purpose', question: 'Does it serve the mission: open flame, drinks made with care, time at the table?', rule: 'purpose' },
+  { id: 'dt-4', area: 'The Mark', question: 'Is the arc open at two o’clock, with half a mark of space around it?', rule: 'mark' },
+  { id: 'dt-5', area: 'Colour', question: 'Does black lead at about half, then forest 20, champagne 15, burgundy 10, antique gold 5?', rule: 'colour' },
+  { id: 'dt-6', area: 'Type', question: 'Do headlines use The Seasons and notes use Hanken Grotesk?', rule: 'typography' },
+  { id: 'dt-7', area: 'Positioning', question: 'Does it show something new beside something familiar, so nobody misses out?', rule: 'positioning' },
+  { id: 'dt-8', area: 'Voice', question: 'Is it confident, warm, generous and clear, with no exclamation marks?', rule: 'positioning' },
+  { id: 'dt-9', area: 'Moment', question: 'Does it start from one of the ten entry points?', rule: 'entry-points' },
+  { id: 'dt-10', area: 'Materials', question: 'Does it use the house materials: Champagne Gold foil, hairline rules, the open arc?', rule: 'brand-world' },
 ];

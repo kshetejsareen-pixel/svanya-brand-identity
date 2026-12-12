@@ -86,6 +86,7 @@ a {
 .scene-wash.is-positioning { background-color: #440619; }  /* Burgundy */
 .scene-wash.is-entry-points { background-color: #0b2e20; }  /* Forest Green */
 .scene-wash.is-brand-world { background-color: #3e3a1d; }  /* Antique Gold */
+.scene-wash.is-drift-test { background-color: #440619; }  /* Burgundy */
 .scene-wash.is-close { background-color: #000000; }        /* Jet Black */
 /* Positioning changes its ground with each part, on the same slow fade. */
 html[data-pos-part='voice'] .scene-wash.is-positioning { background-color: #000000; }  /* Jet Black */
@@ -93,9 +94,10 @@ html[data-pos-part='voice'] .scene-wash.is-positioning { background-color: #0000
 .scene-wash.is-positioning::after,
 .scene-wash.is-entry-points::after,
 .scene-wash.is-brand-world::after,
+.scene-wash.is-drift-test::after,
 .scene-wash.is-close::after { opacity: 1; }
 /* the gold grade sits above everything and would turn these colours brown, so it steps back */
-html:has(.scene-wash:is(.is-typography, .is-positioning, .is-entry-points, .is-brand-world, .is-close)) .cinema-grade-root {
+html:has(.scene-wash:is(.is-typography, .is-positioning, .is-entry-points, .is-brand-world, .is-drift-test, .is-close)) .cinema-grade-root {
   opacity: 0.2;
 }
 
@@ -10818,12 +10820,12 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
   from { border-color: transparent; }
 }
 
-/* Scenes 09 and 10 · Positioning and Entry Points: one element at a time from the top, in reading order (useReadingOrder). */
+/* Scenes 09, 10 and 12 · Positioning, Entry Points and the Drift Test: one element at a time from the top, in reading order (useReadingOrder). */
 @media (prefers-reduced-motion: no-preference) {
-  :is(#positioning, #entry-points) [data-beat]:not([data-on]):not([data-played] [data-beat]) { opacity: 0; visibility: hidden; }
-  :is(#positioning, #entry-points) [data-beat][data-on]:not([data-now]) { animation: beat-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  :is(#positioning, #entry-points) [data-beat='fade'][data-on]:not([data-now]) { animation-name: beat-fade; }
-  :is(#positioning, #entry-points) [data-beat='line'][data-on]:not([data-now]) { animation-name: beat-line; }
+  :is(#positioning, #entry-points, #drift-test) [data-beat]:not([data-on]):not([data-played] [data-beat]) { opacity: 0; visibility: hidden; }
+  :is(#positioning, #entry-points, #drift-test) [data-beat][data-on]:not([data-now]) { animation: beat-rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  :is(#positioning, #entry-points, #drift-test) [data-beat='fade'][data-on]:not([data-now]) { animation-name: beat-fade; }
+  :is(#positioning, #entry-points, #drift-test) [data-beat='line'][data-on]:not([data-now]) { animation-name: beat-line; }
 }
 @keyframes beat-rise {
   from { opacity: 0; translate: 0 16px; }
@@ -10970,6 +10972,193 @@ html.logo-pointer .mag-cursor { opacity: 0 !important; }
   .cep-group.is-evenings { grid-column: auto; }
   .cep-cards, .is-evenings .cep-cards { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .cep-group-head span { white-space: normal; }
+}
+
+/* Scene 12 · The Drift Test: one screen. Ten yes/no questions, 10% each, one line apiece, each tied to the
+   scene that holds its rule. The dial sits in the header so the ten rows get the full width. */
+.drift-section { color: var(--bone); --drift-fix: #f0a49a; }
+@media (min-width: 961px) { .drift-section { padding-top: 78px; } }
+.drift-page { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - 78px); box-sizing: border-box; padding: 0 0 84px; }
+.drift-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 46ch) auto;
+  align-items: center;
+  column-gap: clamp(28px, 4vw, 64px);
+  padding-bottom: clamp(10px, 2vh, 22px);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+}
+.drift-title { margin: 6px 0 0; font-size: clamp(40px, min(4.4vw, 7.4vh), 68px); line-height: 1.02; color: var(--bone); }
+.drift-intro .lead-copy { margin: 0; font-size: clamp(14px, 1.15vw, 17px); color: rgba(236, 229, 216, 0.82); }
+.drift-how { margin: 6px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: var(--gold-light); }
+.drift-dial { position: relative; width: clamp(96px, 15vh, 136px); height: clamp(96px, 15vh, 136px); }
+.drift-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.drift-dial-track { fill: none; stroke: rgba(236, 229, 216, 0.1); stroke-width: 3; }
+.drift-dial-fill { fill: none; stroke: #e3c46a; stroke-width: 4; stroke-linecap: round; }
+.drift-dial-read { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.drift-dial-pct { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 4.4vh, 40px); line-height: 1; color: var(--gold-pale); }
+.drift-dial-label { margin-top: 4px; font-size: 10.5px; letter-spacing: 0.04em; color: var(--mute); }
+.drift-body { margin-top: clamp(8px, 1.6vh, 18px); }
+.drift-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+.drift-status { font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: var(--label-stone); }
+.drift-status.is-fix { color: var(--drift-fix); }
+.drift-status.is-ready { color: var(--gold-pale); }
+.drift-qs { margin: 0; padding: 0; list-style: none; }
+.drift-q {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: clamp(14px, 1.6vw, 24px);
+  padding: clamp(3px, 0.8vh, 8px) 0 clamp(3px, 0.8vh, 8px) 12px;
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  transition: border-color 0.3s, background-color 0.3s;
+}
+.drift-q.is-yes { border-left-color: var(--gold-pale); background: rgba(212, 175, 55, 0.05); }
+.drift-q.is-no { border-left-color: var(--drift-fix); background: rgba(240, 164, 154, 0.06); }
+.drift-q-num { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--gold-light); }
+.drift-q-text { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: baseline; column-gap: 14px; }
+.drift-q-area { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--label-stone); }
+.drift-q-text p { margin: 0; font-size: 14px; line-height: 1.35; color: var(--bone); }
+.drift-q-rule {
+  padding: 4px 0;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--gold-light);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: rgba(227, 196, 106, 0.35);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 0.25s, text-decoration-color 0.25s;
+}
+.drift-q-rule:hover { color: var(--gold-pale); text-decoration-color: currentColor; }
+.drift-q.is-no .drift-q-rule { color: var(--drift-fix); text-decoration-color: currentColor; }
+.drift-q-answer { display: inline-flex; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.32); border-radius: 999px; }
+.drift-q-answer button { padding: 5px 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--label-stone); background: transparent; border: 0; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+.drift-q-answer button + button { border-left: 1px solid rgba(212, 175, 55, 0.32); }
+.drift-q-answer button:hover { color: var(--gold-pale); }
+.drift-q-answer .is-yes[aria-pressed='true'] { color: #0b0b0b; background: var(--gold); }
+.drift-q-answer .is-no[aria-pressed='true'] { color: #1a0508; background: var(--drift-fix); }
+@media (min-width: 961px) and (max-height: 790px) {
+  .drift-page { padding-bottom: 70px; }
+  .drift-title { font-size: 36px; }
+  .drift-head { padding-bottom: 6px; }
+  .drift-how { margin-top: 3px; }
+  .drift-dial { width: 84px; height: 84px; }
+  .drift-dial-pct { font-size: 24px; }
+  .drift-dial-label { font-size: 9px; }
+  .drift-body { margin-top: 4px; }
+  .drift-bar { padding-bottom: 3px; }
+  .drift-q { padding-top: 2px; padding-bottom: 2px; }
+  .drift-q-text p { font-size: 13px; }
+  .drift-q-answer button { padding: 2px 11px; }
+}
+@media (max-width: 960px) {
+  .drift-page { min-height: 0; padding: 0 0 24px; }
+  .drift-head { grid-template-columns: minmax(0, 1fr) auto; row-gap: 14px; }
+  .drift-intro { grid-column: 1 / -1; grid-row: 2; }
+  .drift-dial { width: 96px; height: 96px; }
+  .drift-dial-pct { font-size: 26px; }
+  .drift-dial-label { display: none; }
+  .drift-q { grid-template-columns: 24px minmax(0, 1fr); row-gap: 8px; align-items: start; padding: 12px 0 12px 10px; }
+  .drift-q-text { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .drift-q-rule, .drift-q-answer { grid-column: 2; justify-self: start; }
+}
+
+/* Scene 13 · Finale: one screen, the last shot of the film. Nothing shows until the scene is on
+   screen; then, slowly and in order: a gold horizon draws across under the mark, never through its name, the arc paints (0.9s), the name settles,
+   the two lines arrive large, the whisper, and last the way back. */
+.close-film {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 78px var(--gutter) 104px;
+  overflow: hidden;
+  text-align: center;
+}
+.close-film-stage { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+.close-film-horizon {
+  position: absolute;
+  top: 262px;
+  left: 50%;
+  width: 100vw;
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, rgba(227, 196, 106, 0.75) 30%, rgba(255, 243, 196, 0.95) 50%, rgba(227, 196, 106, 0.75) 70%, transparent);
+  opacity: 0.22;
+  pointer-events: none;
+}
+.close-film-glow {
+  position: absolute;
+  top: 130px;
+  left: 50%;
+  width: 720px;
+  height: 720px;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.06) 38%, transparent 68%);
+  pointer-events: none;
+}
+.close-film-mark { position: relative; width: 264px; height: 260px; }
+.close-film-eyebrow { margin-top: clamp(18px, 3vh, 32px); }
+.close-film-title {
+  margin: clamp(10px, 1.8vh, 20px) 0 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(48px, min(7vw, 10vh), 124px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+}
+.close-film-line { display: block; }
+.close-film-title .gold-word { color: var(--gold-pale); }
+.close-film-whisper {
+  max-width: 44ch;
+  margin: clamp(14px, 2.4vh, 26px) 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(18px, min(1.7vw, 2.8vh), 26px);
+  line-height: 1.38;
+  color: var(--gold-light);
+}
+.close-film-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: clamp(20px, 3.4vh, 36px); }
+@media (prefers-reduced-motion: no-preference) {
+  .close-film:not([data-on]) :is(.close-film-horizon, .close-film-glow, .close-film-word, .close-film-eyebrow, .close-film-line, .close-film-whisper, .close-film-actions) { opacity: 0; }
+  .close-film[data-on] .close-film-horizon { animation: close-horizon 3.2s cubic-bezier(0.65, 0, 0.35, 1) 0.15s backwards; }
+  .close-film[data-on] .close-film-glow { animation: close-glow-in 2.4s ease 0.6s backwards, close-breathe 6s ease-in-out 3s infinite alternate; }
+  .close-film[data-on] .close-film-word { animation: close-focus 1.4s cubic-bezier(0.32, 0.72, 0, 1) 2.9s backwards; }
+  .close-film[data-on] .close-film-word.is-desc { animation-delay: 3.3s; }
+  .close-film[data-on] .close-film-eyebrow { animation: close-fade 1.2s ease 3.9s backwards; }
+  .close-film[data-on] .close-film-line { animation: close-line 1.8s cubic-bezier(0.16, 1, 0.3, 1) 4.4s backwards; }
+  .close-film[data-on] .close-film-line + .close-film-line { animation-delay: 5.5s; }
+  .close-film[data-on] .close-film-whisper { animation: close-fade 1.6s ease 6.9s backwards; }
+  .close-film[data-on] .close-film-actions { animation: close-fade 1.2s ease 8s backwards; }
+}
+@keyframes close-horizon {
+  0% { opacity: 1; transform: scaleX(0); }
+  45% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0.22; transform: scaleX(1); }
+}
+@keyframes close-glow-in { from { opacity: 0; } }
+@keyframes close-breathe { to { opacity: 0.6; } }
+@keyframes close-focus { from { opacity: 0; filter: blur(10px); } }
+@keyframes close-fade { from { opacity: 0; } }
+@keyframes close-line { from { opacity: 0; filter: blur(14px); letter-spacing: 0.06em; translate: 0 18px; } }
+@media (min-width: 961px) and (max-height: 790px) {
+  .close-film-mark { width: 183px; height: 180px; }
+  .close-film-horizon { top: 182px; }
+  .close-film-glow { top: 90px; }
+  .close-film-glow { width: 540px; height: 540px; }
+}
+@media (max-width: 960px) {
+  .close-film { padding: 72px 20px 110px; }
+  .close-film-mark { width: 203px; height: 200px; }
+  .close-film-horizon { top: 202px; }
+  .close-film-glow { top: 100px; }
+  .close-film-glow { width: 420px; height: 420px; }
+  .close-film-title { font-size: clamp(40px, 11vw, 56px); }
 }
 
 /* =====================================================================

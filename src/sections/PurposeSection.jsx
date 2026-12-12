@@ -135,7 +135,7 @@ const HORIZON_STOPS = [
 /**
  * Scene 04 — Purpose, Mission & Vision ("The Expanding Horizon"):
  * Sticky 3-beat sculptural compass stage + House Promise finale.
- * Moves strictly from city roots -> live hearth & bar craft -> coastal horizon
+ * Moves strictly from city roots -> live kitchen & bar craft -> coastal horizon
  * using pure GPU transforms and light crossfades without competing against Scene 05 photos.
  */
 const STOP_AT = [0, 0.3, 0.6, 0.9]
@@ -206,7 +206,7 @@ export default function PurposeSection({ onNext }) {
     })
   }
 
-  // Ambient light washes (Forest Sanctuary -> Live Hearth Ember -> Coastal Champagne Horizon)
+  // Ambient light washes (Forest Sanctuary -> Live Kitchen Ember -> Coastal Champagne Horizon)
   const emeraldOp = useTransform(smoothProgress, [0, 0.34, 0.68, 1], [1, 0.85, 0.5, 0.45])
   const emberOp = useTransform(smoothProgress, [0, 0.25, 0.46, 0.68, 1], [0.08, 0.45, 1, 0.38, 0.28])
   const horizonWashOp = useTransform(smoothProgress, [0, 0.52, 0.74, 1], [0.06, 0.22, 0.92, 1])

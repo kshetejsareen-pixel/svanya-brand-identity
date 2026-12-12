@@ -15,8 +15,8 @@ const PARALLAX = 0.1
 const RIPPLE_MS = 2200
 
 // Each scene moves the diamonds its own way. Modes may repeat but never back to back.
-// order: opening, name, ideology, purpose, design thinking, mark, colour, type, positioning, entry points, world, close
-const SCENE_MODES = ['wave', 'wave', 'wave', 'rings', 'scan', 'twinkle', 'tide', 'read', 'checker', 'rings', 'wave', 'converge']
+// order: opening, name, ideology, purpose, design thinking, mark, colour, type, positioning, entry points, world, drift test, close
+const SCENE_MODES = ['wave', 'wave', 'wave', 'rings', 'scan', 'twinkle', 'tide', 'read', 'checker', 'rings', 'wave', 'scan', 'converge']
 const MODE_BLEND_MS = 1800
 const fract = (v) => v - Math.floor(v)
 const bump = (x, width) => (x >= 0 && x < width ? Math.sin((Math.PI * x) / width) ** 2 : 0)
