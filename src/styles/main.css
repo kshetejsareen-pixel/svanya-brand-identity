@@ -11035,3 +11035,119 @@ html.perf-idle .pf-ambient::after {
 .page-shell > section.is-far > * {
   visibility: hidden;
 }
+
+/* ---------- Scene 02 choreography (the Opening's grammar) ---------- */
+.naming-lattice {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-silk);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+.naming-lexicon-act.is-landed.is-arrived .naming-lattice {
+  opacity: 0.075;
+  transition: opacity 2.1s var(--ease-lux) 0.25s;
+}
+
+.naming-lexicon-act .n2-word,
+.naming-lexicon-act .n2-say,
+.naming-lexicon-act .n2-letter,
+.naming-lexicon-act .lexicon-syllable-dot {
+  display: inline-block;
+}
+
+/* each act bows out as it reaches the header */
+.naming-lexicon-act.has-acts [data-act] {
+  opacity: calc(1 - var(--bow, 0));
+  translate: 0 calc(var(--bow, 0) * -18px);
+}
+
+.naming-lexicon-act.has-acts .n2 {
+  opacity: 0;
+}
+
+.naming-lexicon-act.has-acts .is-on .n2,
+.naming-lexicon-act.has-acts .is-on.n2 {
+  animation: n2-rise 1s var(--ease-silk) calc(var(--base, 0s) + var(--d, 0s)) both;
+}
+
+.naming-lexicon-act.has-acts .is-on .n2-say {
+  animation:
+    n2-voice 1.25s var(--ease-silk) calc(var(--base, 0s) + var(--d, 0s)) both;
+}
+
+/* the hold: once set, the name keeps being said, one syllable then the other */
+.naming-lexicon-act.has-acts .is-on .n2-say.is-first {
+  animation:
+    n2-voice 1.25s var(--ease-silk) calc(var(--base, 0s) + var(--d, 0s)) both,
+    n2-say-first 6s ease-in-out calc(var(--base, 0s) + 3.6s) infinite;
+}
+
+.naming-lexicon-act.has-acts .is-on .n2-say.is-second {
+  animation:
+    n2-voice 1.25s var(--ease-silk) calc(var(--base, 0s) + var(--d, 0s)) both,
+    n2-say-second 6s ease-in-out calc(var(--base, 0s) + 3.6s) infinite;
+}
+
+.naming-lexicon-act.has-acts .is-on .n2-word {
+  animation-duration: 0.75s;
+}
+
+/* rules draw, as the credit dividers do on the Opening */
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger {
+  position: relative;
+  border-top-color: transparent;
+}
+
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.4);
+  transform: scaleX(0);
+}
+
+.naming-lexicon-act.has-acts .lexicon-phonetic-ledger.is-on::before {
+  animation: n2-draw-x 1.1s var(--ease-silk) var(--base, 0s) both;
+}
+
+.naming-lexicon-act.has-acts .is-on .lexicon-phon-item + .lexicon-phon-item::before {
+  animation: h-vdraw 0.9s var(--ease-silk) calc(var(--base, 0s) + var(--d, 0s) + 0.2s) both;
+}
+
+@keyframes n2-rise {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes n2-voice {
+  from { opacity: 0; translate: 0 0.32em; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes n2-say-first {
+  0%, 30%, 100% { opacity: 1; translate: 0 0; }
+  8%, 14% { opacity: 1; translate: 0 -0.05em; }
+  20%, 24% { opacity: 0.52; translate: 0 0; }
+}
+
+@keyframes n2-say-second {
+  0%, 30%, 100% { opacity: 1; translate: 0 0; }
+  8%, 14% { opacity: 0.52; translate: 0 0; }
+  20%, 24% { opacity: 1; translate: 0 -0.05em; }
+}
+
+@keyframes n2-draw-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ChapterCrest from '../components/ChapterCrest.jsx'
 import DockedMark from '../components/DockedMark.jsx'
-import { Cue, GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
+import { GoldHairline, LUX_EASE } from '../components/MotionPrimitives.jsx'
+import { useSceneActs } from '../components/useSceneActs.js'
+import { CUSPED_DIAMOND_D } from '../components/PatternSystem.jsx'
 
 const LETTERS = [
   { char: 'S', label: 'S', svn: true, svnIndex: 0 },
@@ -75,7 +77,7 @@ function SvnPulse({ reduce }) {
   return (
     <div ref={wrapRef} className="svn-pulse">
       <div className="svn-open-head is-centered">
-        <span className="eyebrow">Parent Lineage · Hotel SVN Lake Palace</span>
+        <span className="eyebrow n2">Parent Lineage · Hotel SVN Lake Palace</span>
       </div>
 
       <div className="svn-word-stage" aria-label="Svanya carrying S, V, and N verbatim">
@@ -83,14 +85,14 @@ function SvnPulse({ reduce }) {
           const isLit = item.svn && (reduce || pulsePhase === item.svnIndex)
           if (!item.svn) {
             return (
-              <span key={`${item.char}-${idx}`} className="svn-glyph is-soft">
-                {item.char}
+              <span key={`${item.char}-${idx}`} className="n2 n2-letter" style={{ '--d': `${0.25 + idx * 0.1}s` }}>
+                <span className="svn-glyph is-soft">{item.char}</span>
               </span>
             )
           }
           return (
+            <span key={`${item.char}-${idx}`} className="n2 n2-letter" style={{ '--d': `${0.25 + idx * 0.1}s` }}>
             <motion.span
-              key={`${item.char}-${idx}`}
               className={`svn-glyph is-svn ${isLit ? 'lit' : ''}`}
               animate={{
                 y: isLit && !reduce ? -6 : 0,
@@ -100,6 +102,7 @@ function SvnPulse({ reduce }) {
             >
               {item.char}
             </motion.span>
+            </span>
           )
         })}
       </div>
@@ -107,29 +110,49 @@ function SvnPulse({ reduce }) {
   )
 }
 
-// Scene 02 script (seconds after arrival). One lead at a time:
-//   0.00  the logo lands from the Opening (lead)
-//   0.60  crest
-//   1.00  dictionary plate frame
-//   1.35  headword "svan·ya" (lead)
-//   2.10  Say it like  ->  2.50  Inspired by  ->  2.90  House meaning
-//   3.30  pronunciation notes, one after another
-const T = { crest: 0.6, plate: 1.0, head: 1.35, rows: 2.1, rowStep: 0.4, notes: 3.3 }
+// Scene 02 is staged like the Opening: one lead at a time, on the same silk curve.
+//   the mark lands (lead)  ->  lattice wakes  ->  crest  ->  "svan" · "ya"  ->  the three readings
+//   ->  notes; further down: thesis, pillars, lineage, and the way on. See useSceneActs.
+const landed = (sec) => sec.classList.contains('is-arrived') && sec.classList.contains('is-landed')
+
+const HEADLINE = [
+  ...'To be'.split(' ').map((w) => ({ w })),
+  { w: 'soignée', gold: true },
+  ...'is to care in every detail — until hospitality feels effortless.'.split(' ').map((w) => ({ w })),
+]
+
+const d = (s) => ({ '--d': `${s}s` })
 
 export default function NamingSection({ onNext }) {
   const reduce = useReducedMotion()
+  const sectionRef = useRef(null)
+  useSceneActs(sectionRef, landed)
   return (
     /* =========================================================
         SCENE 02 — PRONUNCIATION & PHILOSOPHY:
         Big Central Logo -> Dictionary Pronunciation -> Soignee Philosophy
        ========================================================= */
-    <section id="naming" className="chapter-section stage-act naming-lexicon-act">
+    <section id="naming" ref={sectionRef} className="chapter-section stage-act naming-lexicon-act">
         <div className="naming-forest-band" aria-hidden="true" />
+        {/* The Opening's lattice wakes behind the landed mark, with the same slow sheen */}
+        <div className="naming-lattice" aria-hidden="true">
+          <svg width="100%" height="100%">
+            <defs>
+              <pattern id="naming-p01" width="120" height="120" patternUnits="userSpaceOnUse">
+                <path d={CUSPED_DIAMOND_D} transform="translate(60 60) scale(1.2) translate(-50 -50)" fill="none" stroke="#D4AF37" strokeWidth="1.15" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#naming-p01)" />
+          </svg>
+          <div className="hero-lattice-sheen" />
+        </div>
         <div className="chapter-inner naming-stage-inner">
           {/* Crest Centered at Top */}
-          <Cue className="naming-stage-crest" delay={T.crest} y={14} duration={0.9}>
-            <ChapterCrest label="The Name · Pronunciation & Philosophy" />
-          </Cue>
+          <div className="naming-stage-crest" data-act="0.3">
+            <div className="n2">
+              <ChapterCrest label="The Name · Pronunciation & Philosophy" />
+            </div>
+          </div>
 
           {/* Beat 1: Monumental Centered Logo Dock (Hero flies & expands cleanly here) */}
           <div className="naming-center-dock-wrap">
@@ -140,89 +163,99 @@ export default function NamingSection({ onNext }) {
           </div>
 
           {/* Beat 2: Proper Dictionary-Styled Pronunciation Entry Centered Below Logo */}
-          <Cue className="lexicon-plate" delay={T.plate} y={20} duration={0.9}>
-            <Cue className="lexicon-headword-center" data-ribbon-target="" delay={T.head} y={26} duration={1.25}>
-              <span className="lexicon-dict-index">Entry · House Name</span>
+          <div className="lexicon-plate">
+            <div className="lexicon-headword-center" data-ribbon-target="" data-act="1.7">
+              <span className="lexicon-dict-index n2">Entry · House Name</span>
               <h2 className="lexicon-headword">
-                svan<span className="lexicon-syllable-dot">·</span>
-                <em className="gold-word">ya</em>
+                <span className="n2 n2-say is-first" style={d(0.3)}>svan</span>
+                <span className="lexicon-syllable-dot n2" style={d(0.7)}>·</span>
+                <em className="gold-word n2 n2-say is-second" style={d(0.95)}>ya</em>
               </h2>
-            </Cue>
+            </div>
 
-            <div className="lexicon-phonetic-ledger" aria-label="Hospitality pronunciation guide">
-              <Cue className="lexicon-phon-item" delay={T.rows} y={16} duration={0.85}>
+            <div className="lexicon-phonetic-ledger" data-act="1.4" aria-label="Hospitality pronunciation guide">
+              <div className="lexicon-phon-item n2" style={d(0.2)}>
                 <span className="lexicon-phon-tag">Say It Like</span>
                 <span className="lexicon-respell">Svaan · ya</span>
-              </Cue>
-              <Cue className="lexicon-phon-item" delay={T.rows + T.rowStep} y={16} duration={0.85}>
+              </div>
+              <div className="lexicon-phon-item n2" style={d(0.6)}>
                 <span className="lexicon-phon-tag">Inspired By</span>
                 <span className="lexicon-origin-inline">
                   French “Soignée” — tended with care
                 </span>
-              </Cue>
-              <Cue className="lexicon-phon-item" delay={T.rows + 2 * T.rowStep} y={16} duration={0.85}>
+              </div>
+              <div className="lexicon-phon-item n2" style={d(1)}>
                 <span className="lexicon-phon-tag">House Meaning</span>
                 <span className="lexicon-pos-inline">Quiet hospitality at every table</span>
-              </Cue>
+              </div>
             </div>
 
             {/* Structured Dictionary Pronunciation Notes */}
-            <div className="lexicon-notes-grid">
+            <div className="lexicon-notes-grid" data-act="1">
               {PRONUNCIATION_NOTES.map((item, idx) => (
-                <Cue key={item.label} className="lexicon-note-card" delay={T.notes + idx * 0.24} y={16} duration={0.85}>
+                <div key={item.label} className="lexicon-note-card n2" style={d(idx * 0.28)}>
                   <span className="lexicon-note-label">{item.label}</span>
                   <div className="lexicon-note-key">{item.key}</div>
                   <p className="lexicon-note-copy">{item.note}</p>
-                </Cue>
+                </div>
               ))}
             </div>
-          </Cue>
+          </div>
 
           <GoldHairline ornament delay={0.18} style={{ margin: '44px 0 40px' }} />
 
           {/* Beat 3: Svanya's Philosophy — Derived from French Soignee & Tied to Hospitality */}
           <div className="philosophy-act">
-            <Cue className="philosophy-thesis" y={20} duration={0.95}>
-              <span className="eyebrow">Philosophy · From French “Soignée”</span>
+            <div className="philosophy-thesis" data-act="1.9">
+              <span className="eyebrow n2">Philosophy · From French “Soignée”</span>
               <h3 className="philosophy-headline">
-                To be <em className="gold-word">soignée</em> is to care in every detail — until hospitality feels effortless.
+                {HEADLINE.map((t, i) => (
+                  <Fragment key={i}>
+                    {t.gold ? (
+                      <em className="gold-word n2 n2-word" style={d(0.3 + i * 0.07)}>{t.w}</em>
+                    ) : (
+                      <span className="n2 n2-word" style={d(0.3 + i * 0.07)}>{t.w}</span>
+                    )}
+                    {i < HEADLINE.length - 1 ? ' ' : null}
+                  </Fragment>
+                ))}
               </h3>
-              <p className="philosophy-elaboration">
+              <p className="philosophy-elaboration n2" style={d(1.45)}>
                 In classic kitchens, <em>soignée</em> marks work finished with quiet devotion. <b>Svanya</b> brings that
                 standard to Vizianagaram — open-fire craft, calm warmth, and attentive pacing.
               </p>
-            </Cue>
+            </div>
 
-            <div className="philosophy-pillars-grid">
+            <div className="philosophy-pillars-grid" data-act="1.2">
               {PHILOSOPHY_PILLARS.map((pillar, idx) => (
-                <Cue as="article" key={pillar.num} className="philosophy-pillar" delay={0.2 + idx * 0.35} y={18} duration={0.9}>
+                <article key={pillar.num} className="philosophy-pillar n2" style={d(idx * 0.55)}>
                   <span className="lexicon-sense-num">{pillar.num}</span>
                   <div>
                     <p className="lexicon-sense-lead">{pillar.lead}</p>
                     <p className="lexicon-sense-copy">{pillar.copy}</p>
                   </div>
-                </Cue>
+                </article>
               ))}
             </div>
           </div>
 
           <GoldHairline ornament delay={0.18} style={{ margin: '44px 0 34px' }} />
 
-          <div className="naming-svn-open-band is-centered">
+          <div className="naming-svn-open-band is-centered" data-act="1.6">
             <SvnPulse reduce={reduce} />
-            <p className="lead-copy" style={{ margin: '18px auto 0', maxWidth: '40em', textAlign: 'center' }}>
+            <p className="lead-copy n2" style={{ margin: '18px auto 0', maxWidth: '40em', textAlign: 'center', ...d(1.1) }}>
               From Hotel SVN Lake Palace comes an unwritten word — proved nightly at the table.
             </p>
           </div>
 
           {/* Guided Hand-off Cue into Scene 03 (Studio Ideology) */}
           {onNext && (
-            <Cue className="stage-next-row" delay={0.35} y={14}>
-              <button type="button" className="stage-sun-next" onClick={onNext} data-cursor="Ideology">
+            <div className="stage-next-row" data-act="0.5">
+              <button type="button" className="stage-sun-next n2" onClick={onNext} data-cursor="Ideology">
                 <span className="stage-cue-pin" />
                 <span>Follow to Studio Ideology ↓</span>
               </button>
-            </Cue>
+            </div>
           )}
         </div>
       </section>
