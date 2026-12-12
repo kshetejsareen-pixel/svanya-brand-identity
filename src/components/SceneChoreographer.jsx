@@ -19,7 +19,7 @@ const SCRIPT = {
     ['.purpose-crest-group', 2.5, 0, 12],
     ['.purpose-beat-nav', 2.8, 0, 10],
   ],
-  context: [['.cxd-hud-top', 5.6, 0, 12]],
+  context: [['.cxd-hud-top', 8.4, 0, 12]],
   // Scene 06 times its own entrance in the stylesheet: the brush leads, the header settles last.
   mark: [['.mark-hud-top', 5.2, 0, 12]],
   'brand-world': [['.bw-cat-btn', 1.7, 0.07, 10]],

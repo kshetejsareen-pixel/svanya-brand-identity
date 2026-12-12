@@ -278,9 +278,8 @@ function grillPath(from) {
 export default function ContextD({ onNext }) {
   const reduce = useReducedMotion()
   const trackRef = useRef(null)
-  useActStops(trackRef, '.cxd-stop')
   const stageRef = useRef(null)
-  const isStageInView = useKeptInView(stageRef, { amount: 0.25 })
+  const isStageInView = useKeptInView(stageRef, { amount: 0.85 })
   const foilSync = useFoilSync()
 
   const { scrollYProgress } = useScroll({
@@ -299,21 +298,26 @@ export default function ContextD({ onNext }) {
     legPath: (idx, dir, from) => (idx === 2 && dir > 0 ? grillPath(from) : undefined),
   })
 
-  // Act I, on its own clock: gold curves draw alone on black -> the room wakes beneath them ->
-  // the iris closes -> the open arc paints -> headline -> sub-line. Scrolling on hurries it along.
+  // Act I, on its own clock once the scene holds the screen: gold curves draw alone on black -> the
+  // room wakes beneath them -> the iris closes -> the open arc paints -> headline -> sub-line.
   const s1Phase = useMotionValue(0)
   const s1AutoCtrlRef = useRef(null)
-  const s1ScrollTakenRef = useRef(false)
+
+  // A push onward waits while Act I or Act III is still playing.
+  useActStops(trackRef, '.cxd-stop', (act) => {
+    const playing = act === 0 ? s1Phase : act === 2 ? smoothP : null
+    return Boolean(playing && playing.isAnimating() && playing.get() < (act === 0 ? 0.97 : 0.99))
+  })
 
   useEffect(() => {
     if (reduce) {
       s1Phase.set(1)
       return undefined
     }
-    if (!isStageInView || s1ScrollTakenRef.current) return undefined
+    if (!isStageInView) return undefined
     s1AutoCtrlRef.current = animate(s1Phase, 1, {
       delay: 0.15,
-      duration: 6.6,
+      duration: 9.5,
       ease: 'linear',
     })
     return () => s1AutoCtrlRef.current?.stop()
@@ -321,7 +325,6 @@ export default function ContextD({ onNext }) {
 
   useRewind(() => {
     s1AutoCtrlRef.current?.stop()
-    s1ScrollTakenRef.current = false
     s1Phase.set(reduce ? 1 : 0)
     delete stageRef.current?.dataset.colours
   })
@@ -329,22 +332,6 @@ export default function ContextD({ onNext }) {
   // Act II enters one swatch at a time (CSS), once; after that it stays finished.
   useMotionValueEvent(smoothP, 'change', (v) => {
     if (v >= 0.3 && stageRef.current) stageRef.current.dataset.colours = 'in'
-  })
-
-  useMotionValueEvent(smoothP, 'change', (v) => {
-    if (reduce) return
-    const scrollNorm = Math.max(0, Math.min(1, v / 0.18))
-    if (v >= 0.18) {
-      s1ScrollTakenRef.current = true
-      s1AutoCtrlRef.current?.stop()
-      s1Phase.set(1)
-      return
-    }
-    // Once drawn it stays drawn: scrolling back up never un-draws it.
-    if (v > 0.015 && scrollNorm >= s1Phase.get()) {
-      s1AutoCtrlRef.current?.stop()
-      s1Phase.set(scrollNorm)
-    }
   })
 
   const s1ImgOp = useTransform(smoothP, [0, 0.27, 0.36], [1, 1, 0])
