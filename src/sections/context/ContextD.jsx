@@ -174,8 +174,82 @@ function GrillToStarOverlay({
     reveal()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Once every star stands, the pattern stays alive: a band of gold light travels across it, corner to
+  // corner, like light catching the brass grill, then rests and comes round again. Each star brightens
+  // as the band passes over it (an opacity per cell, set directly, so it costs almost nothing). It runs
+  // only while the finished pattern is on screen and the tab is visible.
+  const svgRef = useRef(null)
+  const sweepRefs = useRef([])
+  useEffect(() => {
+    const svg = svgRef.current
+    if (reduce || !svg) return undefined
+    const SWEEP_MS = 2600
+    const REST_MS = 3600
+    const FIRST_MS = 900
+    const BAND = 115
+    const along = cells.map((c) => c.x + CX + 0.55 * (c.y + CY))
+    const from = Math.min(...along) - BAND * 2
+    const to = Math.max(...along) + BAND * 2
+    let raf = 0
+    let timer = 0
+    let onScreen = false
+    const light = (band) => {
+      along.forEach((u, n) => {
+        const d = (u - band) / BAND
+        const k = Math.exp(-d * d)
+        sweepRefs.current[n]?.setAttribute('opacity', k < 0.01 ? '0' : k.toFixed(3))
+      })
+    }
+    const ready = () => onScreen && !document.hidden && growP.get() >= 0.999
+    const stop = () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(raf)
+      timer = 0
+      raf = 0
+      light(-1e9)
+    }
+    const arm = (delay) => {
+      if (timer || raf || !ready()) return
+      timer = setTimeout(sweep, delay)
+    }
+    function sweep() {
+      timer = 0
+      if (!ready()) return
+      const t0 = performance.now()
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / SWEEP_MS)
+        const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2
+        light(from + (to - from) * e)
+        if (p < 1 && ready()) {
+          raf = requestAnimationFrame(step)
+        } else {
+          raf = 0
+          light(-1e9)
+          arm(REST_MS)
+        }
+      }
+      raf = requestAnimationFrame(step)
+    }
+    const offGrow = growP.on('change', (v) => (v >= 0.999 ? arm(FIRST_MS) : stop()))
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      if (onScreen) arm(FIRST_MS)
+      else stop()
+    }, { threshold: 0.4 })
+    io.observe(svg)
+    const onVis = () => (document.hidden ? stop() : arm(FIRST_MS))
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      offGrow()
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+      stop()
+    }
+  }, [reduce, growP, cells])
+
   return (
     <svg
+      ref={svgRef}
       width="100%"
       height="100%"
       viewBox="-295.8 -166.4 591.6 332.8"
@@ -217,6 +291,11 @@ function GrillToStarOverlay({
                 <g ref={(el) => (frameRefs.current[n] = el)}>
                   <path d={frameD} fill="none" stroke="#ECD07E" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
                 </g>
+                {/* the light sweep: this star's highlight, lit while the band passes over it */}
+                <g ref={(el) => (sweepRefs.current[n] = el)} className="cxd-sweep" opacity="0" transform={`translate(${CX - 50} ${CY - 50})`}>
+                  <path d={CUSPED_DIAMOND_D} fill="rgba(255, 236, 170, 0.16)" stroke="rgba(255, 226, 140, 0.32)" strokeWidth="6" vectorEffect="non-scaling-stroke" />
+                  <path d={CUSPED_DIAMOND_D} fill="none" stroke="#FFFDF2" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                </g>
               </g>
             ))}
           </motion.g>
@@ -252,8 +331,9 @@ function GrillToStarOverlay({
 const STOP_AT = [0, 0.45, 0.9]
 
 // Act III plays itself every time you arrive from above: photo, square, a breath, pattern, a breath,
-// star. Each entry is [progress reached, seconds taken to get there].
-const GRILL_BEATS = [[0.66, 1.4], [0.72, 2.4], [0.722, 1], [0.815, 2.2], [0.82, 0.8], [1, 3.2]]
+// star. Each entry is [progress reached, seconds taken to get there]. Every beat eases in and out, so
+// the square's trace sits wholly inside its own beat (it never pauses half-drawn), and the breaths are short.
+const GRILL_BEATS = [[0.66, 1.4], [0.72, 2.2], [0.722, 0.35], [0.815, 2.2], [0.82, 0.35], [1, 3.2]]
 
 // The same run picked up from wherever it was left.
 function grillPath(from) {
@@ -364,7 +444,7 @@ export default function ContextD({ onNext }) {
   const slide3Op = useTransform(smoothP, [0.62, 0.67, 1], [0, 1, 1])
   const grillPhotoOp = useTransform(smoothP, [0.62, 0.66, 0.72, 0.77], [0, 1, 1, 0.04])
   const grillMaskOp = useTransform(smoothP, [0.62, 0.72, 0.77], [0.22, 0.34, 0.98])
-  const soloPathLen = useTransform(smoothP, [0.64, 0.72], [0, 1])
+  const soloPathLen = useTransform(smoothP, [0.66, 0.72], [0, 1])
   const soloOp = useTransform(smoothP, [0.62, 0.66, 0.73, 0.77], [0, 1, 1, 0])
   const patternScale = useTransform(smoothP, [0.72, 0.79], [1, 0.56])
   const maskScaleX = useTransform(smoothP, [0.72, 0.78], [0.033, 1])

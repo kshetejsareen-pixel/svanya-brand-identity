@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import { CHAPTERS } from './data/brandData.js'
 import AmbientCanvas from './components/AmbientCanvas.jsx'
@@ -139,13 +139,15 @@ export default function App() {
 
   const showToast = setToast
 
-  const handleJump = (id) => {
+  // Stable, so the page (memoised) does not re-render every scene each time the header changes chapter;
+  // that full re-render cost ~60ms and showed as a jerk mid-scroll between scenes.
+  const handleJump = useCallback((id) => {
     if ((isolateContext || pages3to5) && !document.getElementById(id)) {
       window.location.href = `${window.location.pathname}#${id}`
       return
     }
     scrollTo(id)
-  }
+  }, [isolateContext, pages3to5])
 
   useEffect(() => {
     if (isolateContext || pages3to5 || window.location.hash === '#context') {
